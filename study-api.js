@@ -170,29 +170,36 @@ module.exports = function (app, db, express) {
   }
 
   // =============== تصويت ممثل الطلاب ===============
-  const VOTE_CANDIDATES = ["مبرمج", "زهراء احمد"];
-  async function voteCounts() {
+  const DEFAULT_VOTE_CANDIDATES = ["مبرمج", "زهراء احمد"];
+  async function voteConfig() {
     const d = await (await col("st_representative_vote_counts")).findOne({ _id: "main" }) || {};
-    return { "مبرمج": Math.max(0, Number(d["مبرمج"]) || 0), "زهراء احمد": Math.max(0, Number(d["زهراء احمد"]) || 0) };
+    const candidates = Array.isArray(d.candidates) && d.candidates.length ? d.candidates : DEFAULT_VOTE_CANDIDATES;
+    const counts = d.counts && typeof d.counts === "object" ? d.counts : {};
+    const cleanCounts = {};
+    candidates.forEach((name) => { cleanCounts[name] = Math.max(0, Number(counts[name] != null ? counts[name] : d[name]) || 0); });
+    return { candidates, counts: cleanCounts };
   }
+  async function voteCounts() { return (await voteConfig()).counts; }
   app.get("/api/study/representative-vote", async (req, res) => {
-    try { res.set("Cache-Control", "no-store"); res.json({ counts: await voteCounts(), candidates: VOTE_CANDIDATES }); }
+    try { const v = await voteConfig(); res.set("Cache-Control", "no-store"); res.json(v); }
     catch (e) { fail(res, e); }
   });
   app.post("/api/study/representative-vote", async (req, res) => {
     try {
-      const code = S(req.body && req.body.code, 20).replace(/\D/g, "");
-      const candidate = S(req.body && req.body.candidate, 40);
-      need(code.length >= 6 && VOTE_CANDIDATES.includes(candidate), "سجّل دخولك واختر أحد المرشحين");
-      const student = await (await col("st_students")).findOne({ _id: code });
-      need(!!student, "رمز الطالب غير صحيح. سجّل الدخول من قسم نتيجتي أولاً.", 401);
+      // تصويت مجهول بدون طلب رمز نتيجة أو اسم. المعرّف ينشأ ويحفظ محلياً في متصفح الجهاز.
+      const voterId = S(req.body && req.body.voterId, 80).replace(/[^a-zA-Z0-9_-]/g, "");
+      const candidate = S(req.body && req.body.candidate, 60);
+      const config = await voteConfig();
+      need(voterId.length >= 20 && config.candidates.includes(candidate), "تعذر التحقق من التصويت. حدّث الصفحة وحاول مرة ثانية.");
+      const voteKey = "device:" + voterId;
       try {
-        await (await col("st_representative_votes")).insertOne({ _id: code, candidate, createdAt: Date.now() });
+        await (await col("st_representative_votes")).insertOne({ _id: voteKey, candidate, createdAt: Date.now(), anonymous: true });
       } catch (e) {
-        if (e && e.code === 11000) return res.status(409).json({ error: "سبق وصوّت هذا الحساب، لا يمكن التصويت مرة ثانية." });
+        if (e && e.code === 11000) return res.status(409).json({ error: "هذا الجهاز سبق وصوّت. شكراً لمشاركتك." });
         throw e;
       }
-      await (await col("st_representative_vote_counts")).updateOne({ _id: "main" }, { $inc: { [candidate]: 1 } }, { upsert: true });
+      const nextCounts = { ...config.counts, [candidate]: (Number(config.counts[candidate]) || 0) + 1 };
+      await (await col("st_representative_vote_counts")).updateOne({ _id: "main" }, { $set: { counts: nextCounts, candidates: config.candidates, updatedAt: Date.now() } }, { upsert: true });
       res.set("Cache-Control", "no-store"); res.json({ ok: true, counts: await voteCounts() });
     } catch (e) { fail(res, e); }
   });
@@ -409,13 +416,21 @@ module.exports = function (app, db, express) {
 
   const A = {
     check: async () => ({ ok: true }),
-    "representative-vote.get": async () => ({ counts: await voteCounts() }),
-    "representative-vote.set": async (b) => {
-      const programmer = Number(b.programmer), zahraa = Number(b.zahraa);
-      need(Number.isSafeInteger(programmer) && programmer >= 0 && programmer <= 10000000, "عدد أصوات مبرمج غير صحيح");
-      need(Number.isSafeInteger(zahraa) && zahraa >= 0 && zahraa <= 10000000, "عدد أصوات زهراء احمد غير صحيح");
-      await (await col("st_representative_vote_counts")).updateOne({ _id: "main" }, { $set: { "مبرمج": programmer, "زهراء احمد": zahraa, updatedAt: Date.now() } }, { upsert: true });
-      return { ok: true, counts: await voteCounts() };
+    "representative-vote.get": async () => voteConfig(),
+    "representative-vote.manage": async (b) => {
+      const incoming = Array.isArray(b.candidates) ? b.candidates : [];
+      need(incoming.length >= 1 && incoming.length <= 30, "أضف مرشحاً واحداً على الأقل (الحد الأعلى 30)");
+      const names = incoming.map(x => S(x && x.name, 60).replace(/\s+/g, " ").trim());
+      need(names.every(n => n.length >= 2), "اكتب اسم كل مرشح بشكل صحيح");
+      need(new Set(names.map(n => n.toLocaleLowerCase())).size === names.length, "توجد أسماء مكررة");
+      const counts = {};
+      incoming.forEach((x, i) => {
+        const n = names[i], count = Number(x.count);
+        need(Number.isSafeInteger(count) && count >= 0 && count <= 10000000, "عدد أصوات غير صحيح للمرشح: " + n);
+        counts[n] = count;
+      });
+      await (await col("st_representative_vote_counts")).updateOne({ _id: "main" }, { $set: { candidates: names, counts, updatedAt: Date.now() } }, { upsert: true });
+      return { ok: true, candidates: names, counts };
     },
 
     "settings.get": async () => settings(),
@@ -589,7 +604,7 @@ module.exports = function (app, db, express) {
         })
         .filter((item) => item.q)
         .slice(0, 20);
-      need(questions.length >= 3, "أضف 3 أسئلة على الأقل");
+      need(questions.length >= 1, "أضف سؤالاً واحداً على الأقل");
       need(questions.every((item) => item.a), "اكتب الجواب الصحيح لكل سؤال");
       return upsert("st_paper", b.id, { grade, subject, questions });
     },
@@ -964,6 +979,22 @@ module.exports = function (app, db, express) {
     } catch (e) { fail(res, e); }
   });
 
+  // قائمة المواد التي أضاف لها المشرف امتحانات فقط — لا نعرض المواد الافتراضية للطالب.
+  app.post("/api/study/paper/list", async (req, res) => {
+    try {
+      const grade = await validGrade(S(req.body && req.body.grade, 80));
+      need(grade, "اختر الصف");
+      const rows = await (await col("st_paper")).find({ grade }).sort({ date: -1 }).project({ subject: 1 }).limit(200).toArray();
+      const seen = new Set();
+      const papers = rows.map((p) => ({ subject: S(p.subject, 80) })).filter((p) => {
+        if (!p.subject || seen.has(p.subject)) return false;
+        seen.add(p.subject);
+        return true;
+      });
+      res.json({ grade, papers });
+    } catch (e) { fail(res, e); }
+  });
+
   // جلب أسئلة الامتحان الورقي من قاعدة البيانات (يضيفها الأدمن)
   // للطالب نرجع نص الأسئلة فقط بدون الأجوبة
   app.post("/api/study/paper/generate", async (req, res) => {
@@ -974,14 +1005,14 @@ module.exports = function (app, db, express) {
       need(grade && subject, "الصف والمادة مطلوبان");
 
       const doc = await (await col("st_paper")).findOne({ grade, subject });
-      need(doc && Array.isArray(doc.questions) && doc.questions.length >= 3,
+      need(doc && Array.isArray(doc.questions) && doc.questions.length >= 1,
         "لا يوجد امتحان ورقي لهذه المادة بعد. أضفه من صفحة الإدارة.");
 
       const questions = doc.questions.map((item) => {
         if (item && typeof item === "object") return String(item.q || "").trim();
         return String(item || "").trim();
       }).filter(Boolean).slice(0, 20);
-      need(questions.length >= 3, "لا يوجد امتحان ورقي لهذه المادة بعد. أضفه من صفحة الإدارة.");
+      need(questions.length >= 1, "لا يوجد امتحان ورقي لهذه المادة بعد. أضفه من صفحة الإدارة.");
 
       res.json({
         grade,
@@ -1028,7 +1059,7 @@ module.exports = function (app, db, express) {
       } else {
         need(grade && subject, "الصف والمادة مطلوبان");
         const doc = await (await col("st_paper")).findOne({ grade, subject });
-        need(doc && Array.isArray(doc.questions) && doc.questions.length >= 3, "لا يوجد امتحان ورقي لهذه المادة");
+        need(doc && Array.isArray(doc.questions) && doc.questions.length >= 1, "لا يوجد امتحان ورقي لهذه المادة");
         items = doc.questions.map((item) => {
           if (item && typeof item === "object") {
             return { q: String(item.q || "").trim(), a: String(item.a || "").trim() };
@@ -1037,7 +1068,7 @@ module.exports = function (app, db, express) {
         }).filter((x) => x.q).slice(0, questionLimit);
       }
 
-      need(items.length >= 3, "الأسئلة ناقصة");
+      need(items.length >= 1, "الأسئلة ناقصة");
       need(items.every((x) => x.a), "أجوبة النموذج غير مكتملة");
 
       const qList = items.map((x, i) => `${i + 1}. السؤال: ${x.q}\n   الجواب النموذجي: ${x.a}`).join("\n");
@@ -1050,15 +1081,13 @@ module.exports = function (app, db, express) {
 قواعد إلزامية:
 1) اقرأ من الصورة ما كتبه الطالب لكل سؤال (رقم السؤال مهم).
 2) قارن إجابة الطالب مع «الجواب النموذجي» لهذا السؤال نفسه فقط.
-3) ok=true فقط إذا إجابة الطالب تتحدث عن نفس موضوع السؤال ونفس معنى الجواب النموذجي (أو مرادف/اختصار لنفس المعنى).
-4) ok=false فوراً إذا:
-   - الجواب فارغ أو غير مقروء
-   - الجواب من مادة أخرى أو موضوع مختلف (مثال: سؤال فيزياء عن المكثف وجواب عن الخلية/بروتين/أحياء)
-   - الجواب لا يجيب على المطلوب حتى لو جملة صحيحة علمياً في سياق آخر
-   - الجواب خطأ جوهري مقارنة بالنموذج
-5) الاختصار مقبول فقط إذا بقي المعنى الأساسي لنفس السؤال (مثال: نموذج "وظيفة الرايبوسومات صنع البروتين" والطالب كتب "صنع البروتين" لنفس سؤال الرايبوسومات = صح).
-6) لا تعطِ صح مجاملة. لا تفترض أن الورقة صحيحة. دقّق كل سؤال لوحده.
-7) الدرجة من ${totalQ}. details عنصر واحد لكل سؤال 1..${totalQ}.
+3) ok=true إذا كان جواب الطالب صحيحاً في المعنى العلمي المطلوب، حتى لو استخدم مرادفاً قريباً، أو مصطلحاً مكافئاً، أو صياغة مختلفة، أو ترتيب كلمات مختلفاً. لا تشترط التطابق الحرفي مع النموذج.
+4) اقبل التعبير العراقي/العربي الواضح، والاختصار المفيد، والمرادفات العلمية الشائعة، والعبارات التي تؤدي المعنى نفسه. مثال: "إنتاج البروتين" و"صنع البروتين" إجابتان مقبولتان إذا كان السؤال عن وظيفة الرايبوسومات.
+5) إذا ذكر الطالب الفكرة الأساسية الصحيحة بكلمات مختلفة فلا تعتبرها خطأ لمجرد اختلاف الألفاظ. اقبل الإجابة القريبة عندما يكون معناها واضحاً ومكافئاً علمياً، ولا ترفضها بسبب نقص كلمة غير أساسية.
+6) ok=false فقط إذا كان الجواب فارغاً أو غير مقروء، أو يجيب عن موضوع آخر، أو يناقض حقيقة أساسية، أو لا يحقق المعنى المطلوب. لا تقبل كلمة متشابهة لفظياً إذا كان معناها مختلفاً.
+7) لا تعطِ صح مجاملة، لكن لا تكن حرفياً أو متشدداً في الصياغة. قيّم الفكرة والمعنى لا شكل الجملة.
+8) اكتب في note سبباً مختصراً وواضحاً: لماذا الإجابة مقبولة، أو ما الجزء العلمي الناقص/الخاطئ. عند الخطأ اذكر التصحيح باختصار.
+9) الدرجة من ${totalQ}. details عنصر واحد لكل سؤال 1..${totalQ}.
 
 أرجع JSON فقط:
 {
@@ -1074,7 +1103,7 @@ module.exports = function (app, db, express) {
 }`;
 
       const userContent = [
-        { type: "text", text: `الصف: ${grade}\nالمادة: ${subject}\nعدد الأسئلة: ${totalQ}\nعدد الصور: ${images.length}\n\nالأسئلة مع الأجوبة النموذجية (مرجع التصحيح الوحيد):\n${qList}\n\nصحّح من الصور بدقة صارمة. أي جواب لا يطابق معنى الجواب النموذجي لنفس السؤال = خطأ، حتى لو كان صحيحاً في مادة أخرى. الاختصار مقبول فقط لنفس المعنى. أرجع JSON لكل الأسئلة 1..${totalQ}.` }
+        { type: "text", text: `الصف: ${grade}\nالمادة: ${subject}\nعدد الأسئلة: ${totalQ}\nعدد الصور: ${images.length}\n\nالأسئلة مع الأجوبة النموذجية (مرجع التصحيح الوحيد):\n${qList}\n\nصحّح كل سؤال من الصور بالاعتماد على الجواب النموذجي المقابل له. قيّم صحة الفكرة والمعنى العلمي، واقبل المرادفات والمصطلحات المكافئة والصياغات المختلفة إذا كانت تؤدي المعنى الصحيح نفسه. لا تشترط تطابق الكلمات حرفياً. ارفض فقط الجواب الخاطئ علمياً أو غير المرتبط بالسؤال أو غير المقروء. أرجع JSON لكل الأسئلة 1..${totalQ}.` }
       ];
       for (const img of images) {
         userContent.push({ type: "image_url", image_url: { url: img, detail: "high" } });
@@ -1098,7 +1127,7 @@ module.exports = function (app, db, express) {
         const n = Number(d.n) || 0;
         const ok = !!d.ok;
         const item = { n, ok, student: String(d.student || "").slice(0, 400) };
-        item.note = ok ? "إجابة صحيحة" : "إجابة خاطئة";
+        item.note = S(d.note, 320) || (ok ? "إجابة صحيحة بالمعنى" : "الإجابة لا تطابق المعنى المطلوب");
         // إظهار الجواب النموذجي بعد التصحيح فقط، ولكل المواد الورقية
         if (!ok && n >= 1 && n <= items.length) item.correctAnswer = items[n - 1].a;
         return item;
