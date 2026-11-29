@@ -805,7 +805,8 @@ function build(){
   var h='<section id="v-home" class="v home-view">'+
     '<header class="home-top"><div class="brand-lockup"><div class="brand-symbol" id="cms-brand-symbol">هـ</div><div><b id="cms-brand-name">ابن الهيثم</b><span id="cms-brand-tagline">بوابتك الجامعية الذكية</span></div></div><div class="home-campus-pill"><span>✦</span> جامعة بغداد <select id="grade" aria-label="المسار" hidden></select></div></header>'+
     '<section class="campus-welcome"><div><span class="campus-kicker">كلية التربية للعلوم الصرفة</span><h1 id="hi">مرحباً بك في بوابة ابن الهيثم</h1><p>كل أدواتك الجامعية في مكان واحد</p><div id="hero-student" class="hero-student"></div></div><div class="campus-mark">هـ</div></section>'+
-    '<section id="representativeVote" style="width:min(100%,650px);margin:18px auto 24px;padding:22px 18px;border-radius:26px;background:linear-gradient(135deg,#163f73,#2469a5 58%,#1b9a86);color:#fff;box-shadow:0 16px 38px rgba(15,65,105,.25);border:1px solid rgba(255,255,255,.22);text-align:center"><div style="font-size:34px;margin-bottom:4px">🗳️</div><div style="font-size:12px;font-weight:900;letter-spacing:.5px;color:#d6f7ed">صوتك يساهم بالاختيار</div><h2 style="font-size:27px;font-weight:1000;margin:5px 0 8px;color:#fff">تصويت على ممثل</h2><p style="margin:0 0 15px;color:#e3f2ff;font-size:13px">اختر المرشح الذي تراه مناسباً لتمثيل الطلاب</p><div id="representativeVoteOptions" style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div style="padding:15px;border-radius:17px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.25)"><b style="display:block;font-size:20px">مبرمج</b><strong id="voteCountProgrammer" style="display:block;font-size:26px;margin:5px 0">—</strong><button type="button" data-vote="مبرمج" style="width:100%;border:0;border-radius:12px;padding:11px;background:#fff;color:#174b72;font-weight:900">صوّت له</button></div><div style="padding:15px;border-radius:17px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.25)"><b style="display:block;font-size:20px">زهراء احمد</b><strong id="voteCountZahraa" style="display:block;font-size:26px;margin:5px 0">—</strong><button type="button" data-vote="زهراء احمد" style="width:100%;border:0;border-radius:12px;padding:11px;background:#fff;color:#174b72;font-weight:900">صوّت لها</button></div></div><div id="representativeVoteMessage" style="font-size:12px;margin-top:12px;color:#e3fff7" aria-live="polite"></div></section>'+
+    '<section id="representativeVote" style="width:min(100%,650px);margin:18px auto 24px;padding:22px 18px;border-radius:26px;background:linear-gradient(135deg,#163f73,#2469a5 58%,#1b9a86);color:#fff;box-shadow:0 16px 38px rgba(15,65,105,.25);border:1px solid rgba(255,255,255,.22);text-align:center"><div style="font-size:34px;margin-bottom:4px">🗳️</div><div style="font-size:12px;font-weight:900;letter-spacing:.5px;color:#d6f7ed">صوتك يساهم بالاختيار</div><h2 style="font-size:27px;font-weight:1000;margin:5px 0 8px;color:#fff">تصويت على ممثل</h2><p style="margin:0 0 15px;color:#e3f2ff;font-size:13px">اختر مرشحك مباشرةً — لا تحتاج إلى تسجيل دخول أو رمز الطالب</p><div id="representativeVoteOptions" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px"></div><div id="representativeVoteMessage" style="font-size:12px;margin-top:12px;color:#e3fff7" aria-live="polite"></div></section>'+
+    '<section id="paperExamHome" aria-label="الامتحانات الورقية" style="width:min(100%,650px);margin:0 auto 22px;padding:25px 20px;border-radius:28px;background:linear-gradient(135deg,#142c55 0%,#245da0 54%,#087e78 100%);color:#fff;box-shadow:0 18px 42px rgba(24,68,116,.25);border:1px solid rgba(255,255,255,.2);text-align:center;position:relative;overflow:hidden"><div style="font-size:52px;line-height:1.2;margin-bottom:8px">📝</div><div style="font-size:12px;font-weight:900;letter-spacing:.7px;color:#c9f8ed">اختبر نفسك — اكتب بالقلم</div><h2 style="font-size:30px;font-weight:1000;line-height:1.35;margin:7px 0;color:#fff">الامتحانات الورقية</h2><p style="max-width:480px;margin:0 auto 17px;color:#e4f1ff;font-size:14px;line-height:2">ادخل للامتحان وشوف الأسئلة، حلّها بدفترك أو على ورقة، وبعدها صوّر إجابتك وارفعها حتى الذكاء الاصطناعي يصحّحها سؤالاً بسؤال.</p><button type="button" data-go="paper" style="width:min(100%,330px);padding:15px 18px;border:0;border-radius:16px;background:#fff;color:#164b75;font-size:17px;font-weight:1000;box-shadow:0 8px 22px rgba(0,0,0,.16);cursor:pointer">ابدأ الامتحان الآن ←</button><div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:15px;font-size:11px;color:#e1fff7"><span style="padding:6px 10px;border-radius:30px;background:#ffffff20">📷 تصوير الحل</span><span style="padding:6px 10px;border-radius:30px;background:#ffffff20">🤖 تصحيح ذكي</span><span style="padding:6px 10px;border-radius:30px;background:#ffffff20">✅ يقبل المرادف الصحيح</span></div></section>'+
     '<button data-go="mydept" class="mydept-home-cta" style="display:flex;align-items:center;justify-content:center;gap:14px;width:min(100%,560px);margin:22px auto 18px;padding:22px 18px;border:0;border-radius:24px;background:linear-gradient(125deg,#073f3a,#087f6d 58%,#19a88c);color:#fff;box-shadow:0 14px 32px rgba(7,92,76,.25);text-align:center;cursor:pointer"><span style="font-size:38px">🎓</span><span style="display:block"><b style="display:block;font-size:24px;font-weight:1000">ما هو قسمي؟</b><small style="display:block;margin-top:5px;color:#e2fff7;font-size:13px">اكتشف قسم قبولك بالاسم</small></span><span style="font-size:25px">←</span></button>'+
     '<button data-go="whatwhen" style="display:flex;align-items:center;justify-content:center;gap:14px;width:min(100%,560px);margin:0 auto 20px;padding:22px 18px;border:1px solid #f0c58e;border-radius:24px;background:linear-gradient(125deg,#fff8ed,#ffedcf 58%,#ffdfaa);color:#663b12;box-shadow:0 12px 28px rgba(176,104,25,.16);text-align:center;cursor:pointer"><span style="font-size:38px">🧪</span><span style="display:block"><b style="display:block;font-size:24px;font-weight:1000">ماذا يحصل عند؟</b><small style="display:block;margin-top:5px;color:#805326;font-size:13px">اكتشف تفسير التفاعلات والظواهر العلمية</small></span><span style="font-size:25px">←</span></button>'+
     '<div class="home-tool-search"><span>⌕</span><input id="homeToolSearch" type="search" placeholder="ابحث عن أداة جامعية..." aria-label="ابحث عن أداة جامعية"></div>'+
@@ -895,15 +896,29 @@ function applyCmsSettings(){
 }
 async function loadRepresentativeVote(){
   var box=document.getElementById("representativeVote");if(!box)return;
-  try{var r=await fetch("/api/study/representative-vote",{cache:"no-store"});if(!r.ok)throw Error();var j=await r.json();var c=j.counts||{};var a=document.getElementById("voteCountProgrammer"),b=document.getElementById("voteCountZahraa");if(a)a.textContent=Number(c["مبرمج"]||0).toLocaleString("ar-IQ");if(b)b.textContent=Number(c["زهراء احمد"]||0).toLocaleString("ar-IQ");}
-  catch(e){var m=document.getElementById("representativeVoteMessage");if(m)m.textContent="تعذر تحميل أعداد الأصوات حالياً."}
+  try{
+    var r=await fetch("/api/study/representative-vote",{cache:"no-store"});if(!r.ok)throw Error();
+    var j=await r.json(),c=j.counts||{},names=Array.isArray(j.candidates)?j.candidates:[],host=document.getElementById("representativeVoteOptions");
+    if(!host)return;host.innerHTML="";
+    names.forEach(function(name){
+      var card=document.createElement("div");card.style.cssText="padding:15px;border-radius:17px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.25)";
+      var title=document.createElement("b");title.style.cssText="display:block;font-size:20px";title.textContent=name;
+      var count=document.createElement("strong");count.style.cssText="display:block;font-size:26px;margin:5px 0";count.textContent=Number(c[name]||0).toLocaleString("ar-IQ");
+      var btn=document.createElement("button");btn.type="button";btn.dataset.vote=name;btn.textContent="صوّت";btn.style.cssText="width:100%;border:0;border-radius:12px;padding:11px;background:#fff;color:#174b72;font-weight:900";
+      card.append(title,count,btn);host.appendChild(card);
+    });
+  }catch(e){var m=document.getElementById("representativeVoteMessage");if(m)m.textContent="تعذر تحميل أعداد الأصوات حالياً."}
+}
+function representativeVoterId(){
+  var key="darsi_representative_voter_id_v1",id="";
+  try{id=localStorage.getItem(key)||"";if(!/^[a-zA-Z0-9_-]{20,80}$/.test(id)){id=(window.crypto&&crypto.randomUUID?crypto.randomUUID().replace(/-/g,""):"v"+Date.now().toString(36)+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));localStorage.setItem(key,id)}}catch(e){id="v"+Date.now().toString(36)+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)}
+  return id;
 }
 async function submitRepresentativeVote(candidate,button){
   var msg=document.getElementById("representativeVoteMessage");
-  if(!S.me){if(msg)msg.textContent="سجّل دخولك أولاً من قسم نتيجتي حتى تقدر تصوّت.";return}
   if(!confirm("تأكيد التصويت لـ "+candidate+"؟ لا يمكن تغيير الصوت بعد الإرسال."))return;
   button.disabled=true;
-  try{var r=await fetch("/api/study/representative-vote",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({code:S.me,candidate:candidate})});var j=await r.json().catch(function(){return {}});if(!r.ok)throw Error(j.error||"تعذر تسجيل التصويت");if(msg)msg.textContent="تم تسجيل صوتك بنجاح. شكراً لمشاركتك!";document.querySelectorAll("[data-vote]").forEach(function(x){x.disabled=true;x.textContent="تم التصويت"});loadRepresentativeVote();}
+  try{var r=await fetch("/api/study/representative-vote",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({voterId:representativeVoterId(),candidate:candidate})});var j=await r.json().catch(function(){return {}});if(!r.ok)throw Error(j.error||"تعذر تسجيل التصويت");if(msg)msg.textContent="تم تسجيل صوتك بنجاح. شكراً لمشاركتك!";document.querySelectorAll("[data-vote]").forEach(function(x){x.disabled=true;x.textContent="تم التصويت"});loadRepresentativeVote();}
   catch(e){if(msg)msg.textContent=e.message;button.disabled=false;}
 }
 function rHome(){
@@ -1399,66 +1414,56 @@ async function rPaper() {
   }
 }
 
-function drawPaperPick() {
+async function drawPaperPick() {
   var b = $("#b-paper");
-  var list = subs();
-  var h = '<div class="card" style="margin-bottom:14px"><b>📝 الامتحانات الورقية</b><p class="sub" style="line-height:1.8;margin:8px 0 0">اختر المادة، تظهر لك الأسئلة اللي حضّرها المعلم. حلّها على ورقة، صوّر الورقة، وارفع الصورة ليصحّحها الذكاء الاصطناعي (يحلل الورقة سؤالاً بسؤال).</p></div>';
-  if(S.grade==="المسار العلمي") h += '<div class="card" style="margin-bottom:12px"><b>📚 مكتبة نماذج الفيزياء</b><p class="sub" style="line-height:1.8;margin:6px 0 10px">١٣ نموذجاً، ٣٢٥ سؤالاً مع الأجوبة، مرتبة حسب الفصول والأجزاء.</p><button id="openPhysicsPaperBank" style="width:100%">عرض نماذج الفيزياء</button></div>';
+  var h = '<div class="card" style="margin-bottom:14px"><b>📝 الامتحانات الورقية</b><p class="sub" style="line-height:1.9;margin:8px 0 0">اختر امتحاناً أضافه المشرف، وشوف الأسئلة فقط. حلّها على ورقة وقلم، ثم صوّر الحل وارفعه حتى يصحّحه الذكاء الاصطناعي. يقبل المرادف والصياغة المختلفة إذا كان المعنى العلمي صحيحاً.</p></div>';
   try{
     var last=JSON.parse(localStorage.getItem("paperLast")||"null");
     if(last&&last.result&&last.grade===S.grade){
       h += '<div class="card" style="margin-bottom:12px"><b>آخر نتيجة محفوظة</b><div class="sub" style="margin:6px 0 10px">'+esc(last.subject||"")+' · '+ar(last.result.score||0)+' من '+ar(last.result.total||0)+' ('+ar(last.result.percent||0)+'%)</div><button id="pLast" style="width:100%">عرض النتيجة السابقة</button></div>';
     }
   }catch(e){}
-  if (!list.length) {
-    h += '<div class="card">افتح ملفك الجامعي للمتابعة.</div>';
-  } else {
-    h += list.map(function(s, i) {
-      var prev=loadPaperRes(s);
-      var tag=prev&&prev.result?(' · آخر درجة '+ar(prev.result.score)+'/'+ar(prev.result.total)):"";
-      return '<button class="opt" data-s="' + i + '"><span>' + esc(s) + tag + '</span><span class="sub">‹</span></button>';
-    }).join("");
-  }
-  b.innerHTML = h;
-  var physicsBankBtn=$("#openPhysicsPaperBank");
-  if(physicsBankBtn)physicsBankBtn.onclick=function(){drawPhysicsPaperBank();};
+  b.innerHTML=h+'<div class="card" style="text-align:center;padding:22px">جاري تحميل الامتحانات التي أضافها المشرف…</div>';
   var pl=$("#pLast");
   if(pl)pl.onclick=function(){
     try{
       var last=JSON.parse(localStorage.getItem("paperLast")||"null");
       if(!last||!last.result)return;
-      PAPER.subject=last.subject||"";
-      PAPER.groupKey=last.groupKey||"";
-      PAPER.paperTitle=last.paperTitle||"";
-      PAPER.questions=last.questions||[];
-      PAPER.result=last.result;
-      PAPER.step="result";
-      drawPaperResult();
+      PAPER.subject=last.subject||"";PAPER.groupKey=last.groupKey||"";PAPER.paperTitle=last.paperTitle||"";
+      PAPER.questions=last.questions||[];PAPER.result=last.result;PAPER.step="result";drawPaperResult();
     }catch(e){}
   };
-  b.querySelectorAll("[data-s]").forEach(function(btn) {
-    btn.onclick = async function() {
-      if (PAPER.busy) return;
-      PAPER.busy = true;
-      PAPER.subject = list[+btn.dataset.s];
-      PAPER.groupKey = "";
-      PAPER.paperTitle = "";
-      PAPER.questions = [];
-      PAPER.result = null;
-      loading(b);
-      try {
-        var r = await jpost("paper/generate", { grade: S.grade, subject: PAPER.subject });
-        PAPER.questions = r.questions || [];
-        PAPER.step = "exam";
-        drawPaperExam();
-      } catch (e) {
-        PAPER.busy = false;
-        PAPER.step = "pick";
-        b.innerHTML = '<div class="card" style="text-align:center">لا يوجد امتحان لهذه المادة حالياً.<br><span class="sub">المعلم لم يضف أسئلة بعد، أو تأكد من الإنترنت وحاول مرة ثانية.</span><br><button id="rt" style="margin-top:12px">حاول مرة ثانية</button></div>';
-        $("#rt").onclick = function() { PAPER.step = "pick"; rPaper(); };
-      }
-    };
-  });
+  try{
+    var response=await jpost("paper/list",{grade:S.grade});
+    var papers=Array.isArray(response.papers)?response.papers:[];
+    var seen={};
+    var list=papers.map(function(p){return String(p.subject||"").trim()}).filter(function(subject){
+      if(!subject||seen[subject])return false;seen[subject]=true;return true;
+    });
+    var content='';
+    if(!list.length){
+      content='<div class="card" style="text-align:center;padding:24px"><div style="font-size:38px">📝</div><b>لا توجد امتحانات حالياً</b><p class="sub" style="line-height:1.9">ستظهر هنا المواد التي يضيفها المشرف من لوحة الإدارة فقط.</p></div>';
+    }else{
+      content=list.map(function(subject,i){
+        var prev=loadPaperRes(subject);
+        var tag=prev&&prev.result?(' · آخر درجة '+ar(prev.result.score)+'/'+ar(prev.result.total)):"";
+        return '<button class="opt" data-s="'+i+'" style="width:100%;margin-bottom:10px"><span>'+esc(subject)+tag+'</span><span class="sub">‹</span></button>';
+      }).join("");
+    }
+    b.innerHTML=h+content;
+    var lastBtn=$("#pLast");
+    if(lastBtn)lastBtn.onclick=pl?pl.onclick:null;
+    b.querySelectorAll("[data-s]").forEach(function(btn){
+      btn.onclick=async function(){
+        if(PAPER.busy)return;PAPER.busy=true;PAPER.subject=list[+btn.dataset.s];PAPER.groupKey="";PAPER.paperTitle="";PAPER.questions=[];PAPER.result=null;loading(b);
+        try{var r=await jpost("paper/generate",{grade:S.grade,subject:PAPER.subject});PAPER.questions=r.questions||[];PAPER.step="exam";drawPaperExam();}
+        catch(e){PAPER.busy=false;PAPER.step="pick";b.innerHTML='<div class="card" style="text-align:center">تعذر تحميل هذا الامتحان: '+esc(e.message||"")+'<br><button id="rt" style="margin-top:12px">رجوع للامتحانات</button></div>';var rt=$("#rt");if(rt)rt.onclick=function(){drawPaperPick();};}
+      };
+    });
+  }catch(e){
+    b.innerHTML=h+'<div class="card" style="text-align:center">تعذر تحميل الامتحانات. تأكد من اتصال الإنترنت ثم حاول مرة ثانية.<br><button id="paperRetry" style="margin-top:12px">إعادة المحاولة</button></div>';
+    var retry=$("#paperRetry");if(retry)retry.onclick=drawPaperPick;
+  }
 }
 
 var PHYSICS_PAPER_BANK=[];
@@ -1512,7 +1517,7 @@ function drawPaperExam() {
   }
   h += '</div>';
 
-  h += '<div class="card"><b>📤 رفع صور الإجابة</b><p class="sub" style="line-height:1.8;margin:8px 0 12px">اضغط «تصوير» أو «من المعرض» لإضافة صورة. كرر العملية لأي عدد من الصور (حتى 5)، وبعدين اضغط تصحيح.</p>';
+  h += '<div class="card"><b>📤 رفع صور الإجابة</b><p class="sub" style="line-height:1.9;margin:8px 0 12px">حلّ الأسئلة على ورقة بالقلم، ثم اضغط «تصوير» أو «من المعرض». تقدر ترفع حتى 5 صور إذا كانت إجاباتك على أكثر من صفحة، وبعدها اضغط تصحيح.</p>';
   h += '<div class="row" style="gap:8px;margin-bottom:10px">';
   h += '<label for="pCam" id="pCamLab" style="flex:1;display:block;text-align:center;background:var(--pri);color:#fff;border-radius:14px;padding:12px 10px;font-weight:800;cursor:pointer">📷 تصوير</label>';
   h += '<label for="pGal" id="pGalLab" style="flex:1;display:block;text-align:center;background:var(--card);color:var(--tx);border:1.5px solid var(--bd);border-radius:14px;padding:12px 10px;font-weight:800;cursor:pointer">🖼️ من المعرض</label>';
@@ -1689,7 +1694,8 @@ function drawPaperResult() {
       var cls = d.ok ? "rs ok" : "rs bad";
       h += '<div class="card ' + cls + '" style="margin-bottom:10px">';
       h += '<b>السؤال ' + ar(d.n) + ' — ' + (d.ok ? "✅ صح" : "❌ خطأ") + '</b>';
-      if(!d.ok && d.correctAnswer)h += '<div style="margin-top:8px;padding:10px;border-radius:10px;background:var(--pri2);line-height:1.9"><b>الجواب الصحيح:</b><div>' + esc(d.correctAnswer) + '</div></div>';
+      if(d.note)h += '<div style="margin-top:8px;line-height:1.8;font-size:13px">'+esc(d.note)+'</div>';
+      if(!d.ok && d.correctAnswer)h += '<div style="margin-top:8px;padding:10px;border-radius:10px;background:var(--pri2);line-height:1.9"><b>الجواب النموذجي:</b><div>' + esc(d.correctAnswer) + '</div></div>';
       h += '</div>';
     });
   }
