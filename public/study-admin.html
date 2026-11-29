@@ -380,7 +380,7 @@ function drawPaper(){
 
   $("#pane").innerHTML=
     '<div class="card"><b>'+(e.id?"✏️ تعديل امتحان ورقي":"➕ إضافة امتحان ورقي")+'</b>'+
-    '<p class="small" style="margin:6px 0 12px;line-height:1.7">اكتب السؤال والجواب النموذجي. الطالب يشوف الأسئلة فقط، والذكاء الاصطناعي يصحّح حسب جوابك (يقبل القريب/المرادف، ويذكر الكلمات الناقصة).</p>'+
+    '<p class="small" style="margin:6px 0 12px;line-height:1.8">أضف سؤالاً أو أكثر مع الجواب النموذجي لكل سؤال. الطالب يشاهد الأسئلة فقط، وعند رفع صورة الحل يقارن الذكاء الاصطناعي المعنى: يقبل المرادفات والصياغة المختلفة والإجابة العلمية المكافئة، ولا يشترط تطابق الكلمات حرفياً.</p>'+
     '<div class="grid2"><div><label>الصف *</label><select id="pg">'+opts(gs,e.grade,"اختر الصف")+'</select></div>'+
     '<div><label>المادة *</label><input type="text" id="ps" list="psl" value="'+esc(e.subject)+'"><datalist id="psl">'+subs.map(function(s){return '<option value="'+esc(s)+'">'}).join("")+'</datalist></div></div>'+
     '<div id="pqs" style="margin-top:12px">'+rows+'</div>'+
@@ -451,7 +451,7 @@ function drawPaper(){
     var questions=readRows().filter(function(x){return x.q});
     if(!grade){toast("اختر الصف",1);return}
     if(!subject){toast("اكتب المادة",1);return}
-    if(questions.length<3){toast("أضف 3 أسئلة على الأقل",1);return}
+    if(questions.length<1){toast("أضف سؤالاً واحداً على الأقل",1);return}
     if(questions.some(function(x){return !x.a})){toast("اكتب الجواب الصحيح لكل سؤال",1);return}
     try{
       await api("paper.save",{id:PE.id,grade:grade,subject:subject,questions:questions});
