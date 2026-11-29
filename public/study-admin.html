@@ -367,7 +367,7 @@ async function tPaper(){
   drawPaper();
 }
 function drawPaper(){
-  var gs=Object.keys(ST.grades),e=PE;
+  var e=PE;
   var rows=(e.questions&&e.questions.length?e.questions:[{q:"",a:""},{q:"",a:""},{q:"",a:""}]).map(function(item,i){
     return '<div class="card" style="margin:0 0 10px;padding:12px;background:var(--bg)" data-qi="'+i+'">'+
       '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><b class="small">السؤال '+(i+1)+'</b>'+
@@ -380,8 +380,8 @@ function drawPaper(){
   $("#pane").innerHTML=
     '<div class="card"><b>'+(e.id?"✏️ تعديل امتحان ورقي":"➕ إضافة امتحان ورقي")+'</b>'+
     '<p class="small" style="margin:6px 0 12px;line-height:1.8">أضف سؤالاً أو أكثر مع الجواب النموذجي لكل سؤال. الطالب يشاهد الأسئلة فقط، وعند رفع صورة الحل يقارن الذكاء الاصطناعي المعنى: يقبل المرادفات والصياغة المختلفة والإجابة العلمية المكافئة، ولا يشترط تطابق الكلمات حرفياً.</p>'+
-    '<div class="grid2"><div><label>الصف *</label><select id="pg">'+opts(gs,e.grade,"اختر الصف")+'</select></div>'+
-    '<div><label>اسم المادة *</label><input type="text" id="ps" value="'+esc(e.subject)+'" placeholder="اكتب اسم المادة هنا"></div></div>'+
+    '<div class="card" style="padding:10px;background:var(--bg)"><b>🌍 النشر لجميع الطلاب</b><p class="small" style="margin:5px 0 0">لا حاجة لاختيار الصف؛ هذا الامتحان سيظهر لكل الطلاب مهما كان صفهم.</p></div>'+
+    '<label>اسم المادة *</label><input type="text" id="ps" value="'+esc(e.subject)+'" placeholder="اكتب اسم المادة هنا">'+
     '<div id="pqs" style="margin-top:12px">'+rows+'</div>'+
     '<div class="row" style="margin-top:8px"><button type="button" class="ghost" id="padd">+ سؤال إضافي</button></div>'+
     '<div class="row" style="margin-top:12px"><button id="psv">'+(e.id?"حفظ التعديل":"حفظ الامتحان")+'</button>'+(e.id?'<button class="ghost" id="pcl">إلغاء</button>':"")+'</div></div>'+
@@ -397,14 +397,14 @@ function drawPaper(){
     return list;
   }
   function redrawKeep(){
-    PE.grade=$("#pg").value;PE.subject=$("#ps").value.trim();PE.questions=readRows();
+    PE.grade="";PE.subject=$("#ps").value.trim();PE.questions=readRows();
     if(PE.questions.length<3)while(PE.questions.length<3)PE.questions.push({q:"",a:""});
     drawPaper();
   }
   $("#padd").onclick=function(){
     if(readRows().length>=20){toast("الحد الأقصى 20 سؤالاً",1);return}
     PE.questions=readRows();PE.questions.push({q:"",a:""});
-    PE.grade=$("#pg").value;PE.subject=$("#ps").value.trim();
+    PE.grade="";PE.subject=$("#ps").value.trim();
     drawPaper();
   };
   $("#pqs").querySelectorAll("[data-rm]").forEach(function(b){
@@ -412,7 +412,7 @@ function drawPaper(){
       PE.questions=readRows();
       PE.questions.splice(+b.dataset.rm,1);
       if(PE.questions.length<3)while(PE.questions.length<3)PE.questions.push({q:"",a:""});
-      PE.grade=$("#pg").value;PE.subject=$("#ps").value.trim();
+      PE.grade="";PE.subject=$("#ps").value.trim();
       drawPaper();
     };
   });
@@ -426,7 +426,7 @@ function drawPaper(){
     b.onclick=function(){
       var p=PL.find(function(x){return x.id===b.dataset.e});
       if(!p)return;
-      PE={id:p.id,grade:p.grade,subject:p.subject,questions:normPaperQ(p.questions)};
+      PE={id:p.id,grade:"",subject:p.subject,questions:normPaperQ(p.questions)};
       drawPaper();
     };
   });
@@ -441,9 +441,8 @@ function drawPaper(){
   if(c)c.onclick=function(){PE=null;tPaper()};
 
   $("#psv").onclick=async function(){
-    var grade=$("#pg").value,subject=$("#ps").value.trim();
+    var grade="",subject=$("#ps").value.trim();
     var questions=readRows().filter(function(x){return x.q});
-    if(!grade){toast("اختر الصف",1);return}
     if(!subject){toast("اكتب المادة",1);return}
     if(questions.length<1){toast("أضف سؤالاً واحداً على الأقل",1);return}
     if(questions.some(function(x){return !x.a})){toast("اكتب الجواب الصحيح لكل سؤال",1);return}
