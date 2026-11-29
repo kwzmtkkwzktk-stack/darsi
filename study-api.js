@@ -604,7 +604,7 @@ module.exports = function (app, db, express) {
         })
         .filter((item) => item.q)
         .slice(0, 20);
-      need(questions.length >= 3, "أضف 3 أسئلة على الأقل");
+      need(questions.length >= 1, "أضف سؤالاً واحداً على الأقل");
       need(questions.every((item) => item.a), "اكتب الجواب الصحيح لكل سؤال");
       return upsert("st_paper", b.id, { grade, subject, questions });
     },
@@ -989,14 +989,14 @@ module.exports = function (app, db, express) {
       need(grade && subject, "الصف والمادة مطلوبان");
 
       const doc = await (await col("st_paper")).findOne({ grade, subject });
-      need(doc && Array.isArray(doc.questions) && doc.questions.length >= 3,
+      need(doc && Array.isArray(doc.questions) && doc.questions.length >= 1,
         "لا يوجد امتحان ورقي لهذه المادة بعد. أضفه من صفحة الإدارة.");
 
       const questions = doc.questions.map((item) => {
         if (item && typeof item === "object") return String(item.q || "").trim();
         return String(item || "").trim();
       }).filter(Boolean).slice(0, 20);
-      need(questions.length >= 3, "لا يوجد امتحان ورقي لهذه المادة بعد. أضفه من صفحة الإدارة.");
+      need(questions.length >= 1, "لا يوجد امتحان ورقي لهذه المادة بعد. أضفه من صفحة الإدارة.");
 
       res.json({
         grade,
@@ -1043,7 +1043,7 @@ module.exports = function (app, db, express) {
       } else {
         need(grade && subject, "الصف والمادة مطلوبان");
         const doc = await (await col("st_paper")).findOne({ grade, subject });
-        need(doc && Array.isArray(doc.questions) && doc.questions.length >= 3, "لا يوجد امتحان ورقي لهذه المادة");
+        need(doc && Array.isArray(doc.questions) && doc.questions.length >= 1, "لا يوجد امتحان ورقي لهذه المادة");
         items = doc.questions.map((item) => {
           if (item && typeof item === "object") {
             return { q: String(item.q || "").trim(), a: String(item.a || "").trim() };
@@ -1052,7 +1052,7 @@ module.exports = function (app, db, express) {
         }).filter((x) => x.q).slice(0, questionLimit);
       }
 
-      need(items.length >= 3, "الأسئلة ناقصة");
+      need(items.length >= 1, "الأسئلة ناقصة");
       need(items.every((x) => x.a), "أجوبة النموذج غير مكتملة");
 
       const qList = items.map((x, i) => `${i + 1}. السؤال: ${x.q}\n   الجواب النموذجي: ${x.a}`).join("\n");
@@ -1065,15 +1065,13 @@ module.exports = function (app, db, express) {
 قواعد إلزامية:
 1) اقرأ من الصورة ما كتبه الطالب لكل سؤال (رقم السؤال مهم).
 2) قارن إجابة الطالب مع «الجواب النموذجي» لهذا السؤال نفسه فقط.
-3) ok=true فقط إذا إجابة الطالب تتحدث عن نفس موضوع السؤال ونفس معنى الجواب النموذجي (أو مرادف/اختصار لنفس المعنى).
-4) ok=false فوراً إذا:
-   - الجواب فارغ أو غير مقروء
-   - الجواب من مادة أخرى أو موضوع مختلف (مثال: سؤال فيزياء عن المكثف وجواب عن الخلية/بروتين/أحياء)
-   - الجواب لا يجيب على المطلوب حتى لو جملة صحيحة علمياً في سياق آخر
-   - الجواب خطأ جوهري مقارنة بالنموذج
-5) الاختصار مقبول فقط إذا بقي المعنى الأساسي لنفس السؤال (مثال: نموذج "وظيفة الرايبوسومات صنع البروتين" والطالب كتب "صنع البروتين" لنفس سؤال الرايبوسومات = صح).
-6) لا تعطِ صح مجاملة. لا تفترض أن الورقة صحيحة. دقّق كل سؤال لوحده.
-7) الدرجة من ${totalQ}. details عنصر واحد لكل سؤال 1..${totalQ}.
+3) ok=true إذا كان جواب الطالب صحيحاً في المعنى العلمي المطلوب، حتى لو استخدم مرادفاً قريباً، أو مصطلحاً مكافئاً، أو صياغة مختلفة، أو ترتيب كلمات مختلفاً. لا تشترط التطابق الحرفي مع النموذج.
+4) اقبل التعبير العراقي/العربي الواضح، والاختصار المفيد، والمرادفات العلمية الشائعة، والعبارات التي تؤدي المعنى نفسه. مثال: "إنتاج البروتين" و"صنع البروتين" إجابتان مقبولتان إذا كان السؤال عن وظيفة الرايبوسومات.
+5) إذا ذكر الطالب الفكرة الأساسية الصحيحة بكلمات مختلفة فلا تعتبرها خطأ لمجرد اختلاف الألفاظ. اقبل الإجابة القريبة عندما يكون معناها واضحاً ومكافئاً علمياً، ولا ترفضها بسبب نقص كلمة غير أساسية.
+6) ok=false فقط إذا كان الجواب فارغاً أو غير مقروء، أو يجيب عن موضوع آخر، أو يناقض حقيقة أساسية، أو لا يحقق المعنى المطلوب. لا تقبل كلمة متشابهة لفظياً إذا كان معناها مختلفاً.
+7) لا تعطِ صح مجاملة، لكن لا تكن حرفياً أو متشدداً في الصياغة. قيّم الفكرة والمعنى لا شكل الجملة.
+8) اكتب في note سبباً مختصراً وواضحاً: لماذا الإجابة مقبولة، أو ما الجزء العلمي الناقص/الخاطئ. عند الخطأ اذكر التصحيح باختصار.
+9) الدرجة من ${totalQ}. details عنصر واحد لكل سؤال 1..${totalQ}.
 
 أرجع JSON فقط:
 {
@@ -1089,7 +1087,7 @@ module.exports = function (app, db, express) {
 }`;
 
       const userContent = [
-        { type: "text", text: `الصف: ${grade}\nالمادة: ${subject}\nعدد الأسئلة: ${totalQ}\nعدد الصور: ${images.length}\n\nالأسئلة مع الأجوبة النموذجية (مرجع التصحيح الوحيد):\n${qList}\n\nصحّح من الصور بدقة صارمة. أي جواب لا يطابق معنى الجواب النموذجي لنفس السؤال = خطأ، حتى لو كان صحيحاً في مادة أخرى. الاختصار مقبول فقط لنفس المعنى. أرجع JSON لكل الأسئلة 1..${totalQ}.` }
+        { type: "text", text: `الصف: ${grade}\nالمادة: ${subject}\nعدد الأسئلة: ${totalQ}\nعدد الصور: ${images.length}\n\nالأسئلة مع الأجوبة النموذجية (مرجع التصحيح الوحيد):\n${qList}\n\nصحّح كل سؤال من الصور بالاعتماد على الجواب النموذجي المقابل له. قيّم صحة الفكرة والمعنى العلمي، واقبل المرادفات والمصطلحات المكافئة والصياغات المختلفة إذا كانت تؤدي المعنى الصحيح نفسه. لا تشترط تطابق الكلمات حرفياً. ارفض فقط الجواب الخاطئ علمياً أو غير المرتبط بالسؤال أو غير المقروء. أرجع JSON لكل الأسئلة 1..${totalQ}.` }
       ];
       for (const img of images) {
         userContent.push({ type: "image_url", image_url: { url: img, detail: "high" } });
@@ -1113,7 +1111,7 @@ module.exports = function (app, db, express) {
         const n = Number(d.n) || 0;
         const ok = !!d.ok;
         const item = { n, ok, student: String(d.student || "").slice(0, 400) };
-        item.note = ok ? "إجابة صحيحة" : "إجابة خاطئة";
+        item.note = S(d.note, 320) || (ok ? "إجابة صحيحة بالمعنى" : "الإجابة لا تطابق المعنى المطلوب");
         // إظهار الجواب النموذجي بعد التصحيح فقط، ولكل المواد الورقية
         if (!ok && n >= 1 && n <= items.length) item.correctAnswer = items[n - 1].a;
         return item;
@@ -1530,7 +1528,6 @@ module.exports = function (app, db, express) {
     try { res.json(await h(req.body || {})); } catch (e) { fail(res, e); }
   });
 };
- 
  
  
  
