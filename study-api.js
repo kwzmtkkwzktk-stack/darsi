@@ -591,9 +591,9 @@ module.exports = function (app, db, express) {
         date: p.date
       })),
     "paper.save": async (b) => {
-      const grade = await validGrade(S(b.grade, 80));
+      // الامتحانات الورقية التي ينشئها المشرف عامة وتظهر لجميع الصفوف.
+      const grade = "";
       const subject = S(b.subject, 80);
-      need(grade, "اختر الصف");
       need(subject, "المادة مطلوبة");
       const questions = (Array.isArray(b.questions) ? b.questions : [])
         .map((item) => {
@@ -983,8 +983,8 @@ module.exports = function (app, db, express) {
   app.post("/api/study/paper/list", async (req, res) => {
     try {
       const grade = await validGrade(S(req.body && req.body.grade, 80));
-      need(grade, "اختر الصف");
-      const rows = await (await col("st_paper")).find({ grade }).sort({ date: -1 }).project({ subject: 1 }).limit(200).toArray();
+      // الامتحانات العامة (grade فارغ) تظهر لكل الطلاب، مع إبقاء الامتحانات القديمة الخاصة بصف الطالب.
+      const rows = await (await col("st_paper")).find({ $or: [{ grade: "" }, { grade }] }).sort({ date: -1 }).project({ subject: 1, grade: 1 }).limit(500).toArray();
       const seen = new Set();
       const papers = rows.map((p) => ({ subject: S(p.subject, 80) })).filter((p) => {
         if (!p.subject || seen.has(p.subject)) return false;
@@ -1002,9 +1002,10 @@ module.exports = function (app, db, express) {
     try {
       const grade = S(req.body && req.body.grade, 80);
       const subject = S(req.body && req.body.subject, 80);
-      need(grade && subject, "الصف والمادة مطلوبان");
+      need(subject, "المادة مطلوبة");
 
-      const doc = await (await col("st_paper")).findOne({ grade, subject });
+      const papers = await col("st_paper");
+      const doc = await papers.findOne({ grade: "", subject }) || (grade ? await papers.findOne({ grade, subject }) : null);
       need(doc && Array.isArray(doc.questions) && doc.questions.length >= 1,
         "لا يوجد امتحان ورقي لهذه المادة بعد. أضفه من صفحة الإدارة.");
 
@@ -1058,8 +1059,10 @@ module.exports = function (app, db, express) {
         })).filter((x) => x.q).slice(0, questionLimit);
       } else {
         need(grade && subject, "الصف والمادة مطلوبان");
-        const doc = await (await col("st_paper")).findOne({ grade, subject });
+        const papers = await col("st_paper");
+        const doc = await papers.findOne({ grade: "", subject }) || (requestedGrade ? await papers.findOne({ grade: requestedGrade, subject }) : null);
         need(doc && Array.isArray(doc.questions) && doc.questions.length >= 1, "لا يوجد امتحان ورقي لهذه المادة");
+        grade = String(doc.grade || requestedGrade || "عام");
         items = doc.questions.map((item) => {
           if (item && typeof item === "object") {
             return { q: String(item.q || "").trim(), a: String(item.a || "").trim() };
