@@ -1638,7 +1638,7 @@ function drawPaperExam() {
     if (!selectedImages.length || PAPER.busy) return;
     PAPER.busy = true;
     gradeBtn.disabled = true;
-    gradeBtn.textContent = "جاري التصحيح... قد يستغرق دقيقة ⏳";
+    gradeBtn.textContent = "جاري التصحيح السريع... ⏳";
     try {
       var r = await jpost("paper/grade", {
         grade: S.grade,
@@ -1672,7 +1672,7 @@ function drawPaperExam() {
       PAPER.busy = false;
       refreshPrev();
       var msg = (e && e.message) ? e.message : "تعذر التصحيح";
-      alert(msg + "\nتأكد من وضوح الصور وتفعيل خدمة الذكاء الاصطناعي واستخدام موديل يدعم الصور.");
+      alert(msg + "\nتأكد من إعداد مفتاح الذكاء الاصطناعي وموديل يدعم الصور في Render.");
     }
   };
 
