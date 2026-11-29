@@ -156,19 +156,9 @@ function show(t){loading();({votes:tVotes,students:tStudents,inquiries:tInquirie
 
 /* ================= تصويت ممثل الطلاب ================= */
 async function tVotes(){
-  var data=await api("representative-vote.get"),names=data.candidates||["مبرمج","زهراء احمد"],counts=data.counts||{};
-  function row(name,count){return '<div class="card vote-admin-row" style="margin:10px 0;padding:12px"><div class="row" style="gap:10px"><label style="flex:2">اسم المرشح<input type="text" class="vote-name" maxlength="60" value="'+esc(name)+'" placeholder="اسم المرشح"></label><label style="flex:1">عدد الأصوات<input type="number" class="vote-count" min="0" max="10000000" step="1" value="'+Math.max(0,Number(count)||0)+'"></label></div><button type="button" class="ghost sm vote-remove" style="margin-top:8px">حذف المرشح</button></div>'}
-  var rows=names.map(function(n){return row(n,counts[n])}).join("");
-  $("#pane").innerHTML='<div class="card"><b>🗳️ إدارة تصويت ممثل الطلاب</b><p class="small">غيّر أسماء المرشحين وأعداد الأصوات، أو أضف مرشحين جدد. التغييرات تظهر للطلاب بعد الحفظ.</p><div id="voteAdminRows">'+rows+'</div><button type="button" id="voteAdd" class="ghost" style="width:100%;margin:8px 0">＋ إضافة مرشح</button><button id="voteSave" style="margin-top:8px;width:100%">حفظ الأسماء والأصوات</button><p class="small" style="margin-top:10px">ملاحظة: حذف مرشح أو تغيير اسمه لا يمسح سجلات التصويت السابقة، لكنه يغيّر قائمة المرشحين والأعداد الظاهرة. يبقى منع التصويت أكثر من مرة لكل حساب.</p></div>';
-  function bindRemove(){document.querySelectorAll(".vote-remove").forEach(function(b){b.onclick=function(){b.closest(".vote-admin-row").remove()}})}
-  bindRemove();
-  $("#voteAdd").onclick=function(){var host=$("#voteAdminRows");if(host.querySelectorAll(".vote-admin-row").length>=30){toast("الحد الأعلى 30 مرشحاً",1);return}host.insertAdjacentHTML("beforeend",row("",0));bindRemove()};
-  $("#voteSave").onclick=async function(){
-    var candidates=Array.from(document.querySelectorAll(".vote-admin-row")).map(function(r){return {name:r.querySelector(".vote-name").value.trim(),count:Number(r.querySelector(".vote-count").value)}});
-    if(!candidates.length){toast("لازم يبقى مرشح واحد على الأقل",1);return}
-    if(candidates.some(function(x){return !x.name||!Number.isSafeInteger(x.count)||x.count<0})){toast("تأكد من الأسماء وأعداد الأصوات",1);return}
-    this.disabled=true;try{await api("representative-vote.manage",{candidates:candidates});toast("تم حفظ المرشحين والأصوات بنجاح");await tVotes()}catch(e){toast(e.message,1);this.disabled=false}
-  };
+  var data=await api("representative-vote.get"),c=data.counts||{};
+  $("#pane").innerHTML='<div class="card"><b>🗳️ إدارة تصويت ممثل الطلاب</b><p class="small">تقدر تعدّل الأعداد المعروضة للطلاب. احفظ التغييرات حتى تظهر مباشرة في الصفحة الرئيسية.</p><label>أصوات مبرمج</label><input id="voteProgrammer" type="number" min="0" max="10000000" step="1" value="'+Math.max(0,Number(c["مبرمج"])||0)+'"><label style="display:block;margin-top:12px">أصوات زهراء احمد</label><input id="voteZahraa" type="number" min="0" max="10000000" step="1" value="'+Math.max(0,Number(c["زهراء احمد"])||0)+'"><button id="voteSave" style="margin-top:14px;width:100%">حفظ أعداد الأصوات</button><p class="small" style="margin-top:10px">تنبيه: تعديل الأعداد هنا يغيّر العدد الظاهر للطلاب، ولا يغيّر سجل التصويت الواحد لكل طالب.</p></div>';
+  $("#voteSave").onclick=async function(){var p=Number($("#voteProgrammer").value),z=Number($("#voteZahraa").value);if(!Number.isSafeInteger(p)||p<0||!Number.isSafeInteger(z)||z<0){toast("أدخل أعداداً صحيحة غير سالبة",1);return}this.disabled=true;try{await api("representative-vote.set",{programmer:p,zahraa:z});toast("تم حفظ أعداد الأصوات بنجاح");}catch(e){toast(e.message,1)}this.disabled=false;};
 }
 
 /* ================= استفسارات الطلاب ================= */
@@ -380,7 +370,7 @@ function drawPaper(){
 
   $("#pane").innerHTML=
     '<div class="card"><b>'+(e.id?"✏️ تعديل امتحان ورقي":"➕ إضافة امتحان ورقي")+'</b>'+
-    '<p class="small" style="margin:6px 0 12px;line-height:1.8">أضف سؤالاً أو أكثر مع الجواب النموذجي لكل سؤال. الطالب يشاهد الأسئلة فقط، وعند رفع صورة الحل يقارن الذكاء الاصطناعي المعنى: يقبل المرادفات والصياغة المختلفة والإجابة العلمية المكافئة، ولا يشترط تطابق الكلمات حرفياً.</p>'+
+    '<p class="small" style="margin:6px 0 12px;line-height:1.7">اكتب السؤال والجواب النموذجي. الطالب يشوف الأسئلة فقط، والذكاء الاصطناعي يصحّح حسب جوابك (يقبل القريب/المرادف، ويذكر الكلمات الناقصة).</p>'+
     '<div class="grid2"><div><label>الصف *</label><select id="pg">'+opts(gs,e.grade,"اختر الصف")+'</select></div>'+
     '<div><label>المادة *</label><input type="text" id="ps" list="psl" value="'+esc(e.subject)+'"><datalist id="psl">'+subs.map(function(s){return '<option value="'+esc(s)+'">'}).join("")+'</datalist></div></div>'+
     '<div id="pqs" style="margin-top:12px">'+rows+'</div>'+
@@ -451,7 +441,7 @@ function drawPaper(){
     var questions=readRows().filter(function(x){return x.q});
     if(!grade){toast("اختر الصف",1);return}
     if(!subject){toast("اكتب المادة",1);return}
-    if(questions.length<1){toast("أضف سؤالاً واحداً على الأقل",1);return}
+    if(questions.length<3){toast("أضف 3 أسئلة على الأقل",1);return}
     if(questions.some(function(x){return !x.a})){toast("اكتب الجواب الصحيح لكل سؤال",1);return}
     try{
       await api("paper.save",{id:PE.id,grade:grade,subject:subject,questions:questions});
