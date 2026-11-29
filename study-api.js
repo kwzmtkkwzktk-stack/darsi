@@ -169,6 +169,34 @@ module.exports = function (app, db, express) {
     return allRows;
   }
 
+  // =============== تصويت ممثل الطلاب ===============
+  const VOTE_CANDIDATES = ["مبرمج", "زهراء احمد"];
+  async function voteCounts() {
+    const d = await (await col("st_representative_vote_counts")).findOne({ _id: "main" }) || {};
+    return { "مبرمج": Math.max(0, Number(d["مبرمج"]) || 0), "زهراء احمد": Math.max(0, Number(d["زهراء احمد"]) || 0) };
+  }
+  app.get("/api/study/representative-vote", async (req, res) => {
+    try { res.set("Cache-Control", "no-store"); res.json({ counts: await voteCounts(), candidates: VOTE_CANDIDATES }); }
+    catch (e) { fail(res, e); }
+  });
+  app.post("/api/study/representative-vote", async (req, res) => {
+    try {
+      const code = S(req.body && req.body.code, 20).replace(/\D/g, "");
+      const candidate = S(req.body && req.body.candidate, 40);
+      need(code.length >= 6 && VOTE_CANDIDATES.includes(candidate), "سجّل دخولك واختر أحد المرشحين");
+      const student = await (await col("st_students")).findOne({ _id: code });
+      need(!!student, "رمز الطالب غير صحيح. سجّل الدخول من قسم نتيجتي أولاً.", 401);
+      try {
+        await (await col("st_representative_votes")).insertOne({ _id: code, candidate, createdAt: Date.now() });
+      } catch (e) {
+        if (e && e.code === 11000) return res.status(409).json({ error: "سبق وصوّت هذا الحساب، لا يمكن التصويت مرة ثانية." });
+        throw e;
+      }
+      await (await col("st_representative_vote_counts")).updateOne({ _id: "main" }, { $inc: { [candidate]: 1 } }, { upsert: true });
+      res.set("Cache-Control", "no-store"); res.json({ ok: true, counts: await voteCounts() });
+    } catch (e) { fail(res, e); }
+  });
+
   // =============== للعرض العام ===============
   app.get("/api/study/info", async (req, res) => {
     try {
@@ -381,6 +409,14 @@ module.exports = function (app, db, express) {
 
   const A = {
     check: async () => ({ ok: true }),
+    "representative-vote.get": async () => ({ counts: await voteCounts() }),
+    "representative-vote.set": async (b) => {
+      const programmer = Number(b.programmer), zahraa = Number(b.zahraa);
+      need(Number.isSafeInteger(programmer) && programmer >= 0 && programmer <= 10000000, "عدد أصوات مبرمج غير صحيح");
+      need(Number.isSafeInteger(zahraa) && zahraa >= 0 && zahraa <= 10000000, "عدد أصوات زهراء احمد غير صحيح");
+      await (await col("st_representative_vote_counts")).updateOne({ _id: "main" }, { $set: { "مبرمج": programmer, "زهراء احمد": zahraa, updatedAt: Date.now() } }, { upsert: true });
+      return { ok: true, counts: await voteCounts() };
+    },
 
     "settings.get": async () => settings(),
     "settings.save": async (b) => {
