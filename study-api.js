@@ -666,7 +666,7 @@ module.exports = function (app, db, express) {
   // ===================== الامتحانات الورقية (AI) =====================
   // يدعم OpenRouter (الأولوية) ثم Gemini ثم OpenAI.
   // OpenRouter: ضع OPENROUTER_API_KEY في إعدادات السيرفر
-  // موديل افتراضي: openai/gpt-4o-mini (يمكن تغييره بـ OPENROUTER_MODEL)
+  // موديل افتراضي سريع ويدعم الصور: google/gemini-2.5-flash-lite (يمكن تغييره بـ OPENROUTER_MODEL)
   async function callAI(messages, maxTokens = 2000) {
     const openrouterKey = process.env.OPENROUTER_API_KEY;
     const geminiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
@@ -686,7 +686,7 @@ module.exports = function (app, db, express) {
 
   async function callOpenRouter(messages, maxTokens, key) {
     // يمكن اختيار موديل ثابت من Render عبر OPENROUTER_MODEL؛ الافتراضي مجاني ومتعدد الوسائط.
-    const model = process.env.OPENROUTER_MODEL || "openrouter/free";
+    const model = process.env.OPENROUTER_MODEL || "google/gemini-2.5-flash-lite";
     let r;
     try {
       r = await fetch("https://openrouter.ai/api/v1/chat/completions", {
@@ -1115,14 +1115,20 @@ module.exports = function (app, db, express) {
       const content = await callAI([
         { role: "system", content: system },
         { role: "user", content: userContent }
-      ], 5000);
+      ], 2800);
 
       let result;
       try {
-        const cleaned = content.replace(/```json|```/g, "").trim();
-        result = JSON.parse(cleaned);
+        // بعض الموديلات تضيف شرحاً أو Markdown حول JSON؛ استخرج الكائن بدلاً من رفض التصحيح كله.
+        const cleaned = String(content || "").replace(/```(?:json)?/gi, "").trim();
+        const first = cleaned.indexOf("{");
+        const last = cleaned.lastIndexOf("}");
+        if (first < 0 || last <= first) throw new Error("JSON missing");
+        result = JSON.parse(cleaned.slice(first, last + 1));
+        if (!result || !Array.isArray(result.details)) throw new Error("details missing");
       } catch (e) {
-        throw bad("تعذر قراءة نتيجة التصحيح، حاول بصورة أوضح.");
+        console.error("Paper grading response parse error:", String(content || "").slice(0, 900));
+        throw bad("وصل رد غير مكتمل من خدمة التصحيح. أعد المحاولة، وإذا تكررت المشكلة راجع موديل الصور في Render.", 502);
       }
 
       const total = totalQ;
