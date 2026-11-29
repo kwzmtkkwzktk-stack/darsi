@@ -128,7 +128,7 @@ a{color:#126b58}
 var $=function(s){return document.querySelector(s)},esc=function(v){var d=document.createElement("div");d.textContent=v==null?"":v;return d.innerHTML};
 function ar(n){return String(n==null?"":n).replace(/\d/g,function(d){return "٠١٢٣٤٥٦٧٨٩"[d]})}
 var PASS=sessionStorage.getItem("sp")||"",ST=null,TAB="students",tt=0;
-var TABS=[["whatwhen","🧪 أسئلة الطلاب"],["students","👥 الطلاب والنتائج"],["inquiries","✉️ الاستفسارات"],["activity","📋 نشاط المنصة"],["files","📚 الملازم"],["videos","🎬 المحاضرات"],["questions","✏️ الأسئلة"],["paper","📝 امتحانات ورقية"],["stats","📊 التحليلات"],["news","📢 الإعلانات"],["settings","⚙️ الإعدادات"]];
+var TABS=[["votes","🗳️ تصويت الممثل"],["whatwhen","🧪 أسئلة الطلاب"],["students","👥 الطلاب والنتائج"],["inquiries","✉️ الاستفسارات"],["activity","📋 نشاط المنصة"],["files","📚 الملازم"],["videos","🎬 المحاضرات"],["questions","✏️ الأسئلة"],["paper","📝 امتحانات ورقية"],["stats","📊 التحليلات"],["news","📢 الإعلانات"],["settings","⚙️ الإعدادات"]];
 function toast(t,bad){var e=$("#toast");e.textContent=t;e.className=bad?"err":"";e.style.display="block";clearTimeout(tt);tt=setTimeout(function(){e.style.display="none"},4200)}
 async function api(action,body){
   var r=await fetch("/api/study/admin",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(Object.assign({pass:PASS,action:action},body||{}))});
@@ -152,7 +152,14 @@ function tabs(){
   $("#tabs").innerHTML=TABS.map(function(t){return '<button class="chip'+(t[0]===TAB?" on":"")+'" data-t="'+t[0]+'">'+t[1]+"</button>"}).join("");
   $("#tabs").querySelectorAll("button").forEach(function(b){b.onclick=function(){TAB=b.dataset.t;tabs();show(TAB)}});
 }
-function show(t){loading();({students:tStudents,inquiries:tInquiries,whatwhen:tWhatWhen,activity:tActivity,files:tFiles,videos:tVideos,questions:tQuestions,paper:tPaper,stats:tStats,news:tNews,settings:tSettings})[t]().catch(function(e){toast(e.message,1)})}
+function show(t){loading();({votes:tVotes,students:tStudents,inquiries:tInquiries,whatwhen:tWhatWhen,activity:tActivity,files:tFiles,videos:tVideos,questions:tQuestions,paper:tPaper,stats:tStats,news:tNews,settings:tSettings})[t]().catch(function(e){toast(e.message,1)})}
+
+/* ================= تصويت ممثل الطلاب ================= */
+async function tVotes(){
+  var data=await api("representative-vote.get"),c=data.counts||{};
+  $("#pane").innerHTML='<div class="card"><b>🗳️ إدارة تصويت ممثل الطلاب</b><p class="small">تقدر تعدّل الأعداد المعروضة للطلاب. احفظ التغييرات حتى تظهر مباشرة في الصفحة الرئيسية.</p><label>أصوات مبرمج</label><input id="voteProgrammer" type="number" min="0" max="10000000" step="1" value="'+Math.max(0,Number(c["مبرمج"])||0)+'"><label style="display:block;margin-top:12px">أصوات زهراء احمد</label><input id="voteZahraa" type="number" min="0" max="10000000" step="1" value="'+Math.max(0,Number(c["زهراء احمد"])||0)+'"><button id="voteSave" style="margin-top:14px;width:100%">حفظ أعداد الأصوات</button><p class="small" style="margin-top:10px">تنبيه: تعديل الأعداد هنا يغيّر العدد الظاهر للطلاب، ولا يغيّر سجل التصويت الواحد لكل طالب.</p></div>';
+  $("#voteSave").onclick=async function(){var p=Number($("#voteProgrammer").value),z=Number($("#voteZahraa").value);if(!Number.isSafeInteger(p)||p<0||!Number.isSafeInteger(z)||z<0){toast("أدخل أعداداً صحيحة غير سالبة",1);return}this.disabled=true;try{await api("representative-vote.set",{programmer:p,zahraa:z});toast("تم حفظ أعداد الأصوات بنجاح");}catch(e){toast(e.message,1)}this.disabled=false;};
+}
 
 /* ================= استفسارات الطلاب ================= */
 async function tInquiries(){var list=await api('inquiries.list');
