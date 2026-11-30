@@ -1,5 +1,6 @@
 // واجهة المنصة الدراسية: الطلاب والنتائج والملازم والمحاضرات وأسئلة الامتحانات والإعلانات
 const { ObjectId, Binary } = require("mongodb");
+const crypto = require("crypto");
 const PHYSICS_PAPER_BANK = require("./public/physics-paper-exams.json");
 const CHEMISTRY_SIXTH_BANK = require("./public/chemistry-sixth-scientific.json");
 
@@ -201,6 +202,24 @@ module.exports = function (app, db, express) {
       const nextCounts = { ...config.counts, [candidate]: (Number(config.counts[candidate]) || 0) + 1 };
       await (await col("st_representative_vote_counts")).updateOne({ _id: "main" }, { $set: { counts: nextCounts, candidates: config.candidates, updatedAt: Date.now() } }, { upsert: true });
       res.set("Cache-Control", "no-store"); res.json({ ok: true, counts: await voteCounts() });
+    } catch (e) { fail(res, e); }
+  });
+
+  // =============== تسجيل حضور الطلاب عبر QR ===============
+  app.post("/api/study/attendance/checkin", async (req, res) => {
+    try {
+      const token = S(req.body && req.body.token, 100).replace(/[^a-f0-9]/gi, "");
+      const deviceId = S(req.body && req.body.deviceId, 100).replace(/[^a-zA-Z0-9_-]/g, "");
+      const name = S(req.body && req.body.name, 100).replace(/\s+/g, " ");
+      need(token.length >= 40 && deviceId.length >= 20 && name.length >= 2, "تعذر قراءة رمز الحضور أو اسم الطالب");
+      const sessions = await col("st_attendance_sessions");
+      const session = await sessions.findOne({ _id: token, active: true });
+      need(session, "رمز الحضور غير فعال أو انتهت صلاحيته");
+      const record = { _id: token + ":" + deviceId, sessionId: token, name, createdAt: Date.now() };
+      try { await (await col("st_attendance_records")).insertOne(record); }
+      catch (e) { if (e && e.code === 11000) return res.status(409).json({ error: "تم تسجيل حضورك لهذا الدرس مسبقاً" }); throw e; }
+      res.set("Cache-Control", "no-store");
+      res.json({ ok: true, message: "تم تسجيل حضورك بنجاح", session: session.title });
     } catch (e) { fail(res, e); }
   });
 
@@ -431,6 +450,31 @@ module.exports = function (app, db, express) {
       });
       await (await col("st_representative_vote_counts")).updateOne({ _id: "main" }, { $set: { candidates: names, counts, updatedAt: Date.now() } }, { upsert: true });
       return { ok: true, candidates: names, counts };
+    },
+
+    "attendance.create": async (b) => {
+      const title = S(b.title, 100).replace(/\s+/g, " ");
+      need(title.length >= 2, "اكتب اسم المحاضرة أو الدرس");
+      const token = crypto.randomBytes(32).toString("hex");
+      const doc = { _id: token, title, active: true, createdAt: Date.now() };
+      await (await col("st_attendance_sessions")).insertOne(doc);
+      return { ok: true, session: { token, title, active: true, createdAt: doc.createdAt, count: 0, names: [] } };
+    },
+    "attendance.list": async () => {
+      const sessions = await (await col("st_attendance_sessions")).find({}).sort({ createdAt: -1 }).limit(100).toArray();
+      const records = await col("st_attendance_records");
+      const out = [];
+      for (const x of sessions) {
+        const rows = await records.find({ sessionId: x._id }).sort({ createdAt: 1 }).limit(3000).toArray();
+        out.push({ token: x._id, title: x.title, active: !!x.active, createdAt: x.createdAt, count: rows.length, names: rows.map(r => ({ name: r.name, at: r.createdAt })) });
+      }
+      return out;
+    },
+    "attendance.close": async (b) => {
+      const token = S(b.token, 100).replace(/[^a-f0-9]/gi, "");
+      need(token.length >= 40, "رمز غير صحيح");
+      await (await col("st_attendance_sessions")).updateOne({ _id: token }, { $set: { active: false, closedAt: Date.now() } });
+      return { ok: true };
     },
 
     "settings.get": async () => settings(),
