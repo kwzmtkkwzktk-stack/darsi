@@ -128,7 +128,7 @@ a{color:#126b58}
 var $=function(s){return document.querySelector(s)},esc=function(v){var d=document.createElement("div");d.textContent=v==null?"":v;return d.innerHTML};
 function ar(n){return String(n==null?"":n).replace(/\d/g,function(d){return "٠١٢٣٤٥٦٧٨٩"[d]})}
 var PASS=sessionStorage.getItem("sp")||"",ST=null,TAB="students",tt=0;
-var TABS=[["votes","🗳️ تصويت الممثل"],["whatwhen","🧪 أسئلة الطلاب"],["students","👥 الطلاب والنتائج"],["inquiries","✉️ الاستفسارات"],["activity","📋 نشاط المنصة"],["files","📚 الملازم"],["videos","🎬 المحاضرات"],["questions","✏️ الأسئلة"],["paper","📝 امتحانات ورقية"],["stats","📊 التحليلات"],["news","📢 الإعلانات"],["settings","⚙️ الإعدادات"]];
+var TABS=[["votes","🗳️ تصويت الممثل"],["attendance","📷 الحضور"],["whatwhen","🧪 أسئلة الطلاب"],["students","👥 الطلاب والنتائج"],["inquiries","✉️ الاستفسارات"],["activity","📋 نشاط المنصة"],["files","📚 الملازم"],["videos","🎬 المحاضرات"],["questions","✏️ الأسئلة"],["paper","📝 امتحانات ورقية"],["stats","📊 التحليلات"],["news","📢 الإعلانات"],["settings","⚙️ الإعدادات"]];
 function toast(t,bad){var e=$("#toast");e.textContent=t;e.className=bad?"err":"";e.style.display="block";clearTimeout(tt);tt=setTimeout(function(){e.style.display="none"},4200)}
 async function api(action,body){
   var r=await fetch("/api/study/admin",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(Object.assign({pass:PASS,action:action},body||{}))});
@@ -152,7 +152,7 @@ function tabs(){
   $("#tabs").innerHTML=TABS.map(function(t){return '<button class="chip'+(t[0]===TAB?" on":"")+'" data-t="'+t[0]+'">'+t[1]+"</button>"}).join("");
   $("#tabs").querySelectorAll("button").forEach(function(b){b.onclick=function(){TAB=b.dataset.t;tabs();show(TAB)}});
 }
-function show(t){loading();({votes:tVotes,students:tStudents,inquiries:tInquiries,whatwhen:tWhatWhen,activity:tActivity,files:tFiles,videos:tVideos,questions:tQuestions,paper:tPaper,stats:tStats,news:tNews,settings:tSettings})[t]().catch(function(e){toast(e.message,1)})}
+function show(t){loading();({votes:tVotes,attendance:tAttendance,students:tStudents,inquiries:tInquiries,whatwhen:tWhatWhen,activity:tActivity,files:tFiles,videos:tVideos,questions:tQuestions,paper:tPaper,stats:tStats,news:tNews,settings:tSettings})[t]().catch(function(e){toast(e.message,1)})}
 
 /* ================= تصويت ممثل الطلاب ================= */
 async function tVotes(){
@@ -169,6 +169,17 @@ async function tVotes(){
     if(candidates.some(function(x){return !x.name||!Number.isSafeInteger(x.count)||x.count<0})){toast("تأكد من الأسماء وأعداد الأصوات",1);return}
     this.disabled=true;try{await api("representative-vote.manage",{candidates:candidates});toast("تم حفظ المرشحين والأصوات بنجاح");await tVotes()}catch(e){toast(e.message,1);this.disabled=false}
   };
+}
+
+/* ================= تسجيل حضور الطلاب ================= */
+async function tAttendance(){
+  var sessions=await api("attendance.list");
+  var html='<div class="card"><b>📷 إنشاء باركود حضور جديد</b><p class="small">اكتب اسم المحاضرة أو الدرس، ثم اعرض رمز QR للطلاب داخل القاعة. كل طالب يمسح الرمز من حسابه الدراسي، وتظهر أسماؤهم هنا.</p><label>اسم المحاضرة / الدرس</label><input type="text" id="attTitle" maxlength="100" placeholder="مثال: محاضرة الرياضيات — المجموعة الأولى"><button id="attCreate" style="width:100%;margin-top:12px">＋ إنشاء باركود الحضور</button><div id="attNew"></div></div>';
+  if(!sessions.length)html+='<div class="card">لا توجد جلسات حضور حتى الآن.</div>';
+  html+=sessions.map(function(x){var qr="https://api.qrserver.com/v1/create-qr-code/?size=260x260&margin=12&data="+encodeURIComponent("DARSI_ATTENDANCE:"+x.token);return '<div class="card"><div class="row"><b>'+esc(x.title)+'</b><span class="badge">'+(x.active?'مفتوح':'مغلق')+'</span></div><p class="small">تاريخ الإنشاء: '+new Date(x.createdAt).toLocaleString('ar-IQ')+' · عدد الحضور: '+x.count+'</p>'+(x.active?'<div style="text-align:center"><img src="'+qr+'" alt="باركود الحضور" style="width:min(100%,250px);height:auto;background:#fff;padding:10px;border-radius:14px"><p class="small">اعرض هذا الرمز للطلاب داخل القاعة</p></div>':'')+'<details><summary style="cursor:pointer;font-weight:800;padding:10px 0">أسماء الطلاب الحاضرين ('+x.count+')</summary>'+(x.names.length?'<div class="scroll"><table><thead><tr><th>#</th><th>اسم الطالب</th><th>وقت التسجيل</th></tr></thead><tbody>'+x.names.map(function(n,i){return '<tr><td>'+ar(i+1)+'</td><td>'+esc(n.name)+'</td><td>'+new Date(n.at).toLocaleTimeString('ar-IQ')+'</td></tr>'}).join('')+'</tbody></table></div>':'<p class="small">لم يسجل أحد حضوره بعد.</p>')+'</details>'+(x.active?'<button class="ghost sm" data-attclose="'+esc(x.token)+'" style="margin-top:10px">إنهاء تسجيل الحضور</button>':'')+'</div>'}).join('');
+  $("#pane").innerHTML=html;
+  $("#attCreate").onclick=async function(){var title=$("#attTitle").value.trim();if(title.length<2){toast("اكتب اسم المحاضرة أولاً",1);return}this.disabled=true;try{await api("attendance.create",{title:title});toast("تم إنشاء باركود الحضور");await tAttendance()}catch(e){toast(e.message,1);this.disabled=false}};
+  $("#pane").querySelectorAll("[data-attclose]").forEach(function(b){b.onclick=async function(){if(!confirm("إنهاء تسجيل الحضور لهذه المحاضرة؟"))return;b.disabled=true;try{await api("attendance.close",{token:b.dataset.attclose});toast("تم إنهاء تسجيل الحضور");await tAttendance()}catch(e){toast(e.message,1);b.disabled=false}}});
 }
 
 /* ================= استفسارات الطلاب ================= */
