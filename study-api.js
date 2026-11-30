@@ -215,7 +215,8 @@ module.exports = function (app, db, express) {
       const sessions = await col("st_attendance_sessions");
       const session = await sessions.findOne({ _id: token, active: true });
       need(session, "رمز الحضور غير فعال أو انتهت صلاحيته");
-      const record = { _id: token + ":" + deviceId, sessionId: token, name, createdAt: Date.now() };
+      const cycle = Number(session.cycle || 1);
+      const record = { _id: token + ":" + cycle + ":" + deviceId, sessionId: token, cycle, name, createdAt: Date.now() };
       try { await (await col("st_attendance_records")).insertOne(record); }
       catch (e) { if (e && e.code === 11000) return res.status(409).json({ error: "تم تسجيل حضورك لهذا الدرس مسبقاً" }); throw e; }
       res.set("Cache-Control", "no-store");
@@ -456,7 +457,7 @@ module.exports = function (app, db, express) {
       const title = S(b.title, 100).replace(/\s+/g, " ");
       need(title.length >= 2, "اكتب اسم المحاضرة أو الدرس");
       const token = crypto.randomBytes(32).toString("hex");
-      const doc = { _id: token, title, active: true, createdAt: Date.now() };
+      const doc = { _id: token, title, active: true, cycle: 1, createdAt: Date.now() };
       await (await col("st_attendance_sessions")).insertOne(doc);
       return { ok: true, session: { token, title, active: true, createdAt: doc.createdAt, count: 0, names: [] } };
     },
@@ -466,7 +467,7 @@ module.exports = function (app, db, express) {
       const out = [];
       for (const x of sessions) {
         const rows = await records.find({ sessionId: x._id }).sort({ createdAt: 1 }).limit(3000).toArray();
-        out.push({ token: x._id, title: x.title, active: !!x.active, createdAt: x.createdAt, count: rows.length, names: rows.map(r => ({ name: r.name, at: r.createdAt })) });
+        out.push({ token: x._id, title: x.title, active: !!x.active, cycle: Number(x.cycle || 1), createdAt: x.createdAt, count: rows.length, names: rows.map(r => ({ name: r.name, at: r.createdAt, cycle: Number(r.cycle || 1) })) });
       }
       return out;
     },
@@ -474,6 +475,13 @@ module.exports = function (app, db, express) {
       const token = S(b.token, 100).replace(/[^a-f0-9]/gi, "");
       need(token.length >= 40, "رمز غير صحيح");
       await (await col("st_attendance_sessions")).updateOne({ _id: token }, { $set: { active: false, closedAt: Date.now() } });
+      return { ok: true };
+    },
+    "attendance.reopen": async (b) => {
+      const token = S(b.token, 100).replace(/[^a-f0-9]/gi, "");
+      need(token.length >= 40, "رمز غير صحيح");
+      const result = await (await col("st_attendance_sessions")).updateOne({ _id: token }, { $set: { active: true, reopenedAt: Date.now() }, $inc: { cycle: 1 }, $unset: { closedAt: "" } });
+      need(result.matchedCount > 0, "جلسة الحضور غير موجودة");
       return { ok: true };
     },
 
