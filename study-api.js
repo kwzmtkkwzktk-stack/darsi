@@ -531,8 +531,9 @@ module.exports = function (app, db, express) {
       else {
         need(code.length >= 6, "الرمز قصير (6 أرقام على الأقل)");
         const existing = await c.findOne({ _id: code });
-        if (b.editing) need(!!existing, "لم يتم العثور على الطالب لتعديل بياناته");
-        else need(!existing, "هذا الرمز مستخدم لطالب آخر، اختر رمزاً مختلفاً");
+        // عند التعديل نسمح بإعادة إنشاء السجل بنفس الرمز إذا كان السجل غير موجود
+        // (مثلاً بعد استيراد/ترحيل البيانات)، مع الحفاظ على الرمز نفسه.
+        if (!b.editing) need(!existing, "هذا الرمز مستخدم لطالب آخر، اختر رمزاً مختلفاً");
       }
       await c.updateOne({ _id: code }, { $set: { n, g, department, stage, x, ab, updatedAt: new Date() } }, { upsert: true });
       return { ok: true, code };
