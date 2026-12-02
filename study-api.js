@@ -293,14 +293,11 @@ module.exports = function (app, db, express) {
     if (tooMany("r" + (req.ip || "x"), 40, 600000)) return res.sendStatus(429);
     try {
       const code = S(req.body && req.body.code, 20).replace(/\D/g, "");
-      const suppliedName = S(req.body && req.body.name, 120);
       if (code.length < 4) return res.sendStatus(404);
       const d = await (await col("st_students")).findOne({ _id: code });
       if (!d) return res.sendStatus(404);
-      if (!S(d.n, 120) && !suppliedName) return res.status(409).json({ error: "اكتب اسمك حتى نكمل التحقق من الحساب" });
-      if (suppliedName && d.n && nameMatchScore(suppliedName, d.n) < 0.82) return res.status(403).json({ error: "الاسم لا يطابق الاسم المسجل لهذا الرمز" });
       res.set("Cache-Control", "no-store");
-      res.json({ n: d.n || suppliedName, g: d.g, department: d.department, stage: d.stage, x: d.x || {}, ab: d.ab || [] });
+      res.json({ n: d.n || "", g: d.g, department: d.department, stage: d.stage, x: d.x || {}, ab: d.ab || [] });
     } catch (e) { fail(res, e); }
   });
 
