@@ -832,7 +832,8 @@ function build(){
     if(!confirm("تريد تسجيل الخروج من المنصة على هذا الجهاز؟"))return;
     try{localStorage.removeItem("st2");localStorage.removeItem("darsi_profile_v1");}catch(e){}
     try{sessionStorage.removeItem("st2");}catch(e){}
-    location.reload();
+    // ارجع دائماً إلى ملف الدخول الصحيح، ولا تعِد تحميل مسار قد ينتهي بشرطة مائلة ويسبب صفحة بيضاء.
+    window.location.replace("/study.html?logout="+Date.now());
   };
 }
 function go(id){
