@@ -666,6 +666,7 @@ module.exports = function (app, db, express) {
       return rows.map((r) => ({
         id: String(r._id),
         name: r.name || "",
+        profilePhoto: r.profilePhoto || "",
         school: r.school || "",
         province: r.province || "",
         grade: r.grade || "",
@@ -1526,6 +1527,8 @@ module.exports = function (app, db, express) {
       const school = S(b.school, 100);
       const province = S(b.province, 40); // حقل قديم محفوظ للتوافق مع السجلات السابقة
       const grade = S(b.grade, 80);
+      const rawPhoto = typeof b.profilePhoto === "string" ? b.profilePhoto : "";
+      const profilePhoto = rawPhoto.startsWith("data:image/") && rawPhoto.length <= 260000 ? rawPhoto : "";
       need(name, "الاسم مطلوب");
       need(school, "اسم المدرسة مطلوب");
       need(grade, "الصف مطلوب");
@@ -1563,6 +1566,7 @@ module.exports = function (app, db, express) {
         {
           $set: {
             name,
+            profilePhoto,
             school,
             province,
             grade,
