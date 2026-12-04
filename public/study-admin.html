@@ -496,8 +496,8 @@ function drawActivity(){
     var last=r.sessions&&r.sessions.length?r.sessions[r.sessions.length-1]:null;
     return '<div class="card" style="margin-bottom:10px">'+
       '<div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">'+
-        '<div><b>'+esc(r.name||"بدون اسم")+'</b>'+
-        '<div class="sub">'+esc(r.grade||"—")+' · '+esc(r.school||r.province||"—")+'</div>'+
+        '<div style="display:flex;align-items:center;gap:10px;min-width:0"><img src="'+(r.profilePhoto?esc(r.profilePhoto):'')+'" alt="" onerror="this.style.display='none'" style="width:42px;height:42px;flex:0 0 42px;border-radius:50%;object-fit:cover;border:2px solid var(--bd);'+(r.profilePhoto?'':'display:none;')+'"><span style="width:42px;height:42px;flex:0 0 42px;border-radius:50%;display:'+(r.profilePhoto?'none':'grid')+';place-items:center;background:var(--bg);font-size:20px">👤</span><div><b>'+esc(r.name||"بدون اسم")+'</b>'+
+        '<div class="sub">'+esc(r.grade||"—")+' · '+esc(r.school||r.province||"—")+'</div></div></div>'+
         '<div class="sub">جلسات: '+ar(r.sessionCount||0)+(last?' · آخر: '+typeAr(last.type)+' '+(last.subject||'')+' '+(last.percent!=null?last.percent+"%":""):"")+' · '+agoAr(r.updatedAt)+'</div></div>'+
         '<div class="row" style="flex:0 0 auto"><button class="ghost sm" data-open="'+i+'">التفاصيل</button><button class="ghost sm" data-del="'+esc(r.id)+'">حذف</button></div>'+
       '</div><div id="actD'+i+'" class="hide" style="margin-top:12px;border-top:1px solid var(--bd);padding-top:10px"></div></div>';
