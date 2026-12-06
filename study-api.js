@@ -111,8 +111,8 @@ module.exports = function (app, db, express) {
       for (let i = cursor; i < n.length; i++) {
         const candidate = n[i];
         if (token === candidate) { found = i; foundScore = 1; break; }
-        if (Math.min(token.length, candidate.length) >= 5 && Math.abs(token.length - candidate.length) <= 1 && editDistance(token, candidate) === 1) {
-          if (found < 0) { found = i; foundScore = 0.88; }
+        if (Math.min(token.length, candidate.length) >= 3 && Math.abs(token.length - candidate.length) <= 1 && editDistance(token, candidate) === 1) {
+          if (found < 0) { found = i; foundScore = 0.82; }
         }
       }
       if (found < 0) return 0;
@@ -301,22 +301,25 @@ module.exports = function (app, db, express) {
     } catch (e) { fail(res, e); }
   });
 
-  // البحث بالاسم في قائمة القبول المسائي المنشورة من جامعة بغداد
+  // قائمة الطلبة المضافة للبحث عن الشعبة والمجموعة
+  const SECTION_STUDENTS = [{'name': 'احرار هيثم عباس جبار', 'section': 'أ', 'group': 'الثالثة'}, {'name': 'اسيا احمد عباس علوان', 'section': 'أ', 'group': 'الثالثة'}, {'name': 'امنه صباح عبداللطيف علوان', 'section': 'أ', 'group': 'الثالثة'}, {'name': 'امير عباس عيسى علي', 'section': 'أ', 'group': 'الثالثة'}, {'name': 'امنه زيد محمود علاوي', 'section': 'أ', 'group': 'الثالثة'}, {'name': 'تبارك خالد خضير حمد', 'section': 'أ', 'group': 'الثالثة'}, {'name': 'حارث محمد احمد طبع', 'section': 'أ', 'group': 'الثالثة'}, {'name': 'حسين سعد كاظم عسل', 'section': 'أ', 'group': 'الثالثة'}, {'name': 'حسين عادل عبود خميس', 'section': 'أ', 'group': 'الثالثة'}, {'name': 'حوراء فخري عبدالنبي عبدالامير', 'section': 'أ', 'group': 'الثالثة'}, {'name': 'رانيا محمد كاظم عبدالهادي', 'section': 'أ', 'group': 'الثالثة'}, {'name': 'رقيه طارق عباس كاظم', 'section': 'أ', 'group': 'الثالثة'}, {'name': 'رقيه مشتاق طالب عدنان', 'section': 'أ', 'group': 'الثالثة'}, {'name': 'روز حيدر احمد يوسف', 'section': 'أ', 'group': 'الثالثة'}, {'name': 'زهراء عدنان جاسم سوادي', 'section': 'أ', 'group': 'الثالثة'}, {'name': 'روان بسمان عبدالهادي محمد', 'section': 'أ', 'group': 'الثالثة'}, {'name': 'زينب جمعه عبد عيسى', 'section': 'أ', 'group': 'الثالثة'}, {'name': 'ساره لطيف جاسم موزان', 'section': 'أ', 'group': 'الثالثة'}, {'name': 'سجاد مازن خلف حسن', 'section': 'أ', 'group': 'الثالثة'}, {'name': 'سعد محمد حسين حسن', 'section': 'أ', 'group': 'الثالثة'}, {'name': 'طارق خلف داود سليمان', 'section': 'أ', 'group': 'الثالثة'}, {'name': 'عبدالله علي حسين هندو', 'section': 'أ', 'group': 'الثالثة'}, {'name': 'عبد الرحمن ضياء علي حرزة', 'section': 'أ', 'group': 'الثالثة'}, {'name': 'علي الاكبر ناصر جابر رسن', 'section': 'أ', 'group': 'الثالثة'}, {'name': 'علي فائق جاسم محمد', 'section': 'أ', 'group': 'الثالثة'}, {'name': 'فاطمه حسنين كاظم عصيب', 'section': 'أ', 'group': 'الثالثة'}, {'name': 'فاطمه ستار سعد فياض', 'section': 'أ', 'group': 'الثالثة'}, {'name': 'فرقان محمد هلال رزق', 'section': 'أ', 'group': 'الثالثة'}, {'name': 'محمد كيلان عبد القادر عباس', 'section': 'أ', 'group': 'الثالثة'}, {'name': 'مرتضى فلاح عبد الكاظم عوده', 'section': 'أ', 'group': 'الثالثة'}, {'name': 'مريم ليث خليل عباس', 'section': 'أ', 'group': 'الثالثة'}, {'name': 'مصطفى عصام والي عبد', 'section': 'أ', 'group': 'الثالثة'}, {'name': 'موسى ادهام طارق رحيموي', 'section': 'أ', 'group': 'الثالثة'}, {'name': 'هاجر عبد الصمد سليمان حمد', 'section': 'أ', 'group': 'الثالثة'}, {'name': 'هديل محمود لطيف مزهر', 'section': 'أ', 'group': 'الثالثة'}, {'name': 'يقين حيدر فخري فاضل', 'section': 'أ', 'group': 'الثالثة'}, {'name': 'ابراهيم أحمد خلف سطاي', 'section': 'ب', 'group': 'الأولى'}, {'name': 'احمد حسين علي حسين', 'section': 'ب', 'group': 'الأولى'}, {'name': 'امنه ياسين عبد يوسف', 'section': 'ب', 'group': 'الأولى'}, {'name': 'بكر فائق عبدالله حسين', 'section': 'ب', 'group': 'الأولى'}, {'name': 'تبارك محمد جاسم محيب', 'section': 'ب', 'group': 'الأولى'}, {'name': 'حاتم كريم علوان نصيف', 'section': 'ب', 'group': 'الأولى'}, {'name': 'حسين عباس فاضل منهل', 'section': 'ب', 'group': 'الأولى'}, {'name': 'حسين علي جليل صلب', 'section': 'ب', 'group': 'الأولى'}, {'name': 'حوراء جاسم محمد علاوي', 'section': 'ب', 'group': 'الأولى'}, {'name': 'حيدر عبد الحسن عود علوان', 'section': 'ب', 'group': 'الأولى'}, {'name': 'رند رائد عبدالرزاق حسن', 'section': 'ب', 'group': 'الأولى'}, {'name': 'ريتاج علي عدنان صادق', 'section': 'ب', 'group': 'الأولى'}, {'name': 'زهراء أحمد فريله ناصر', 'section': 'ب', 'group': 'الأولى'}, {'name': 'زهراء طلعت جميل مجيد', 'section': 'ب', 'group': 'الأولى'}, {'name': 'زينب سلوان فالح محيس', 'section': 'ب', 'group': 'الأولى'}, {'name': 'ساره حسن شاكر محمود', 'section': 'ب', 'group': 'الأولى'}, {'name': 'سالي محمود محمد عويد', 'section': 'ب', 'group': 'الأولى'}, {'name': 'سلام عقيل رضا مزهر', 'section': 'ب', 'group': 'الأولى'}, {'name': 'صبيحه احمد علي سلمان', 'section': 'ب', 'group': 'الأولى'}, {'name': 'طيبه ستار سلمان حسين', 'section': 'ب', 'group': 'الأولى'}, {'name': 'عائشه علي سعود عامر', 'section': 'ب', 'group': 'الأولى'}, {'name': 'عبدالله صدام محمد عداي', 'section': 'ب', 'group': 'الأولى'}, {'name': 'علي باسم حافظ شتاكوج', 'section': 'ب', 'group': 'الأولى'}, {'name': 'علي عبدالجبار خلف عبدالله', 'section': 'ب', 'group': 'الأولى'}, {'name': 'فاطمة حسن عبد علي', 'section': 'ب', 'group': 'الأولى'}, {'name': 'فاطمه ماجد محمد عباس', 'section': 'ب', 'group': 'الأولى'}, {'name': 'ليث حسين علي اويس', 'section': 'ب', 'group': 'الأولى'}, {'name': 'محمد حميد علوي حسين', 'section': 'ب', 'group': 'الأولى'}, {'name': 'مريم انور علي حسين', 'section': 'ب', 'group': 'الأولى'}, {'name': 'مصطفى عبد اللطيف ابراهيم عبد', 'section': 'ب', 'group': 'الأولى'}, {'name': 'ميديا محمد غازي محسن', 'section': 'ب', 'group': 'الأولى'}, {'name': 'نرجس لازم مولى غضيب', 'section': 'ب', 'group': 'الأولى'}, {'name': 'نور حسين علي مريوش', 'section': 'ب', 'group': 'الأولى'}, {'name': 'هديل ابراهيم وميض كاظم', 'section': 'ب', 'group': 'الأولى'}, {'name': 'ورود عصام فهد عبد', 'section': 'ب', 'group': 'الأولى'}, {'name': 'يوسف زيد علاء الدين صابر', 'section': 'ب', 'group': 'الأولى'}];
+
+  // البحث المحلي بالاسم مع السماح بالأخطاء الإملائية البسيطة
   app.post("/api/study/admissions/search", async (req, res) => {
-    if (tooMany("admission" + (req.ip || "x"), 20, 600000)) return res.sendStatus(429);
+    if (tooMany("section" + (req.ip || "x"), 30, 600000)) return res.sendStatus(429);
     try {
       const name = S(req.body && req.body.name, 120);
-      const tokens = normArabicName(name).split(" ").filter(Boolean);
+      const tokens = arabicNameTokens(name);
       need(tokens.length >= 2, "اكتب اسمك الثنائي أو الثلاثي على الأقل");
-      need(tokens.length <= 7, "الاسم طويل جداً، اكتب الاسم الثنائي أو الثلاثي");
-      const rows = await getEveningAdmissions();
-      const matches = rows.map(row => ({ ...row, score: nameMatchScore(name, row.name) }))
-        .filter(row => row.score >= 0.90)
+      need(tokens.length <= 7, "الاسم طويل جداً، اكتب الاسم بشكل أقصر");
+      const matches = SECTION_STUDENTS
+        .map(row => ({ ...row, score: nameMatchScore(name, row.name) }))
+        .filter(row => row.score >= 0.78)
         .sort((a, b) => b.score - a.score)
         .slice(0, 10)
         .map(({ score, ...row }) => ({ ...row, confidence: Math.round(score * 100) }));
       res.set("Cache-Control", "no-store");
-      res.json({ ok: true, matches, source: ADMISSIONS_SOURCES[0].url, sources: ADMISSIONS_SOURCES, updatedAt: admissionsCache.at, total: rows.length });
+      res.json({ ok: true, matches, total: SECTION_STUDENTS.length });
     } catch (e) { fail(res, e); }
   });
 
