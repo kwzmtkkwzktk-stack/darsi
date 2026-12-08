@@ -312,14 +312,21 @@ module.exports = function (app, db, express) {
       const tokens = arabicNameTokens(name);
       need(tokens.length >= 2, "اكتب اسمك الثنائي أو الثلاثي على الأقل");
       need(tokens.length <= 7, "الاسم طويل جداً، اكتب الاسم بشكل أقصر");
-      const matches = SECTION_STUDENTS
+      // السجل الذي تديره الإدارة في قاعدة البيانات هو المرجع الأول،
+      // مع إبقاء القائمة القديمة متاحة للأسماء التي لم تُنقل بعد.
+      const managed = await (await col("st_section_students")).find({}).sort({ name: 1 }).limit(10000).toArray();
+      const migrationState = await (await col("st_settings")).findOne({ _id: "main" });
+      const sourceRows = migrationState && migrationState.sectionRosterMigrated === true
+        ? managed.map(row => ({ name: row.name, section: row.section, group: row.group }))
+        : SECTION_STUDENTS;
+      const matches = sourceRows
         .map(row => ({ ...row, score: nameMatchScore(name, row.name) }))
         .filter(row => row.score >= 0.78)
         .sort((a, b) => b.score - a.score)
         .slice(0, 10)
         .map(({ score, ...row }) => ({ ...row, confidence: Math.round(score * 100) }));
       res.set("Cache-Control", "no-store");
-      res.json({ ok: true, matches, total: SECTION_STUDENTS.length });
+      res.json({ ok: true, matches, total: sourceRows.length });
     } catch (e) { fail(res, e); }
   });
 
@@ -482,6 +489,55 @@ module.exports = function (app, db, express) {
       need(token.length >= 40, "رمز غير صحيح");
       const result = await (await col("st_attendance_sessions")).updateOne({ _id: token }, { $set: { active: true, reopenedAt: Date.now() }, $inc: { cycle: 1 }, $unset: { closedAt: "" } });
       need(result.matchedCount > 0, "جلسة الحضور غير موجودة");
+      return { ok: true };
+    },
+
+    // =============== إدارة الشعب والمجاميع ===============
+    "sections.list": async (b) => {
+      const roster = await col("st_section_students");
+      // ترحيل القائمة القديمة مرة واحدة إلى قاعدة البيانات حتى تصبح قابلة للإدارة.
+      const settingsCol = await col("st_settings");
+      const migrationState = await settingsCol.findOne({ _id: "main" });
+      if (!migrationState || migrationState.sectionRosterMigrated !== true) {
+        if (await roster.countDocuments({}) === 0 && Array.isArray(SECTION_STUDENTS) && SECTION_STUDENTS.length) {
+          await roster.insertMany(SECTION_STUDENTS.map(row => ({
+            name: S(row.name, 140), section: S(row.section, 40), group: S(row.group, 40),
+            createdAt: new Date(), updatedAt: new Date(), migrated: true
+          })), { ordered: false });
+        }
+        await settingsCol.updateOne({ _id: "main" }, { $set: { sectionRosterMigrated: true } }, { upsert: true });
+      }
+      const q = normArabicName(S(b.search, 120));
+      const section = S(b.section, 40), group = S(b.group, 40);
+      const filter = {};
+      if (section) filter.section = section;
+      if (group) filter.group = group;
+      let rows = await (await col("st_section_students")).find(filter).sort({ name: 1 }).limit(10000).toArray();
+      if (q) rows = rows.filter(row => normArabicName(row.name).includes(q));
+      return rows.map(row => ({ id: String(row._id), name: row.name, section: row.section, group: row.group }));
+    },
+    "sections.save": async (b) => {
+      const name = S(b.name, 140).replace(/\s+/g, " ").trim();
+      const section = S(b.section, 40), group = S(b.group, 40);
+      need(name.split(" ").filter(Boolean).length >= 2, "اكتب اسم الطالب بشكل صحيح");
+      need(section.length > 0 && group.length > 0, "حدد الشعبة والمجموعة");
+      const c = await col("st_section_students");
+      if (b.id) {
+        const _id = oid(b.id); need(_id, "معرّف الطالب غير صحيح");
+        const r = await c.updateOne({ _id }, { $set: { name, section, group, updatedAt: new Date() } });
+        need(r.matchedCount, "لم يتم العثور على الطالب");
+        return { ok: true, id: String(_id) };
+      }
+      const existingRows = await c.find({}, { projection: { name: 1 } }).limit(10000).toArray();
+      const existing = existingRows.find(row => normArabicName(row.name) === normArabicName(name));
+      if (existing) return { ok: false, error: "هذا الاسم موجود مسبقاً. استخدم التعديل لتغيير بياناته." };
+      const r = await c.insertOne({ name, section, group, createdAt: new Date(), updatedAt: new Date() });
+      return { ok: true, id: String(r.insertedId) };
+    },
+    "sections.delete": async (b) => {
+      const _id = oid(b.id); need(_id, "معرّف الطالب غير صحيح");
+      const r = await (await col("st_section_students")).deleteOne({ _id });
+      need(r.deletedCount, "لم يتم العثور على الطالب");
       return { ok: true };
     },
 
@@ -917,7 +973,7 @@ module.exports = function (app, db, express) {
       need(question.length >= 4, "اكتب سؤالك العلمي أولاً.");
 
       // إجابات علمية فورية للأسئلة الشائعة لتجنب انتظار خدمة الذكاء الاصطناعي.
-      const q = question.replace(/[؟?!.،,]/g, " ").replace(/\\s+/g, " ").trim();
+      const q = question.replace(/[؟?!.،,]/g, " ").replace(/\s+/g, " ").trim();
       let quickAnswer = "";
       if (/(ماء.*زيت|زيت.*ماء)/i.test(q)) {
         quickAnswer = "الشرح العلمي: الماء والزيت لا يمتزجان امتزاجاً حقيقياً لأن طبيعة جزيئاتهما مختلفة. عند تركهما معاً ينفصلان إلى طبقتين، ويطفو الزيت غالباً فوق الماء لأنه أقل كثافة منه. النتيجة: يبقيان سائلين منفصلين، ولا يتكوّن مركب كيميائي جديد.";
@@ -1615,3 +1671,4 @@ module.exports = function (app, db, express) {
  
  
  
+تمام 
