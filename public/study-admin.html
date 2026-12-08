@@ -128,7 +128,7 @@ a{color:#126b58}
 var $=function(s){return document.querySelector(s)},esc=function(v){var d=document.createElement("div");d.textContent=v==null?"":v;return d.innerHTML};
 function ar(n){return String(n==null?"":n).replace(/\d/g,function(d){return "٠١٢٣٤٥٦٧٨٩"[d]})}
 var PASS=sessionStorage.getItem("sp")||"",ST=null,TAB="students",tt=0;
-var TABS=[["votes","🗳️ تصويت الممثل"],["attendance","📷 الحضور"],["whatwhen","🧪 أسئلة الطلاب"],["students","👥 الطلاب والنتائج"],["inquiries","✉️ الاستفسارات"],["activity","📋 نشاط المنصة"],["files","📚 الملازم"],["videos","🎬 المحاضرات"],["questions","✏️ الأسئلة"],["paper","📝 امتحانات ورقية"],["stats","📊 التحليلات"],["news","📢 الإعلانات"],["settings","⚙️ الإعدادات"]];
+var TABS=[["votes","🗳️ تصويت الممثل"],["attendance","📷 الحضور"],["whatwhen","🧪 أسئلة الطلاب"],["students","👥 الطلاب والنتائج"],["sections","🏷️ الشعب والمجاميع"],["inquiries","✉️ الاستفسارات"],["activity","📋 نشاط المنصة"],["files","📚 الملازم"],["videos","🎬 المحاضرات"],["questions","✏️ الأسئلة"],["paper","📝 امتحانات ورقية"],["stats","📊 التحليلات"],["news","📢 الإعلانات"],["settings","⚙️ الإعدادات"]];
 function toast(t,bad){var e=$("#toast");e.textContent=t;e.className=bad?"err":"";e.style.display="block";clearTimeout(tt);tt=setTimeout(function(){e.style.display="none"},4200)}
 async function api(action,body){
   var r=await fetch("/api/study/admin",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(Object.assign({pass:PASS,action:action},body||{}))});
@@ -152,7 +152,7 @@ function tabs(){
   $("#tabs").innerHTML=TABS.map(function(t){return '<button class="chip'+(t[0]===TAB?" on":"")+'" data-t="'+t[0]+'">'+t[1]+"</button>"}).join("");
   $("#tabs").querySelectorAll("button").forEach(function(b){b.onclick=function(){TAB=b.dataset.t;tabs();show(TAB)}});
 }
-function show(t){loading();({votes:tVotes,attendance:tAttendance,students:tStudents,inquiries:tInquiries,whatwhen:tWhatWhen,activity:tActivity,files:tFiles,videos:tVideos,questions:tQuestions,paper:tPaper,stats:tStats,news:tNews,settings:tSettings})[t]().catch(function(e){toast(e.message,1)})}
+function show(t){loading();({votes:tVotes,attendance:tAttendance,students:tStudents,sections:tSections,inquiries:tInquiries,whatwhen:tWhatWhen,activity:tActivity,files:tFiles,videos:tVideos,questions:tQuestions,paper:tPaper,stats:tStats,news:tNews,settings:tSettings})[t]().catch(function(e){toast(e.message,1)})}
 
 /* ================= تصويت ممثل الطلاب ================= */
 async function tVotes(){
@@ -591,6 +591,43 @@ async function tStats(){
     '</div>'+
     '<div class="card"><p class="small" style="line-height:1.8;margin:0">العدّ يبدأ من '+(d.since||"اليوم")+' · لا تُحتسب زيارات الروبوتات ولا لوحة الإدارة.</p></div>';
   $("#stR").onclick=function(){tStats().catch(function(e){toast(e.message,1)})};
+}
+
+/* ================= إدارة الشعب والمجاميع ================= */
+async function tSections(){
+  var edit=null, rows=[];
+  $("#pane").innerHTML=
+    '<div class="card"><b>🏷️ إدارة الشعب والمجاميع</b><p class="sub">أضف الطلاب وعدّل أسماءهم أو انقلهم بين الشعب والمجاميع. التغييرات تُحفظ مباشرة في قاعدة البيانات وتظهر في «ما هي شعبتي؟».</p>'+
+    '<label>اسم الطالب</label><input type="text" id="secName" placeholder="الاسم الكامل">'+
+    '<div class="grid2"><div><label>الشعبة</label><input type="text" id="secSection" placeholder="مثلاً: أ"></div><div><label>المجموعة</label><input type="text" id="secGroup" placeholder="مثلاً: الأولى"></div></div>'+
+    '<div class="row" style="margin-top:12px"><button id="secSave">➕ إضافة الطالب</button><button class="ghost" id="secCancel" style="display:none">إلغاء التعديل</button></div><p class="err" id="secErr"></p></div>'+
+    '<div class="card"><b>🔎 البحث والتصفية</b><input type="text" id="secSearch" placeholder="ابحث باسم الطالب..." style="margin-top:8px">'+
+    '<div class="grid2"><div><label>الشعبة</label><select id="secFilterSection"><option value="">كل الشعب</option></select></div><div><label>المجموعة</label><select id="secFilterGroup"><option value="">كل المجموعات</option></select></div></div>'+
+    '<div id="secList" style="margin-top:12px">جاري تحميل الطلاب...</div></div>';
+  function reset(){edit=null;$("#secName").value="";$("#secSection").value="";$("#secGroup").value="";$("#secSave").textContent="➕ إضافة الطالب";$("#secCancel").style.display="none";$("#secErr").textContent=""}
+  async function load(){
+    rows=await api("sections.list");
+    var sections=[...new Set(rows.map(x=>x.section))].sort(),groups=[...new Set(rows.map(x=>x.group))].sort();
+    var fs=$("#secFilterSection"),fg=$("#secFilterGroup"),sv=fs.value,gv=fg.value;
+    fs.innerHTML='<option value="">كل الشعب</option>'+sections.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join('');
+    fg.innerHTML='<option value="">كل المجموعات</option>'+groups.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join('');
+    fs.value=sv;fg.value=gv;draw();
+  }
+  function draw(){
+    var q=$("#secSearch").value.trim().toLowerCase(),section=$("#secFilterSection").value,group=$("#secFilterGroup").value;
+    var list=rows.filter(x=>(!q||x.name.toLowerCase().includes(q))&&(!section||x.section===section)&&(!group||x.group===group));
+    $("#secList").innerHTML='<p class="sub">عدد النتائج: '+list.length+'</p>'+(list.length?list.map(x=>'<div class="ln" style="gap:8px;align-items:center"><div style="flex:1;text-align:right"><b>'+esc(x.name)+'</b><div class="small">الشعبة: '+esc(x.section)+' · المجموعة: '+esc(x.group)+'</div></div><button class="sm ghost" data-edit="'+x.id+'">تعديل</button><button class="sm del" data-del="'+x.id+'">حذف</button></div>').join(''):'<p class="sub">لا توجد أسماء مطابقة.</p>');
+    $("#secList").querySelectorAll("[data-edit]").forEach(b=>b.onclick=function(){var x=rows.find(r=>r.id===b.dataset.edit);if(!x)return;edit=x.id;$("#secName").value=x.name;$("#secSection").value=x.section;$("#secGroup").value=x.group;$("#secSave").textContent="💾 حفظ التعديل";$("#secCancel").style.display="block";$("#secErr").textContent=""});
+    $("#secList").querySelectorAll("[data-del]").forEach(b=>b.onclick=async function(){var x=rows.find(r=>r.id===b.dataset.del);if(!x||!ask("حذف الطالب "+x.name+" من سجل الشعب والمجاميع؟"))return;try{await api("sections.delete",{id:x.id});toast("تم حذف الاسم");await load()}catch(e){toast(e.message,1)}});
+  }
+  $("#secSave").onclick=async function(){
+    var name=$("#secName").value.trim(),section=$("#secSection").value.trim(),group=$("#secGroup").value.trim();
+    if(!name||!section||!group){$("#secErr").textContent="أكمل الاسم والشعبة والمجموعة.";return}
+    try{var r=await api("sections.save",{id:edit,name,section,group});if(r.error){$("#secErr").textContent=r.error;return}toast(edit?"تم تعديل بيانات الطالب":"تمت إضافة الطالب");reset();await load()}catch(e){$("#secErr").textContent=e.message}
+  };
+  $("#secCancel").onclick=reset;
+  ["secSearch","secFilterSection","secFilterGroup"].forEach(id=>$("#"+id).addEventListener(id==="secSearch"?"input":"change",draw));
+  await load();
 }
 
 /* ================= الإعلانات ================= */
