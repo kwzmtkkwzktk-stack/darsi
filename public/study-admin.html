@@ -62,7 +62,7 @@ textarea{width:100%;padding:12px;border-radius:12px;border:1px solid var(--bd);b
 input[type=file]{width:100%;padding:10px;border:1px dashed var(--bd);border-radius:12px;background:var(--card);color:var(--tx);font:inherit}
 header.top2{background:#101827;color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px}
 header.top2 a,header.top2 button{color:#a9e6ce;font-size:14px;font-weight:700;background:none;padding:0;text-decoration:none}
-.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;overflow:visible;padding:4px 0 10px}
 .chip{flex:0 0 auto;background:var(--card);border:1px solid var(--bd);color:var(--tx);border-radius:20px;padding:9px 18px;font-size:14px;font-weight:700}
 .chip.on{background:var(--pri);color:#fff;border-color:var(--pri)}
 #toast{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:#142033;color:#fff;border-radius:14px;padding:12px 18px;z-index:50;font-weight:700;max-width:92%;display:none;text-align:center}
@@ -128,7 +128,7 @@ a{color:#126b58}
 var $=function(s){return document.querySelector(s)},esc=function(v){var d=document.createElement("div");d.textContent=v==null?"":v;return d.innerHTML};
 function ar(n){return String(n==null?"":n).replace(/\d/g,function(d){return "٠١٢٣٤٥٦٧٨٩"[d]})}
 var PASS=sessionStorage.getItem("sp")||"",ST=null,TAB="students",tt=0;
-var TABS=[["votes","🗳️ تصويت الممثل"],["attendance","📷 الحضور"],["whatwhen","🧪 أسئلة الطلاب"],["students","👥 الطلاب والنتائج"],["sections","🏷️ الشعب والمجاميع"],["inquiries","✉️ الاستفسارات"],["activity","📋 نشاط المنصة"],["files","📚 الملازم"],["videos","🎬 المحاضرات"],["questions","✏️ الأسئلة"],["paper","📝 امتحانات ورقية"],["stats","📊 التحليلات"],["news","📢 الإعلانات"],["settings","⚙️ الإعدادات"]];
+var TABS=[["sections","🏷️ إدارة الشعب والمجاميع"],["votes","🗳️ تصويت الممثل"],["attendance","📷 الحضور"],["whatwhen","🧪 أسئلة الطلاب"],["students","👥 الطلاب والنتائج"],["inquiries","✉️ الاستفسارات"],["activity","📋 نشاط المنصة"],["files","📚 الملازم"],["videos","🎬 المحاضرات"],["questions","✏️ الأسئلة"],["paper","📝 امتحانات ورقية"],["stats","📊 التحليلات"],["news","📢 الإعلانات"],["settings","⚙️ الإعدادات"]];
 function toast(t,bad){var e=$("#toast");e.textContent=t;e.className=bad?"err":"";e.style.display="block";clearTimeout(tt);tt=setTimeout(function(){e.style.display="none"},4200)}
 async function api(action,body){
   var r=await fetch("/api/study/admin",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(Object.assign({pass:PASS,action:action},body||{}))});
