@@ -1537,6 +1537,100 @@ module.exports = function (app, db, express) {
     } catch (e) { fail(res, e); }
   });
 
+  // ===================== كروبات الشعب الثابتة =====================
+  const FIXED_CLASS_GROUPS = {
+    a: { name: "كروب شعبة ألف", code: "63630011" },
+    b: { name: "كروب شعبة باء", code: "762751" }
+  };
+  const fixedGroupId = (v) => String(v || "").toLowerCase() === "a" ? "a" : String(v || "").toLowerCase() === "b" ? "b" : "";
+  const fixedDevice = (req) => S((req.body && req.body.deviceId) || (req.query && req.query.deviceId), 80);
+  const fixedUser = async (req) => {
+    const deviceId = fixedDevice(req);
+    if (!/^[a-zA-Z0-9_-]{20,80}$/.test(deviceId)) return null;
+    return await (await col("st_fixed_group_users")).findOne({ _id: deviceId });
+  };
+  async function fixedGroupMemberList(groupId) {
+    const rows = await (await col("st_fixed_group_users")).find({ groupId }).sort({ createdAt: 1 }).project({ name: 1, username: 1, createdAt: 1 }).toArray();
+    return rows.map(x => ({ name: x.name, username: x.username, joinedAt: x.createdAt }));
+  }
+  // قراءة ملف العضو الحالي على هذا الجهاز.
+  app.get("/api/study/fixed-groups/profile", async (req, res) => {
+    try {
+      const user = await fixedUser(req);
+      res.set("Cache-Control", "no-store");
+      if (!user) return res.json({ ok: true, profile: null });
+      res.json({ ok: true, profile: { name: user.name, username: user.username, groupId: user.groupId, groupName: FIXED_CLASS_GROUPS[user.groupId].name } });
+    } catch (e) { fail(res, e); }
+  });
+  // ملف العضو الحالي أو إنشاء الحساب لأول مرة برمز الشعبة.
+  app.post("/api/study/fixed-groups/profile", async (req, res) => {
+    try {
+      const deviceId = fixedDevice(req);
+      need(/^[a-zA-Z0-9_-]{20,80}$/.test(deviceId), "تعذر إنشاء معرّف جهازك. حدّث الصفحة وحاول مجدداً.");
+      const users = await col("st_fixed_group_users");
+      const old = await users.findOne({ _id: deviceId });
+      if (old) return res.json({ ok: true, profile: { name: old.name, username: old.username, groupId: old.groupId, groupName: FIXED_CLASS_GROUPS[old.groupId].name } });
+      if (!req.body || !req.body.accessCode) return res.json({ ok: true, profile: null });
+      const groupId = fixedGroupId(req.body.groupId);
+      need(groupId, "اختر الشعبة أولاً.");
+      need(S(req.body.accessCode, 20) === FIXED_CLASS_GROUPS[groupId].code, "رمز الدخول غير صحيح لهذه الشعبة.");
+      const name = S(req.body.name, 40);
+      const username = S(req.body.username, 24).toLowerCase().replace(/[^a-z0-9_]/g, "");
+      need(name.length >= 2, "اكتب اسمك (حرفين على الأقل).");
+      need(/^[a-z0-9_]{3,24}$/.test(username), "اليوزر يجب أن يكون 3 إلى 24 حرفاً إنكليزياً أو رقماً أو _.");
+      try {
+        await users.createIndex({ username: 1 }, { unique: true });
+        await users.insertOne({ _id: deviceId, groupId, name, username, createdAt: new Date() });
+      } catch (e) {
+        if (e.code === 11000) throw bad("هذا اليوزر مستخدم من طالب آخر. اختار يوزر مختلف.", 409);
+        throw e;
+      }
+      res.json({ ok: true, profile: { name, username, groupId, groupName: FIXED_CLASS_GROUPS[groupId].name } });
+    } catch (e) { fail(res, e); }
+  });
+  app.get("/api/study/fixed-groups/members", async (req, res) => {
+    try {
+      const user = await fixedUser(req); need(user, "سجّل دخولك إلى الكروب أولاً.");
+      res.set("Cache-Control", "no-store");
+      res.json({ members: await fixedGroupMemberList(user.groupId) });
+    } catch (e) { fail(res, e); }
+  });
+  app.get("/api/study/fixed-groups/messages", async (req, res) => {
+    try {
+      const user = await fixedUser(req); need(user, "سجّل دخولك إلى الكروب أولاً.");
+      const list = await (await col("st_fixed_group_messages")).find({ groupId: user.groupId }).sort({ createdAt: -1 }).limit(100).toArray();
+      res.set("Cache-Control", "no-store");
+      res.json({ messages: list.reverse().map(m => ({ id: String(m._id), username: m.username, name: m.name, text: m.text, replyTo: m.replyTo || null, createdAt: m.createdAt, mine: m.deviceId === user._id })) });
+    } catch (e) { fail(res, e); }
+  });
+  app.post("/api/study/fixed-groups/send", async (req, res) => {
+    try {
+      if (tooMany("fgsend:" + (req.ip || "x"), 50, 600000)) return res.sendStatus(429);
+      const user = await fixedUser(req); need(user, "سجّل دخولك إلى الكروب أولاً.");
+      const text = S(req.body && req.body.text, 1200); need(text, "اكتب رسالتك أولاً.");
+      let replyTo = null;
+      const replyId = S(req.body && req.body.replyTo, 40);
+      if (replyId) {
+        need(ObjectId.isValid(replyId), "الرسالة المراد الرد عليها غير صحيحة.");
+        const original = await (await col("st_fixed_group_messages")).findOne({ _id: new ObjectId(replyId), groupId: user.groupId });
+        need(original, "الرسالة الأصلية غير موجودة.");
+        replyTo = { id: String(original._id), name: original.name, username: original.username, text: S(original.text, 180) };
+      }
+      const doc = { groupId: user.groupId, deviceId: user._id, username: user.username, name: user.name, text, replyTo, createdAt: new Date() };
+      const result = await (await col("st_fixed_group_messages")).insertOne(doc);
+      res.json({ ok: true, message: { id: String(result.insertedId), username: doc.username, name: doc.name, text, replyTo, createdAt: doc.createdAt, mine: true } });
+    } catch (e) { fail(res, e); }
+  });
+  app.post("/api/study/fixed-groups/delete", async (req, res) => {
+    try {
+      const user = await fixedUser(req); need(user, "سجّل دخولك إلى الكروب أولاً.");
+      const id = S(req.body && req.body.id, 40); need(ObjectId.isValid(id), "معرّف الرسالة غير صحيح.");
+      const result = await (await col("st_fixed_group_messages")).deleteOne({ _id: new ObjectId(id), groupId: user.groupId, deviceId: user._id });
+      need(result.deletedCount, "تقدر تحذف رسائلك أنت فقط.");
+      res.json({ ok: true });
+    } catch (e) { fail(res, e); }
+  });
+
   // ===================== التحديات ولوحة المتصدرين =====================
   app.post("/api/study/challenge/score", async (req, res) => {
     if (tooMany("chs" + (req.ip || "x"), 60, 600000)) return res.sendStatus(429);
