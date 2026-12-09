@@ -18,7 +18,14 @@ module.exports = function privateMessagesAPI(app, db) {
   }
   async function me(d, id) { return d.collection('community_profiles').findOne({ _id: id }); }
   async function getOther(d, username) {
-    return d.collection('community_profiles').findOne({ username: clean(username, 24).replace(/^@/, '').toLowerCase() });
+    // توحيد اليوزر قبل البحث، مع بحث غير حساس لحالة الأحرف لدعم الحسابات القديمة.
+    const value = clean(username, 80).replace(/^@/, '').trim();
+    if (!value) return null;
+    const normalized = value.toLowerCase().replace(/[^a-z0-9_]/g, '');
+    if (!normalized) return null;
+    return d.collection('community_profiles').findOne({
+      username: { $regex: '^' + normalized.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$', $options: 'i' }
+    });
   }
   async function blockState(d, a, b) {
     const [byMe, byThem] = await Promise.all([
@@ -151,7 +158,8 @@ module.exports = function privateMessagesAPI(app, db) {
     try {
       const id = identity(req, res); if (!id) return;
       const d = await db(), p = await me(d, id), other = await getOther(d, req.params.username);
-      if (!p || !other) return res.status(404).json({ error: 'الطالب غير موجود.' });
+      if (!p) return res.status(403).json({ error: 'حسابك غير مسجل في مجتمع دَرسي. افتح المنشورات وأنشئ يوزرك أولاً.' });
+      if (!other) return res.status(404).json({ error: 'لم نعثر على هذا اليوزر. حدّث قائمة المحادثات وابحث عنه من جديد.' });
       if (other._id === id) return res.status(400).json({ error: 'هذا حسابك أنت.' });
       await d.collection('private_message_reads').updateOne(
         { ownerId: id, otherId: other._id },
@@ -181,7 +189,8 @@ module.exports = function privateMessagesAPI(app, db) {
       const id = identity(req, res); if (!id) return;
       const d = await db(), p = await me(d, id), to = await getOther(d, req.body.username);
       const text = clean(req.body.text, 2000);
-      if (!p || !to) return res.status(404).json({ error: 'الطالب غير موجود.' });
+      if (!p) return res.status(403).json({ error: 'حسابك غير مسجل في مجتمع دَرسي. أنشئ يوزرك أولاً.' });
+      if (!to) return res.status(404).json({ error: 'هذا اليوزر غير موجود حالياً. ابحث عن الطالب باليوزر الصحيح.' });
       if (to._id === id) return res.status(400).json({ error: 'ما تكدر تراسل نفسك.' });
       if (!text) return res.status(400).json({ error: 'اكتب رسالتك أولاً.' });
       const blocks = await blockState(d, id, to._id);
