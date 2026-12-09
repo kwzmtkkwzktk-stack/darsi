@@ -1550,8 +1550,8 @@ module.exports = function (app, db, express) {
     return await (await col("st_fixed_group_users")).findOne({ _id: deviceId });
   };
   async function fixedGroupMemberList(groupId) {
-    const rows = await (await col("st_fixed_group_users")).find({ groupId }).sort({ createdAt: 1 }).project({ name: 1, username: 1, createdAt: 1 }).toArray();
-    return rows.map(x => ({ name: x.name, username: x.username, joinedAt: x.createdAt }));
+    const rows = await (await col("st_fixed_group_users")).find({ groupId }).sort({ createdAt: 1 }).project({ name: 1, username: 1, avatar: 1, createdAt: 1 }).toArray();
+    return rows.map(x => ({ name: x.name, username: x.username, avatar: x.avatar || "", joinedAt: x.createdAt }));
   }
   // قراءة ملف العضو الحالي على هذا الجهاز.
   app.get("/api/study/fixed-groups/profile", async (req, res) => {
@@ -1559,7 +1559,7 @@ module.exports = function (app, db, express) {
       const user = await fixedUser(req);
       res.set("Cache-Control", "no-store");
       if (!user) return res.json({ ok: true, profile: null });
-      res.json({ ok: true, profile: { name: user.name, username: user.username, groupId: user.groupId, groupName: FIXED_CLASS_GROUPS[user.groupId].name } });
+      res.json({ ok: true, profile: { name: user.name, username: user.username, avatar: user.avatar || '', groupId: user.groupId, groupName: FIXED_CLASS_GROUPS[user.groupId].name } });
     } catch (e) { fail(res, e); }
   });
   // ملف العضو الحالي أو إنشاء الحساب لأول مرة برمز الشعبة.
@@ -1569,7 +1569,30 @@ module.exports = function (app, db, express) {
       need(/^[a-zA-Z0-9_-]{20,80}$/.test(deviceId), "تعذر إنشاء معرّف جهازك. حدّث الصفحة وحاول مجدداً.");
       const users = await col("st_fixed_group_users");
       const old = await users.findOne({ _id: deviceId });
-      if (old) return res.json({ ok: true, profile: { name: old.name, username: old.username, groupId: old.groupId, groupName: FIXED_CLASS_GROUPS[old.groupId].name } });
+      if (old) {
+        const changes = { updatedAt: new Date() };
+        if (typeof req.body?.avatar === "string") {
+          const avatar = req.body.avatar;
+          need(avatar === "" || (/^data:image\/(png|jpeg|jpg|webp|gif);base64,/.test(avatar) && avatar.length <= 700000), "الصورة غير صالحة أو حجمها كبير.");
+          changes.avatar = avatar;
+        }
+        if (typeof req.body?.name === "string") {
+          const name = S(req.body.name, 40);
+          need(name.length >= 2, "الاسم يجب أن يكون حرفين على الأقل.");
+          changes.name = name;
+        }
+        if (Object.keys(changes).length > 1) {
+          await users.updateOne({ _id: deviceId }, { $set: changes });
+          const messageChanges = {};
+          if (Object.prototype.hasOwnProperty.call(changes, "avatar")) messageChanges.avatar = changes.avatar;
+          if (Object.prototype.hasOwnProperty.call(changes, "name")) messageChanges.name = changes.name;
+          if (Object.keys(messageChanges).length) {
+            await (await col("st_fixed_group_messages")).updateMany({ deviceId, groupId: old.groupId }, { $set: messageChanges });
+          }
+          Object.assign(old, changes);
+        }
+        return res.json({ ok: true, profile: { name: old.name, username: old.username, avatar: old.avatar || '', groupId: old.groupId, groupName: FIXED_CLASS_GROUPS[old.groupId].name } });
+      }
       if (!req.body || !req.body.accessCode) return res.json({ ok: true, profile: null });
       const groupId = fixedGroupId(req.body.groupId);
       need(groupId, "اختر الشعبة أولاً.");
@@ -1585,7 +1608,7 @@ module.exports = function (app, db, express) {
         if (e.code === 11000) throw bad("هذا اليوزر مستخدم من طالب آخر. اختار يوزر مختلف.", 409);
         throw e;
       }
-      res.json({ ok: true, profile: { name, username, groupId, groupName: FIXED_CLASS_GROUPS[groupId].name } });
+      res.json({ ok: true, profile: { name, username, avatar: '', groupId, groupName: FIXED_CLASS_GROUPS[groupId].name } });
     } catch (e) { fail(res, e); }
   });
   app.get("/api/study/fixed-groups/members", async (req, res) => {
@@ -1600,7 +1623,7 @@ module.exports = function (app, db, express) {
       const user = await fixedUser(req); need(user, "سجّل دخولك إلى الكروب أولاً.");
       const list = await (await col("st_fixed_group_messages")).find({ groupId: user.groupId }).sort({ createdAt: -1 }).limit(100).toArray();
       res.set("Cache-Control", "no-store");
-      res.json({ messages: list.reverse().map(m => ({ id: String(m._id), username: m.username, name: m.name, text: m.text, replyTo: m.replyTo || null, createdAt: m.createdAt, mine: m.deviceId === user._id })) });
+      res.json({ messages: list.reverse().map(m => ({ id: String(m._id), username: m.username, name: m.name, avatar: m.avatar || '', text: m.text, replyTo: m.replyTo || null, createdAt: m.createdAt, mine: m.deviceId === user._id })) });
     } catch (e) { fail(res, e); }
   });
   app.post("/api/study/fixed-groups/send", async (req, res) => {
@@ -1616,9 +1639,9 @@ module.exports = function (app, db, express) {
         need(original, "الرسالة الأصلية غير موجودة.");
         replyTo = { id: String(original._id), name: original.name, username: original.username, text: S(original.text, 180) };
       }
-      const doc = { groupId: user.groupId, deviceId: user._id, username: user.username, name: user.name, text, replyTo, createdAt: new Date() };
+      const doc = { groupId: user.groupId, deviceId: user._id, username: user.username, name: user.name, avatar: user.avatar || '', text, replyTo, createdAt: new Date() };
       const result = await (await col("st_fixed_group_messages")).insertOne(doc);
-      res.json({ ok: true, message: { id: String(result.insertedId), username: doc.username, name: doc.name, text, replyTo, createdAt: doc.createdAt, mine: true } });
+      res.json({ ok: true, message: { id: String(result.insertedId), username: doc.username, name: doc.name, avatar: doc.avatar, text, replyTo, createdAt: doc.createdAt, mine: true } });
     } catch (e) { fail(res, e); }
   });
   app.post("/api/study/fixed-groups/delete", async (req, res) => {
