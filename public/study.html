@@ -1819,6 +1819,8 @@ function fixedGroupStyles(){return `<style id="fixed-group-style">
 #b-fixedgroups .fg-title-wrap{display:flex;align-items:center;justify-content:space-between;gap:8px}
 #b-fixedgroups .fg-profile-tools{display:flex;align-items:center;gap:6px;position:relative;z-index:3}
 #b-fixedgroups .fg-avatar{width:32px;height:32px;flex:0 0 32px;border-radius:50%;object-fit:cover;background:#dbeafe;border:2px solid #fff;box-shadow:0 2px 8px #0002}
+#b-fixedgroups .fg-avatar-empty{display:inline-block;background:linear-gradient(135deg,#7bb7dc,#315d94);position:relative}
+#b-fixedgroups .fg-avatar-empty:after{content:"";position:absolute;inset:8px 9px 5px;border-radius:50% 50% 40% 40%;background:#ffffffb8}
 #b-fixedgroups .fg-change-photo{font-size:9px!important;padding:6px 8px!important;border-radius:9px!important;background:#ffffff20!important;border:1px solid #ffffff55!important;color:white!important}
 #b-fixedgroups .fg-chat-head{margin:7px 0 6px!important;padding:7px 9px!important;border-radius:11px!important}
 #b-fixedgroups .fg-chat-head b{font-size:11px!important}
@@ -1829,6 +1831,14 @@ function fixedGroupStyles(){return `<style id="fixed-group-style">
 #b-fixedgroups .fg-msg-head .fg-avatar{width:23px;height:23px;flex-basis:23px;border-width:1px;border-color:#ffffff}
 #b-fixedgroups .fg-msg-head small{display:block!important;margin:0!important;font-size:10px!important;color:#286b77!important}
 #b-fixedgroups .fg-msg-head .fg-user{font-size:8px;color:#78909c}
+#b-fixedgroups .fg-member-list{display:flex;flex-direction:column;gap:7px;margin-top:9px}
+#b-fixedgroups .fg-member{display:flex;align-items:center;gap:9px;padding:7px 9px;border-radius:12px;background:rgba(110,150,190,.09)}
+#b-fixedgroups .fg-member .fg-avatar{width:30px;height:30px;flex-basis:30px}
+#b-fixedgroups .fg-member div{display:flex;flex:1;min-width:0;flex-direction:column;line-height:1.4}
+#b-fixedgroups .fg-member strong{font-size:11px;color:var(--tx)}
+#b-fixedgroups .fg-member small{font-size:9px;color:var(--mut)}
+#b-fixedgroups .fg-member>span{font-size:9px;color:var(--mut)}
+#b-fixedgroups .fg-profile-actions{display:flex;gap:5px}
 #b-fixedgroups .fg-msg p{font-size:12px!important;line-height:1.65!important}
 #b-fixedgroups .fg-msg time{font-size:8px!important;margin-top:4px!important}
 #b-fixedgroups .fg-actions{margin-top:5px!important;padding-top:5px!important}
@@ -1918,20 +1928,42 @@ async function showFixedGroupMembers(){
   var el=$('#fgMembers');if(!el)return;
   if(el.style.display!=='none'){el.style.display='none';return}
   el.style.display='block';el.innerHTML='جاري تحميل الأعضاء…';
-  try{var x=await fixedGroupRequest('members','GET');GRP.members=x.members||[];el.innerHTML='<b>👥 أعضاء '+esc(GRP.profile.groupName)+' ('+GRP.members.length+')</b><br>'+GRP.members.map((m,i)=>(i+1)+'. '+esc(m.name)+' <span dir="ltr">@'+esc(m.username)+'</span>').join('<br>')||'لا يوجد أعضاء بعد'}catch(e){el.textContent=e.message}
+  try{var x=await fixedGroupRequest('members','GET');GRP.members=x.members||[];el.innerHTML='<b>👥 أعضاء '+esc(GRP.profile.groupName)+' ('+GRP.members.length+')</b><div class="fg-member-list">'+(GRP.members.map(function(m,i){return '<div class="fg-member">'+(m.avatar?'<img class="fg-avatar" src="'+m.avatar+'" onerror="this.style.visibility=\'hidden\'" alt="">':'<span class="fg-avatar fg-avatar-empty"></span>')+'<div><strong>'+esc(m.name)+'</strong><small dir="ltr">@'+esc(m.username)+'</small></div><span>'+(i+1)+'</span></div>'}).join('')||'<div class="sub">لا يوجد أعضاء بعد</div>')+'</div>'}catch(e){el.textContent=e.message}
 }
 async function drawFixedGroupChat(){
   document.body.classList.add('fixed-chat-fullscreen');stopGroupPoll();var b=$('#b-fixedgroups')||$('#b-groups');if(!b||!GRP.profile)return;
-  b.innerHTML=fixedGroupStyles()+'<div class="fg-hero"><div class="fg-title-wrap"><div><h2>✦ 『 '+esc(GRP.profile.groupName)+' 』 ✦</h2><p>أهلاً '+esc(GRP.profile.name)+' · @'+esc(GRP.profile.username)+'</p></div><div class="fg-profile-tools"><img class="fg-avatar" id="fgMyAvatar" src="'+(GRP.profile.avatar||'')+'" onerror="this.style.visibility=\'hidden\'" alt="صورتك"><button class="fg-btn fg-change-photo" id="fgChangePhoto">تغيير الصورة</button><input id="fgPhotoInput" type="file" accept="image/*" hidden></div></div></div><div class="fg-chat-head"><b>محادثة الشعبة</b><button class="fg-btn alt" id="fgMembersBtn">👥 الأعضاء</button></div><div id="fgMembers" class="fg-members" style="display:none"></div><div id="fgStream" class="fg-stream"></div><div id="fgReplying" class="fg-replying" style="display:none"></div><div class="fg-compose"><textarea id="fgText" maxlength="1200" placeholder="اكتب رسالة للمجموعة…"></textarea><button class="fg-btn" id="fgSend">إرسال</button></div><button class="fg-btn alt" id="fgBack" style="margin-top:10px;width:100%">رجوع إلى الشعب</button>';
+  b.innerHTML=fixedGroupStyles()+'<div class="fg-hero"><div class="fg-title-wrap"><div><h2>✦ 『 '+esc(GRP.profile.groupName)+' 』 ✦</h2><p>أهلاً '+esc(GRP.profile.name)+' · @'+esc(GRP.profile.username)+'</p></div><div class="fg-profile-tools"><img class="fg-avatar" id="fgMyAvatar" src="'+(GRP.profile.avatar||'')+'" onerror="this.style.visibility=\'hidden\'" alt="صورتك"><div class="fg-profile-actions"><button class="fg-btn fg-change-photo" id="fgChangePhoto">الصورة</button><button class="fg-btn fg-change-photo" id="fgChangeName">الاسم</button></div><input id="fgPhotoInput" type="file" accept="image/*" hidden></div></div></div><div class="fg-chat-head"><b>محادثة الشعبة</b><button class="fg-btn alt" id="fgMembersBtn">👥 الأعضاء</button></div><div id="fgMembers" class="fg-members" style="display:none"></div><div id="fgStream" class="fg-stream"></div><div id="fgReplying" class="fg-replying" style="display:none"></div><div class="fg-compose"><textarea id="fgText" maxlength="1200" placeholder="اكتب رسالة للمجموعة…"></textarea><button class="fg-btn" id="fgSend">إرسال</button></div><button class="fg-btn alt" id="fgBack" style="margin-top:10px;width:100%">رجوع إلى الشعب</button>';
   $('#fgMembersBtn').onclick=showFixedGroupMembers;
   $('#fgChangePhoto').onclick=function(){$('#fgPhotoInput').click()};
+  $('#fgChangeName').onclick=async function(){
+    var next=prompt('اكتب الاسم الذي تريد ظهوره في الكروب:',GRP.profile.name||'');
+    if(next===null)return;
+    next=next.trim();
+    if(next.length<2||next.length>40){alert('الاسم يجب أن يكون بين حرفين و40 حرفاً');return}
+    try{
+      var x=await fixedGroupRequest('profile','POST',{name:next});
+      GRP.profile=x.profile;
+      var p=b.querySelector('.fg-title-wrap p');if(p)p.textContent='أهلاً '+x.profile.name+' · @'+x.profile.username;
+      await loadFixedGroupMessages();
+      if($('#fgMembers')&&$('#fgMembers').style.display!=='none'){ $('#fgMembers').style.display='none'; await showFixedGroupMembers(); }
+    }catch(e){alert(e.message)}
+  };
   $('#fgPhotoInput').onchange=async function(){
     var file=this.files&&this.files[0];if(!file)return;
     if(!file.type.startsWith('image/')){alert('اختار صورة فقط');return}
     if(file.size>2*1024*1024){alert('حجم الصورة لازم أقل من 2 ميغابايت');this.value='';return}
-    var reader=new FileReader();reader.onload=async function(){
-      try{var data=String(reader.result||'');var x=await fixedGroupRequest('profile','POST',{avatar:data});GRP.profile=x.profile;var img=$('#fgMyAvatar');if(img)img.src=data;renderFixedGroupMessages()}
-      catch(e){alert(e.message)}
+    var reader=new FileReader();reader.onload=function(){
+      var image=new Image();
+      image.onload=async function(){
+        try{
+          var canvas=document.createElement('canvas'),max=480,scale=Math.min(1,max/Math.max(image.width,image.height));
+          canvas.width=Math.max(1,Math.round(image.width*scale));canvas.height=Math.max(1,Math.round(image.height*scale));
+          var ctx=canvas.getContext('2d');ctx.fillStyle='#ffffff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(image,0,0,canvas.width,canvas.height);
+          var data=canvas.toDataURL('image/jpeg',0.76);if(data.length>680000)data=canvas.toDataURL('image/jpeg',0.55);
+          var x=await fixedGroupRequest('profile','POST',{avatar:data});GRP.profile=x.profile;var img=$('#fgMyAvatar');if(img)img.src=data;await loadFixedGroupMessages();
+        }catch(e){alert(e.message)}
+      };
+      image.onerror=function(){alert('تعذر قراءة الصورة، جرّب صورة ثانية')};image.src=String(reader.result||'');
     };reader.readAsDataURL(file);
   };
   var chatHero=b.querySelector('.fg-hero');if(chatHero)chatHero.addEventListener('click',function(e){if(e.clientX-chatHero.getBoundingClientRect().left < 58){stopGroupPoll();document.body.classList.remove('fixed-chat-fullscreen');if($('#b-fixedgroups'))rFixedGroups();else rGroup()}});
