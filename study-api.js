@@ -1549,9 +1549,35 @@ module.exports = function (app, db, express) {
     if (!/^[a-zA-Z0-9_-]{20,80}$/.test(deviceId)) return null;
     return await (await col("st_fixed_group_users")).findOne({ _id: deviceId });
   };
+  // اربط حسابات الكروب بحسابات الخاص باستخدام نفس معرّف العضو واليوزر.
+  async function ensureFixedPrivateProfile(user) {
+    const profiles = await col("community_profiles");
+    const byId = await profiles.findOne({ _id: user._id });
+    if (byId) {
+      if (String(byId.username).toLowerCase() !== String(user.username).toLowerCase()) throw new Error("يوزر الكروب لا يطابق يوزر الخاص لهذا الحساب.");
+      return true;
+    }
+    const byUsername = await profiles.findOne({ username: String(user.username).toLowerCase() });
+    if (byUsername) return false; // لا نربط حسابين مختلفين لمجرد تشابه اليوزر.
+    try {
+      await profiles.insertOne({ _id: user._id, username: String(user.username).toLowerCase(), name: user.name, createdAt: new Date(), linkedFromFixedGroup: true });
+      return true;
+    } catch (e) {
+      if (e.code === 11000) {
+        const existing = await profiles.findOne({ _id: user._id });
+        return !!(existing && String(existing.username).toLowerCase() === String(user.username).toLowerCase());
+      }
+      throw e;
+    }
+  }
   async function fixedGroupMemberList(groupId) {
-    const rows = await (await col("st_fixed_group_users")).find({ groupId }).sort({ createdAt: 1 }).project({ name: 1, username: 1, avatar: 1, createdAt: 1 }).toArray();
-    return rows.map(x => ({ name: x.name, username: x.username, avatar: x.avatar || "", joinedAt: x.createdAt }));
+    const rows = await (await col("st_fixed_group_users")).find({ groupId }).sort({ createdAt: 1 }).project({ name: 1, username: 1, avatar: 1, createdAt: 1, _id: 1 }).toArray();
+    const profiles = await col("community_profiles");
+    return Promise.all(rows.map(async x => {
+      await ensureFixedPrivateProfile(x).catch(() => false);
+      const target = await profiles.findOne({ username: String(x.username).toLowerCase() }, { projection: { _id: 1 } });
+      return { name: x.name, username: x.username, avatar: x.avatar || "", joinedAt: x.createdAt, privateAvailable: !!target };
+    }));
   }
   // قراءة ملف العضو الحالي على هذا الجهاز.
   app.get("/api/study/fixed-groups/profile", async (req, res) => {
@@ -1559,7 +1585,8 @@ module.exports = function (app, db, express) {
       const user = await fixedUser(req);
       res.set("Cache-Control", "no-store");
       if (!user) return res.json({ ok: true, profile: null });
-      res.json({ ok: true, profile: { name: user.name, username: user.username, avatar: user.avatar || '', groupId: user.groupId, groupName: FIXED_CLASS_GROUPS[user.groupId].name } });
+      const privateAvailable = await ensureFixedPrivateProfile(user).catch(() => false);
+      res.json({ ok: true, profile: { name: user.name, username: user.username, avatar: user.avatar || '', groupId: user.groupId, groupName: FIXED_CLASS_GROUPS[user.groupId].name, privateAvailable } });
     } catch (e) { fail(res, e); }
   });
   // ملف العضو الحالي أو إنشاء الحساب لأول مرة برمز الشعبة.
@@ -1591,7 +1618,8 @@ module.exports = function (app, db, express) {
           }
           Object.assign(old, changes);
         }
-        return res.json({ ok: true, profile: { name: old.name, username: old.username, avatar: old.avatar || '', groupId: old.groupId, groupName: FIXED_CLASS_GROUPS[old.groupId].name } });
+        const privateAvailable = await ensureFixedPrivateProfile(old).catch(() => false);
+        return res.json({ ok: true, profile: { name: old.name, username: old.username, avatar: old.avatar || '', groupId: old.groupId, groupName: FIXED_CLASS_GROUPS[old.groupId].name, privateAvailable } });
       }
       if (!req.body || !req.body.accessCode) return res.json({ ok: true, profile: null });
       const groupId = fixedGroupId(req.body.groupId);
@@ -1608,7 +1636,9 @@ module.exports = function (app, db, express) {
         if (e.code === 11000) throw bad("هذا اليوزر مستخدم من طالب آخر. اختار يوزر مختلف.", 409);
         throw e;
       }
-      res.json({ ok: true, profile: { name, username, avatar: '', groupId, groupName: FIXED_CLASS_GROUPS[groupId].name } });
+      const createdUser = { _id: deviceId, name, username, groupId };
+      const privateAvailable = await ensureFixedPrivateProfile(createdUser).catch(() => false);
+      res.json({ ok: true, profile: { name, username, avatar: '', groupId, groupName: FIXED_CLASS_GROUPS[groupId].name, privateAvailable } });
     } catch (e) { fail(res, e); }
   });
   app.get("/api/study/fixed-groups/members", async (req, res) => {
