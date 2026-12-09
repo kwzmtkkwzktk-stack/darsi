@@ -1739,8 +1739,20 @@ function drawPaperResult() {
 var GRP={messages:[],poll:null,busy:false,profile:null,groupId:null,reply:null,members:[],pendingGroup:null,confirmDeleteId:null,theme:(function(){try{return localStorage.getItem("fg_tg_theme")||"light"}catch(e){return "light"}})()};
 function stopGroupPoll(){if(GRP.poll){clearInterval(GRP.poll);GRP.poll=null}}
 function fixedGroupDevice(){
-  if(!S.fixedGroupDevice){S.fixedGroupDevice="fg_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2);save()}
-  return S.fixedGroupDevice;
+  // احتفظ بمعرّف الكروب بشكل مستقل عن بيانات تسجيل الخروج (st2).
+  // ننقل المعرّف القديم تلقائياً حتى لا يضطر العضو لإدخال رمز الشعبة مرة أخرى.
+  var saved="";
+  try{saved=localStorage.getItem("fg_fixed_group_device_v1")||""}catch(e){}
+  if(!saved && S.fixedGroupDevice){
+    saved=String(S.fixedGroupDevice);
+    try{localStorage.setItem("fg_fixed_group_device_v1",saved)}catch(e){}
+  }
+  if(!saved){
+    saved="fg_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2);
+    try{localStorage.setItem("fg_fixed_group_device_v1",saved)}catch(e){}
+  }
+  S.fixedGroupDevice=saved;
+  return saved;
 }
 async function fixedGroupRequest(path,method,data){
   var opts={method:method||"GET",cache:"no-store",headers:{"x-requested-with":"fetch"}};
