@@ -1898,6 +1898,10 @@ function fixedGroupStyles(){
   ".fg-tg-member-item:hover{background:var(--tg-surface-2)}"+
   ".fg-tg-member-item b{display:block;font-size:13px;font-weight:800}"+
   ".fg-tg-member-item span{display:block;font-size:11px;color:var(--tg-sub);direction:ltr;text-align:right}"+
+  ".fg-tg-private-btn{flex-shrink:0;border:0;border-radius:9px;padding:7px 9px;background:#287fd0;color:#fff;font:inherit;font-size:10px;font-weight:800;cursor:pointer}"+
+  ".fg-tg-private-section{margin:12px 0 4px;padding:12px;border:1px solid var(--tg-border);border-radius:13px;background:var(--tg-surface-2);display:flex;flex-direction:column;gap:5px}"+
+  ".fg-tg-private-section b{font-size:13px;color:var(--tg-text)}"+
+  ".fg-tg-private-section span{font-size:11px;color:var(--tg-sub);line-height:1.7}"+
   ".fg-tg-member-num{margin-right:auto;font-size:11px;font-weight:700;color:var(--tg-sub)}"+
   "@media(min-width:760px){.fg-tg-stream,.fg-tg-reply-bar,.fg-tg-composer{padding-left:max(18px,calc((100vw - 740px)/2));padding-right:max(18px,calc((100vw - 740px)/2))}.fg-tg-header{padding-left:max(16px,calc((100vw - 740px)/2));padding-right:max(16px,calc((100vw - 740px)/2))}}"+
   "@keyframes fgTgIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}"+
@@ -2057,8 +2061,15 @@ async function loadFixedGroupMembers(){
     if(list)list.innerHTML=GRP.members.map(function(m,i){
       var col=fgSenderColor(m.name||m.username,isDark);
       var av=m.avatar?"<img src=\""+m.avatar+"\" alt=\"\" onerror=\"this.remove()\">":esc(fgInitials(m.name));
-      return "<div class=\"fg-tg-member-item\"><div class=\"fg-tg-av-circle\" style=\"background:"+col+"\">"+av+"</div><div><b>"+esc(m.name)+"</b><span>@"+esc(m.username)+"</span></div><span class=\"fg-tg-member-num\">"+(i+1)+"</span></div>";
+      return "<div class=\"fg-tg-member-item\"><div class=\"fg-tg-av-circle\" style=\"background:"+col+"\">"+av+"</div><div style=\"flex:1;min-width:0\"><b>"+esc(m.name)+"</b><span>@"+esc(m.username)+"</span></div><button type=\"button\" class=\"fg-tg-private-btn\" data-fg-private=\""+esc(m.username)+"\">مراسلة على خاص</button><span class=\"fg-tg-member-num\">"+(i+1)+"</span></div>";
     }).join("")||"<div style=\"padding:14px;color:var(--tg-sub);font-size:13px\">لا يوجد أعضاء بعد</div>";
+    if(list)list.querySelectorAll("[data-fg-private]").forEach(function(btn){btn.onclick=function(){
+      var username=String(btn.dataset.fgPrivate||"").trim().replace(/^@/,"");
+      if(!username)return;
+      var drawer=document.getElementById("fgDrawerBackdrop");if(drawer)drawer.classList.remove("open");
+      window.DARSI_PUSH_OPEN_USERNAME=username;
+      go("private");
+    }});
   }catch(e){if(list)list.textContent=e.message}
 }
 async function showFixedGroupMembers(){
@@ -2107,6 +2118,7 @@ async function drawFixedGroupChat(){
           "<input id=\"fgPhotoInput\" type=\"file\" accept=\"image/*\" hidden>"+
         "</div>"+
         "<div id=\"fgMembersList\" class=\"fg-tg-members-list\"></div>"+
+        "<div class=\"fg-tg-private-section\"><b>المحادثات الخاصة</b><span>اختر عضواً واضغط «مراسلة على خاص» لبدء محادثة مباشرة.</span></div>"+
       "</aside>"+
     "</div>"+
   "</div>";
