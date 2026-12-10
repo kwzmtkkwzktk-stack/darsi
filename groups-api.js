@@ -170,6 +170,7 @@ module.exports = function groupsAPI(app, db) {
       const result = await database.collection('community_group_messages').insertOne(doc);
       res.json({ ok: true, message: { id: String(result.insertedId), author: doc.author, username: doc.username, verified: String(doc.username || '').toLowerCase() === 'aaa', designer: String(doc.username || '').toLowerCase() === 'aaa', text, image, mine: true, seenCount: 0, createdAt: doc.createdAt } });
     } catch (e) { fail(res, e); }
+  });
 
   // إرسال بلاغ عن رسالة داخل مجموعة.
   app.post('/api/community/groups/report', async (req, res) => {
@@ -197,10 +198,8 @@ module.exports = function groupsAPI(app, db) {
 
   // أدوات الإدارة: عرض البلاغات وحظر صاحب الرسالة من المجموعة.
   app.post('/api/admin/group-reports', async (req, res) => {
-    const adminPass = String(req.get('x-admin') || req.body?.pass || '');
-    if (!process.env.ADMIN_CODE || adminPass !== process.env.ADMIN_CODE) return res.status(401).json({ error: 'رمز الإدارة غير صحيح أو انتهت جلسة الإدارة.' });
+    if (!process.env.ADMIN_CODE || String(req.body?.pass || '') !== process.env.ADMIN_CODE) return res.sendStatus(401);
     try {
-      res.set('Cache-Control', 'no-store');
       const database = await db(), reports = database.collection('community_group_reports');
       if (req.body.action === 'list') {
         const rows = await reports.find({ status: 'pending' }).sort({ createdAt: -1 }).limit(300).toArray();
@@ -247,6 +246,5 @@ module.exports = function groupsAPI(app, db) {
       }
       return res.status(400).json({ error: 'طلب غير معروف.' });
     } catch (e) { fail(res, e); }
-  });
   });
 };
