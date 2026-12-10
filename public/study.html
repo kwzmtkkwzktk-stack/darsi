@@ -509,7 +509,538 @@ nav button { color:#526b64 !important; }
 nav button.on { color:#087c65 !important; background:#e0f2ec !important; }
 @media(max-width:420px) { .home-shortcuts { grid-template-columns:repeat(3,minmax(0,1fr)) !important; gap:7px !important; } .home-shortcuts button { min-height:72px; } }
 </style>
-<script src="/_aistudio-iframe.js?v=659ba4cc"></script><script src="/_aistudio-iframe.js?v=659ba4cc"></script></head>
+
+<style id="darsi-premium-redesign">
+/* ============================================
+   ابن الهيثم — Premium Redesign 2025
+   Modern · Clean · Academic Luxury
+   ============================================ */
+
+:root {
+  --bg: #f4f7f9;
+  --card: #ffffff;
+  --glass: rgba(255,255,255,.92);
+  --tx: #0f1c24;
+  --mut: #5b6b75;
+  --pri: #0d7a66;
+  --pri2: #e6f5f1;
+  --accent: #c9a227;
+  --grad: linear-gradient(135deg, #0a6b59 0%, #0d8a72 50%, #1a7a8c 100%);
+  --grad2: linear-gradient(135deg, #0c5f50 0%, #0e7d68 100%);
+  --bd: #e2eaf0;
+  --shadow: 0 8px 30px rgba(15, 40, 50, .07);
+  --shadow-lg: 0 20px 50px rgba(15, 40, 50, .11);
+  --radius: 22px;
+  --radius-sm: 16px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0c1419;
+    --card: #152028;
+    --glass: rgba(21,32,40,.94);
+    --tx: #eef5f8;
+    --mut: #8fa3b0;
+    --pri: #3ecfad;
+    --pri2: #16352f;
+    --bd: #243440;
+    --accent: #e0c15a;
+    --shadow: 0 8px 30px rgba(0,0,0,.35);
+    --shadow-lg: 0 20px 50px rgba(0,0,0,.45);
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0c1419;
+  --card: #152028;
+  --glass: rgba(21,32,40,.94);
+  --tx: #eef5f8;
+  --mut: #8fa3b0;
+  --pri: #3ecfad;
+  --pri2: #16352f;
+  --bd: #243440;
+  --accent: #e0c15a;
+  --shadow: 0 8px 30px rgba(0,0,0,.35);
+  --shadow-lg: 0 20px 50px rgba(0,0,0,.45);
+}
+
+html, body {
+  background-color: var(--bg) !important;
+  color: var(--tx) !important;
+  font-family: 'Tajawal', system-ui, -apple-system, sans-serif !important;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  background-image:
+    radial-gradient(ellipse 90% 50% at 50% -10%, rgba(13,122,102,.11), transparent 55%),
+    radial-gradient(ellipse 60% 40% at 100% 20%, rgba(26,122,140,.06), transparent 45%),
+    linear-gradient(180deg, #f7fafb 0%, var(--bg) 380px) !important;
+  background-attachment: scroll !important;
+}
+
+@media (prefers-color-scheme: dark) {
+  body {
+    background-image:
+      radial-gradient(ellipse 90% 50% at 50% -10%, rgba(62,207,173,.09), transparent 55%),
+      linear-gradient(180deg, #0c1419 0%, #0c1419 420px) !important;
+  }
+}
+
+.wrap {
+  max-width: 640px !important;
+  margin: 0 auto !important;
+  padding: 16px 18px calc(110px + env(safe-area-inset-bottom, 0px)) !important;
+}
+
+/* ===== University Brand Header ===== */
+.uni-brand {
+  display: flex !important;
+  align-items: center !important;
+  gap: 14px !important;
+  padding: 18px 20px !important;
+  margin: 4px 0 22px !important;
+  border-radius: 26px !important;
+  background: linear-gradient(125deg, #084c42 0%, #0a6b59 45%, #0d7a72 75%, #156a80 100%) !important;
+  border: 1px solid rgba(201,162,39,.28) !important;
+  box-shadow: 0 16px 40px rgba(8,60,52,.22), inset 0 1px 0 rgba(255,255,255,.12) !important;
+  color: #fff !important;
+  position: relative !important;
+  overflow: hidden !important;
+  min-height: 100px !important;
+}
+.uni-brand::before {
+  content: "" !important;
+  position: absolute !important;
+  width: 220px !important; height: 220px !important;
+  border-radius: 50% !important;
+  border: 1px solid rgba(255,255,255,.08) !important;
+  left: -60px !important; top: -90px !important;
+  box-shadow: 0 0 0 22px rgba(255,255,255,.03), 0 0 0 44px rgba(255,255,255,.02) !important;
+  pointer-events: none !important;
+}
+.uni-seal {
+  width: 52px !important; height: 52px !important;
+  flex: 0 0 52px !important;
+  border-radius: 50% !important;
+  border: 2px solid rgba(232,205,130,.7) !important;
+  display: grid !important; place-items: center !important;
+  background: rgba(255,255,255,.1) !important;
+  color: #f0d99d !important;
+  font-family: serif !important;
+  font-size: 26px !important;
+  font-weight: 900 !important;
+  box-shadow: 0 4px 14px rgba(0,0,0,.15) !important;
+}
+.uni-brand-copy strong {
+  font-size: 11px !important;
+  color: rgba(220,240,235,.85) !important;
+  font-weight: 700 !important;
+  letter-spacing: .3px !important;
+}
+.uni-brand-copy b {
+  font-size: 15px !important;
+  line-height: 1.45 !important;
+  color: #fff !important;
+  font-weight: 800 !important;
+}
+.uni-brand-copy small {
+  font-size: 11px !important;
+  color: rgba(200,230,220,.75) !important;
+}
+.uni-brand-mark {
+  margin-right: auto !important;
+  border: 1px solid rgba(232,205,130,.45) !important;
+  border-radius: 10px !important;
+  padding: 5px 9px !important;
+  color: #e8d29b !important;
+  font-size: 10px !important;
+  font-weight: 900 !important;
+  letter-spacing: 1.2px !important;
+  background: rgba(255,255,255,.06) !important;
+}
+
+/* ===== Home Header & Welcome ===== */
+.home-top {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  margin-bottom: 16px !important;
+}
+.brand-lockup {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+}
+.brand-symbol {
+  width: 44px !important; height: 44px !important;
+  border-radius: 14px !important;
+  background: var(--grad) !important;
+  color: #fff !important;
+  display: grid !important; place-items: center !important;
+  font-family: serif !important;
+  font-size: 22px !important;
+  font-weight: 900 !important;
+  box-shadow: 0 8px 20px rgba(13,122,102,.25) !important;
+}
+.brand-lockup b {
+  font-size: 17px !important;
+  font-weight: 800 !important;
+  color: var(--tx) !important;
+  display: block !important;
+  line-height: 1.2 !important;
+}
+.brand-lockup span {
+  font-size: 12px !important;
+  color: var(--mut) !important;
+}
+.home-campus-pill {
+  background: var(--pri2) !important;
+  color: var(--pri) !important;
+  border-radius: 999px !important;
+  padding: 7px 14px !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  border: 1px solid rgba(13,122,102,.15) !important;
+  white-space: nowrap !important;
+}
+
+.campus-welcome {
+  position: relative !important;
+  border-radius: 28px !important;
+  padding: 26px 24px 28px !important;
+  margin-bottom: 22px !important;
+  background: linear-gradient(135deg, #084c42 0%, #0a6b59 40%, #0d7a72 70%, #156a80 100%) !important;
+  border: 1px solid rgba(201,162,39,.22) !important;
+  box-shadow: 0 18px 44px rgba(8,60,52,.2) !important;
+  overflow: hidden !important;
+  color: #fff !important;
+}
+.campus-welcome::after {
+  content: "" !important;
+  position: absolute !important;
+  right: -30px !important; bottom: -40px !important;
+  width: 160px !important; height: 160px !important;
+  border-radius: 50% !important;
+  background: rgba(255,255,255,.06) !important;
+  pointer-events: none !important;
+}
+.campus-kicker {
+  display: inline-block !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  color: #a6f0d8 !important;
+  background: rgba(255,255,255,.1) !important;
+  padding: 4px 12px !important;
+  border-radius: 999px !important;
+  margin-bottom: 10px !important;
+  letter-spacing: .3px !important;
+}
+.campus-welcome h1 {
+  font-size: 22px !important;
+  font-weight: 800 !important;
+  color: #fff !important;
+  margin: 0 0 6px !important;
+  line-height: 1.35 !important;
+  letter-spacing: -.3px !important;
+}
+.campus-welcome p {
+  font-size: 14px !important;
+  color: rgba(220,245,235,.85) !important;
+  margin: 0 !important;
+  line-height: 1.6 !important;
+}
+.campus-mark {
+  position: absolute !important;
+  left: 18px !important; bottom: 12px !important;
+  font-family: serif !important;
+  font-size: 64px !important;
+  font-weight: 900 !important;
+  color: rgba(255,255,255,.08) !important;
+  line-height: 1 !important;
+  pointer-events: none !important;
+}
+
+/* ===== Cards, Tiles, Stats ===== */
+.card, .tile, .st, .profile-summary, .home-tip, .home-insight, .community-home-entry {
+  background: var(--card) !important;
+  color: var(--tx) !important;
+  border: 1px solid var(--bd) !important;
+  border-radius: var(--radius) !important;
+  box-shadow: var(--shadow) !important;
+  transition: transform .18s ease, box-shadow .18s ease !important;
+}
+.tile {
+  padding: 18px 12px 16px !important;
+  text-align: center !important;
+  font-weight: 800 !important;
+  font-size: 15px !important;
+  cursor: pointer !important;
+}
+.tile:active {
+  transform: scale(.97) !important;
+}
+.card {
+  padding: 18px !important;
+  margin-bottom: 14px !important;
+}
+.st {
+  padding: 16px 8px 14px !important;
+  text-align: center !important;
+  border-radius: 20px !important;
+}
+
+.tile-copy b, .block-heading h2 {
+  color: var(--tx) !important;
+  font-weight: 800 !important;
+}
+.tile-copy small, .block-heading p, .st span, .sub {
+  color: var(--mut) !important;
+}
+.block-kicker, .home-shortcuts button span {
+  color: var(--pri) !important;
+  font-weight: 700 !important;
+}
+
+/* ===== Home Shortcuts ===== */
+.home-shortcuts {
+  display: grid !important;
+  grid-template-columns: repeat(5, minmax(0,1fr)) !important;
+  gap: 10px !important;
+  margin: 16px 0 20px !important;
+}
+.home-shortcuts button {
+  background: var(--card) !important;
+  border: 1px solid var(--bd) !important;
+  color: var(--tx) !important;
+  border-radius: 18px !important;
+  box-shadow: 0 4px 14px rgba(15,40,50,.05) !important;
+  padding: 12px 6px !important;
+  min-height: 78px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  transition: transform .15s, box-shadow .15s !important;
+}
+.home-shortcuts button:active {
+  transform: scale(.96) !important;
+}
+.home-shortcuts button span {
+  font-size: 22px !important;
+  line-height: 1 !important;
+}
+@media (max-width: 420px) {
+  .home-shortcuts {
+    grid-template-columns: repeat(3, minmax(0,1fr)) !important;
+    gap: 9px !important;
+  }
+  .home-shortcuts button {
+    min-height: 74px !important;
+  }
+}
+
+/* ===== Buttons ===== */
+button:not(nav button):not(.ghost):not(.back) {
+  background: var(--grad2) !important;
+  color: #fff !important;
+  border: none !important;
+  border-radius: 16px !important;
+  padding: 13px 18px !important;
+  font-weight: 700 !important;
+  font-size: 15px !important;
+  box-shadow: 0 8px 22px rgba(13,122,102,.22) !important;
+  transition: filter .15s, transform .15s, box-shadow .15s !important;
+}
+button:not(nav button):not(.ghost):not(.back):active {
+  transform: scale(.98) !important;
+  filter: brightness(.95) !important;
+}
+button.ghost, .back {
+  background: transparent !important;
+  color: var(--pri) !important;
+  border: 1.5px solid rgba(13,122,102,.25) !important;
+  border-radius: 16px !important;
+  box-shadow: none !important;
+  font-weight: 700 !important;
+}
+button.ghost:active, .back:active {
+  background: var(--pri2) !important;
+}
+
+/* ===== Inputs ===== */
+select, input[type=text], input[type=number], input[type=search], input[type=email], input[type=password], textarea {
+  background: var(--card) !important;
+  color: var(--tx) !important;
+  border: 1.5px solid var(--bd) !important;
+  border-radius: 14px !important;
+  padding: 12px 14px !important;
+  font-size: 15px !important;
+  font-family: inherit !important;
+  transition: border-color .15s, box-shadow .15s !important;
+}
+select:focus, input:focus, textarea:focus {
+  outline: none !important;
+  border-color: var(--pri) !important;
+  box-shadow: 0 0 0 3px rgba(13,122,102,.15) !important;
+}
+
+/* ===== Bottom Navigation — Floating Glass ===== */
+nav#nav, nav {
+  position: fixed !important;
+  bottom: 12px !important;
+  left: 50% !important;
+  right: auto !important;
+  transform: translateX(-50%) !important;
+  width: min(580px, calc(100% - 24px)) !important;
+  background: rgba(255,255,255,.88) !important;
+  backdrop-filter: blur(24px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+  border: 1px solid rgba(226,234,240,.9) !important;
+  border-radius: 24px !important;
+  box-shadow: 0 12px 40px rgba(15,40,50,.14), 0 2px 8px rgba(15,40,50,.06) !important;
+  padding: 8px 6px calc(8px + env(safe-area-inset-bottom, 0px)) !important;
+  display: flex !important;
+  gap: 2px !important;
+  z-index: 100 !important;
+}
+:root[data-theme="dark"] nav#nav,
+:root[data-theme="dark"] nav,
+@media (prefers-color-scheme: dark) {
+  nav#nav, nav {
+    background: rgba(21,32,40,.9) !important;
+    border-color: rgba(36,52,64,.8) !important;
+  }
+}
+nav button {
+  flex: 1 !important;
+  background: none !important;
+  color: var(--mut) !important;
+  border: none !important;
+  border-radius: 16px !important;
+  padding: 8px 2px !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  transition: color .15s, background .15s !important;
+}
+nav button i, nav button svg {
+  display: block !important;
+  margin: 0 auto 3px !important;
+  width: 22px !important; height: 22px !important;
+}
+nav button.on {
+  color: var(--pri) !important;
+  background: var(--pri2) !important;
+  border-radius: 16px !important;
+}
+
+/* ===== Typography ===== */
+h1 {
+  font-size: 22px !important;
+  font-weight: 800 !important;
+  letter-spacing: -.3px !important;
+  color: var(--tx) !important;
+}
+h2 {
+  font-size: 18px !important;
+  font-weight: 800 !important;
+  margin: 22px 0 12px !important;
+  color: var(--tx) !important;
+  letter-spacing: -.2px !important;
+}
+.sub {
+  color: var(--mut) !important;
+  font-size: 13.5px !important;
+  line-height: 1.7 !important;
+}
+
+/* ===== Grid & Layout polish ===== */
+.grid {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 12px !important;
+}
+.stats {
+  display: grid !important;
+  grid-template-columns: repeat(3, 1fr) !important;
+  gap: 10px !important;
+}
+
+/* ===== Search bar on home ===== */
+.home-tool-search {
+  background: var(--card) !important;
+  border: 1.5px solid var(--bd) !important;
+  border-radius: 18px !important;
+  box-shadow: var(--shadow) !important;
+  padding: 4px 6px 4px 14px !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  margin-bottom: 16px !important;
+}
+.home-tool-search input {
+  border: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  flex: 1 !important;
+  padding: 12px 4px !important;
+}
+
+/* ===== Overlay / Sheet ===== */
+.ov {
+  background: rgba(10,20,28,.45) !important;
+  backdrop-filter: blur(6px) !important;
+}
+.sheet {
+  background: var(--card) !important;
+  border-radius: 28px 28px 0 0 !important;
+  box-shadow: 0 -12px 40px rgba(0,0,0,.12) !important;
+}
+
+/* ===== Icon circles in tiles ===== */
+.ic {
+  width: 54px !important; height: 54px !important;
+  border-radius: 18px !important;
+  margin: 0 auto 10px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-shadow: 0 6px 16px rgba(0,0,0,.06) !important;
+}
+
+/* ===== Smooth page transitions feel ===== */
+.v, #app > section {
+  animation: fadeUp .28s ease both !important;
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .v, #app > section { animation: none !important; }
+}
+
+/* ===== Fixed class groups home block polish ===== */
+#fixedClassGroupsHome {
+  border-radius: 26px !important;
+  box-shadow: var(--shadow-lg) !important;
+  border: 1px solid var(--bd) !important;
+  overflow: hidden !important;
+}
+
+/* ===== General polish ===== */
+* {
+  -webkit-tap-highlight-color: transparent !important;
+}
+img, video {
+  border-radius: 14px !important;
+}
+</style>
+
+</head>
 <body>
 <div class="wrap">
   <header class="uni-brand" aria-label="هوية المنصة الجامعية">
@@ -806,7 +1337,7 @@ function build(){
   var h='<section id="v-home" class="v home-view">'+
     '<header class="home-top"><div class="brand-lockup"><div class="brand-symbol" id="cms-brand-symbol">هـ</div><div><b id="cms-brand-name">ابن الهيثم</b><span id="cms-brand-tagline">بوابتك الجامعية الذكية</span></div></div><div class="home-campus-pill"><span>✦</span> جامعة بغداد <select id="grade" aria-label="المسار" hidden></select></div></header>'+
     '<section class="campus-welcome"><div><span class="campus-kicker">كلية التربية للعلوم الصرفة</span><h1 id="hi">مرحباً بك في بوابة ابن الهيثم</h1><p>كل أدواتك الجامعية في مكان واحد</p><div id="hero-student" class="hero-student"></div></div><div class="campus-mark">هـ</div></section>'+
-    '<section id="fixedClassGroupsHome" style="width:min(100%,650px);margin:18px auto 20px;padding:0;border-radius:24px;background:#ffffff;color:#17212b;box-shadow:0 14px 34px rgba(23,33,43,.10);border:1px solid #dfe7ef;overflow:hidden;text-align:right">'+'<div style="padding:16px 18px;background:linear-gradient(135deg,#2b8be6,#3390ec 60%,#51a7f9);color:#fff;display:flex;align-items:center;gap:12px">'+'<div style="width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.20);display:grid;place-items:center;flex-shrink:0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M21.5 4.2L2.9 11.4c-1.2.5-1.2 1.2-.2 1.5l4.7 1.5 1.8 5.6c.2.6.1.9.8.9.5 0 .8-.2 1.1-.6l2.3-2.2 4.8 3.5c.9.5 1.5.2 1.7-.8l3-14.3c.3-1.3-.5-1.9-1.4-1.5z" fill="#fff"/></svg></div>'+'<div style="flex:1;min-width:0"><div style="font-size:11px;font-weight:800;opacity:.92">مساحة تواصل طلاب الشعبة</div><h2 style="font-size:20px;font-weight:900;margin:2px 0 0;color:#fff">كروبات الشعب</h2></div>'+'</div>'+'<div style="padding:14px 16px 16px;background:#f7f9fc">'+'<p style="margin:0 0 12px;color:#5c6b7a;font-size:12px;line-height:1.7">اختر شعبتك للدخول إلى المحادثة الفورية مع زملائك</p>'+'<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">'+'<button type="button" data-fixed-open="a" style="display:flex;align-items:center;gap:10px;padding:12px 13px;border:1px solid #d5e4f4;border-radius:16px;background:#ffffff;color:#17212b;text-align:right;cursor:pointer;box-shadow:0 4px 12px rgba(51,144,236,.08);min-height:64px">'+'<span style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#3390ec,#1e6ec4);color:#fff;display:grid;place-items:center;font-size:17px;font-weight:900;flex-shrink:0">أ</span>'+'<span style="flex:1;min-width:0"><strong style="display:block;font-size:15px;font-weight:900;color:#17212b">شعبة أ</strong><small style="display:block;font-size:11px;color:#3390ec;font-weight:700;margin-top:2px">دخول الكروب ←</small></span>'+'</button>'+'<button type="button" data-fixed-open="b" style="display:flex;align-items:center;gap:10px;padding:12px 13px;border:1px solid #dfd8f7;border-radius:16px;background:#ffffff;color:#17212b;text-align:right;cursor:pointer;box-shadow:0 4px 12px rgba(108,82,217,.08);min-height:64px">'+'<span style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#7c5dfa,#5b3cc4);color:#fff;display:grid;place-items:center;font-size:17px;font-weight:900;flex-shrink:0">ب</span>'+'<span style="flex:1;min-width:0"><strong style="display:block;font-size:15px;font-weight:900;color:#17212b">شعبة باء</strong><small style="display:block;font-size:11px;color:#6846d4;font-weight:700;margin-top:2px">دخول الكروب ←</small></span>'+'</button>'+'</div></div></section>'+
+    '<section id="fixedClassGroupsHome" style="width:min(100%,650px);margin:18px auto 20px;padding:0;border-radius:24px;background:#ffffff;color:#17212b;box-shadow:0 14px 34px rgba(23,33,43,.10);border:1px solid #dfe7ef;overflow:hidden;text-align:right">'+'<div style="padding:16px 18px;background:linear-gradient(135deg,#0a6b59,#0d7a72 55%,#156a80);color:#fff;display:flex;align-items:center;gap:12px">'+'<div style="width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.20);display:grid;place-items:center;flex-shrink:0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M21.5 4.2L2.9 11.4c-1.2.5-1.2 1.2-.2 1.5l4.7 1.5 1.8 5.6c.2.6.1.9.8.9.5 0 .8-.2 1.1-.6l2.3-2.2 4.8 3.5c.9.5 1.5.2 1.7-.8l3-14.3c.3-1.3-.5-1.9-1.4-1.5z" fill="#fff"/></svg></div>'+'<div style="flex:1;min-width:0"><div style="font-size:11px;font-weight:800;opacity:.92">مساحة تواصل طلاب الشعبة</div><h2 style="font-size:20px;font-weight:900;margin:2px 0 0;color:#fff">كروبات الشعب</h2></div>'+'</div>'+'<div style="padding:14px 16px 16px;background:#f7f9fc">'+'<p style="margin:0 0 12px;color:#5c6b7a;font-size:12px;line-height:1.7">اختر شعبتك للدخول إلى المحادثة الفورية مع زملائك</p>'+'<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">'+'<button type="button" data-fixed-open="a" style="display:flex;align-items:center;gap:10px;padding:12px 13px;border:1px solid #d5e4f4;border-radius:16px;background:#ffffff;color:#17212b;text-align:right;cursor:pointer;box-shadow:0 4px 12px rgba(51,144,236,.08);min-height:64px">'+'<span style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#3390ec,#1e6ec4);color:#fff;display:grid;place-items:center;font-size:17px;font-weight:900;flex-shrink:0">أ</span>'+'<span style="flex:1;min-width:0"><strong style="display:block;font-size:15px;font-weight:900;color:#17212b">شعبة أ</strong><small style="display:block;font-size:11px;color:#3390ec;font-weight:700;margin-top:2px">دخول الكروب ←</small></span>'+'</button>'+'<button type="button" data-fixed-open="b" style="display:flex;align-items:center;gap:10px;padding:12px 13px;border:1px solid #dfd8f7;border-radius:16px;background:#ffffff;color:#17212b;text-align:right;cursor:pointer;box-shadow:0 4px 12px rgba(108,82,217,.08);min-height:64px">'+'<span style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#7c5dfa,#5b3cc4);color:#fff;display:grid;place-items:center;font-size:17px;font-weight:900;flex-shrink:0">ب</span>'+'<span style="flex:1;min-width:0"><strong style="display:block;font-size:15px;font-weight:900;color:#17212b">شعبة باء</strong><small style="display:block;font-size:11px;color:#6846d4;font-weight:700;margin-top:2px">دخول الكروب ←</small></span>'+'</button>'+'</div></div></section>'+
     '<section id="representativeVote" style="width:min(100%,650px);margin:18px auto 24px;padding:22px 18px;border-radius:26px;background:linear-gradient(135deg,#163f73,#2469a5 58%,#1b9a86);color:#fff;box-shadow:0 16px 38px rgba(15,65,105,.25);border:1px solid rgba(255,255,255,.22);text-align:center"><div style="font-size:34px;margin-bottom:4px">🗳️</div><div style="font-size:12px;font-weight:900;letter-spacing:.5px;color:#d6f7ed">صوتك يساهم بالاختيار</div><h2 style="font-size:27px;font-weight:1000;margin:5px 0 8px;color:#fff">تصويت على ممثل</h2><p style="margin:0 0 15px;color:#e3f2ff;font-size:13px">اختر مرشحك مباشرةً — لا تحتاج إلى تسجيل دخول أو رمز الطالب</p><div id="representativeVoteOptions" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px"></div><div id="representativeVoteMessage" style="font-size:12px;margin-top:12px;color:#e3fff7" aria-live="polite"></div></section>'+
     '<section id="paperExamHome" aria-label="الامتحانات الورقية" style="width:min(100%,650px);margin:0 auto 22px;padding:25px 20px;border-radius:28px;background:linear-gradient(135deg,#142c55 0%,#245da0 54%,#087e78 100%);color:#fff;box-shadow:0 18px 42px rgba(24,68,116,.25);border:1px solid rgba(255,255,255,.2);text-align:center;position:relative;overflow:hidden"><div style="font-size:52px;line-height:1.2;margin-bottom:8px">📝</div><div style="font-size:12px;font-weight:900;letter-spacing:.7px;color:#c9f8ed">اختبر نفسك — اكتب بالقلم</div><h2 style="font-size:30px;font-weight:1000;line-height:1.35;margin:7px 0;color:#fff">الامتحانات الورقية</h2><p style="max-width:480px;margin:0 auto 17px;color:#e4f1ff;font-size:14px;line-height:2">ادخل للامتحان وشوف الأسئلة، حلّها بدفترك أو على ورقة، وبعدها صوّر إجابتك وارفعها حتى الذكاء الاصطناعي يصحّحها سؤالاً بسؤال.</p><button type="button" data-go="paper" style="width:min(100%,330px);padding:15px 18px;border:0;border-radius:16px;background:#fff;color:#164b75;font-size:17px;font-weight:1000;box-shadow:0 8px 22px rgba(0,0,0,.16);cursor:pointer">ابدأ الامتحان الآن ←</button><div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:15px;font-size:11px;color:#e1fff7"><span style="padding:6px 10px;border-radius:30px;background:#ffffff20">📷 تصوير الحل</span><span style="padding:6px 10px;border-radius:30px;background:#ffffff20">🤖 تصحيح ذكي</span><span style="padding:6px 10px;border-radius:30px;background:#ffffff20">✅ يقبل المرادف الصحيح</span></div></section>'+
     '<section id="attendanceHome" style="width:min(100%,650px);margin:0 auto 22px;padding:25px 20px;border-radius:28px;background:linear-gradient(135deg,#073f3a 0%,#087e68 58%,#20a68a 100%);color:#fff;box-shadow:0 18px 42px rgba(7,92,76,.25);border:1px solid rgba(255,255,255,.2);text-align:center"><div style="font-size:52px;line-height:1.2;margin-bottom:8px">📷</div><div style="font-size:12px;font-weight:900;color:#c9f8ed">حضورك يوثّق مشاركتك</div><h2 style="font-size:30px;font-weight:1000;line-height:1.35;margin:7px 0;color:#fff">تسجيل حضور الطالب</h2><p style="max-width:480px;margin:0 auto 17px;color:#e4fff7;font-size:14px;line-height:2">امسح باركود الحضور الموجود في القاعة وسجّل حضورك للمحاضرة بسهولة.</p><button type="button" data-go="attendance" style="width:min(100%,330px);padding:15px 18px;border:0;border-radius:16px;background:#fff;color:#075b4c;font-size:17px;font-weight:1000">سجّل حضوري الآن ←</button></section>'+
