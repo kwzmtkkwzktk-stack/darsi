@@ -206,7 +206,7 @@ module.exports = function groupsAPI(app, db) {
         const groups = ids.length ? await database.collection('community_groups').find({ _id: { $in: ids } }).toArray() : [];
         const groupMap = new Map(groups.map(x => [String(x._id), x.name]));
         return res.json(rows.map(x => ({
-          id: String(x._id), groupId: String(x.groupId), groupName: groupMap.get(String(x.groupId)) || 'مجموعة محذوفة',
+          id: String(x._id), groupId: String(x.groupId), groupName: x.groupName || groupMap.get(String(x.groupId)) || 'مجموعة محذوفة',
           messageId: String(x.messageId), userId: x.reportedUserId,
           name: x.reportedName, username: x.reportedUsername, text: x.messageText,
           image: x.messageImage || '', reason: x.reason, createdAt: x.createdAt,
@@ -214,7 +214,18 @@ module.exports = function groupsAPI(app, db) {
         })));
       }
       if (req.body.action === 'ban') {
-        if (!validId(req.body.groupId) || !/^[a-zA-Z0-9_-]{24,80}$/.test(String(req.body.userId || ''))) return res.status(400).json({ error: 'بيانات الحظر غير صحيحة.' });
+        if (!/^[a-zA-Z0-9_-]{24,80}$/.test(String(req.body.userId || ''))) return res.status(400).json({ error: 'بيانات الحظر غير صحيحة.' });
+        if (String(req.body.groupId || '').startsWith('fixed-')) {
+          const fixedGroupId = String(req.body.groupId).slice(6);
+          if (!['a','b'].includes(fixedGroupId)) return res.status(400).json({ error: 'الكروب غير صحيح.' });
+          await database.collection('st_fixed_group_bans').updateOne(
+            { groupId: fixedGroupId, userId: String(req.body.userId) },
+            { $set: { groupId: fixedGroupId, userId: String(req.body.userId), bannedAt: new Date(), bannedBy: 'admin' } }, { upsert: true }
+          );
+          await reports.updateMany({ groupId: 'fixed-' + fixedGroupId, reportedUserId: String(req.body.userId), status: 'pending' }, { $set: { status: 'actioned', actionedAt: new Date() } });
+          return res.json({ ok: true });
+        }
+        if (!validId(req.body.groupId)) return res.status(400).json({ error: 'بيانات الحظر غير صحيحة.' });
         const groupId = new ObjectId(req.body.groupId), userId = String(req.body.userId);
         const group = await database.collection('community_groups').findOne({ _id: groupId });
         if (!group) return res.status(404).json({ error: 'المجموعة غير موجودة.' });
