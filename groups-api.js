@@ -28,6 +28,8 @@ module.exports = function groupsAPI(app, db) {
   }
   function validId(value) { return ObjectId.isValid(String(value || '')); }
   async function member(database, groupId, userId) {
+    const banned = await database.collection('community_group_bans').findOne({ groupId, userId });
+    if (banned) return null;
     return database.collection('community_group_members').findOne({ groupId, userId });
   }
   function publicGroup(g, mine) {
@@ -85,6 +87,8 @@ module.exports = function groupsAPI(app, db) {
       if (!validId(req.body.groupId)) return res.status(400).json({ error: 'المجموعة غير صحيحة.' });
       const database = await db(), groupId = new ObjectId(req.body.groupId);
       if (!await profile(database, userId)) return res.status(403).json({ error: 'أنشئ حسابك أولاً.' });
+      const banned = await database.collection('community_group_bans').findOne({ groupId, userId });
+      if (banned) return res.status(403).json({ error: 'تم حظرك من هذه المجموعة بواسطة الإدارة.' });
       const group = await database.collection('community_groups').findOne({ _id: groupId });
       if (!group) return res.status(404).json({ error: 'هذه المجموعة لم تعد موجودة.' });
       try {
@@ -166,5 +170,70 @@ module.exports = function groupsAPI(app, db) {
       const result = await database.collection('community_group_messages').insertOne(doc);
       res.json({ ok: true, message: { id: String(result.insertedId), author: doc.author, username: doc.username, verified: String(doc.username || '').toLowerCase() === 'aaa', designer: String(doc.username || '').toLowerCase() === 'aaa', text, image, mine: true, seenCount: 0, createdAt: doc.createdAt } });
     } catch (e) { fail(res, e); }
+
+  // إرسال بلاغ عن رسالة داخل مجموعة.
+  app.post('/api/community/groups/report', async (req, res) => {
+    try {
+      const userId = identity(req, res); if (!userId) return;
+      if (!validId(req.body.groupId) || !validId(req.body.messageId)) return res.status(400).json({ error: 'بيانات البلاغ غير صحيحة.' });
+      const database = await db(), groupId = new ObjectId(req.body.groupId), messageId = new ObjectId(req.body.messageId);
+      if (!await member(database, groupId, userId)) return res.status(403).json({ error: 'يجب أن تكون عضواً في المجموعة.' });
+      const message = await database.collection('community_group_messages').findOne({ _id: messageId, groupId });
+      if (!message) return res.status(404).json({ error: 'الرسالة غير موجودة.' });
+      if (message.userId === userId) return res.status(400).json({ error: 'لا يمكنك الإبلاغ عن رسالتك.' });
+      const reason = clean(req.body.reason, 500) || 'لم يحدد السبب';
+      const reports = database.collection('community_group_reports');
+      const old = await reports.findOne({ messageId, reporterId: userId, status: { $ne: 'dismissed' } });
+      if (old) return res.status(409).json({ error: 'سبق أن أرسلت بلاغاً عن هذه الرسالة.' });
+      await reports.insertOne({
+        groupId, messageId, reporterId: userId, reason, status: 'pending',
+        reportedUserId: message.userId, reportedName: message.author || '',
+        reportedUsername: message.username || '', messageText: message.text || '',
+        messageImage: message.image || '', createdAt: new Date()
+      });
+      res.json({ ok: true });
+    } catch (e) { fail(res, e); }
+  });
+
+  // أدوات الإدارة: عرض البلاغات وحظر صاحب الرسالة من المجموعة.
+  app.post('/api/admin/group-reports', async (req, res) => {
+    if (!process.env.ADMIN_CODE || String(req.body?.pass || '') !== process.env.ADMIN_CODE) return res.sendStatus(401);
+    try {
+      const database = await db(), reports = database.collection('community_group_reports');
+      if (req.body.action === 'list') {
+        const rows = await reports.find({ status: 'pending' }).sort({ createdAt: -1 }).limit(300).toArray();
+        const ids = [...new Set(rows.map(x => String(x.groupId)))].filter(validId).map(x => new ObjectId(x));
+        const groups = ids.length ? await database.collection('community_groups').find({ _id: { $in: ids } }).toArray() : [];
+        const groupMap = new Map(groups.map(x => [String(x._id), x.name]));
+        return res.json(rows.map(x => ({
+          id: String(x._id), groupId: String(x.groupId), groupName: groupMap.get(String(x.groupId)) || 'مجموعة محذوفة',
+          messageId: String(x.messageId), userId: x.reportedUserId,
+          name: x.reportedName, username: x.reportedUsername, text: x.messageText,
+          image: x.messageImage || '', reason: x.reason, createdAt: x.createdAt,
+          reportsCount: 1
+        })));
+      }
+      if (req.body.action === 'ban') {
+        if (!validId(req.body.groupId) || !/^[a-zA-Z0-9_-]{24,80}$/.test(String(req.body.userId || ''))) return res.status(400).json({ error: 'بيانات الحظر غير صحيحة.' });
+        const groupId = new ObjectId(req.body.groupId), userId = String(req.body.userId);
+        const group = await database.collection('community_groups').findOne({ _id: groupId });
+        if (!group) return res.status(404).json({ error: 'المجموعة غير موجودة.' });
+        if (group.creatorId === userId) return res.status(400).json({ error: 'لا يمكن حظر منشئ المجموعة بهذه الأداة.' });
+        await database.collection('community_group_bans').updateOne(
+          { groupId, userId }, { $set: { groupId, userId, bannedAt: new Date(), bannedBy: 'admin' } }, { upsert: true }
+        );
+        const removed = await database.collection('community_group_members').deleteOne({ groupId, userId });
+        if (removed.deletedCount) await database.collection('community_groups').updateOne({ _id: groupId }, { $inc: { membersCount: -1 } });
+        await reports.updateMany({ groupId, reportedUserId: userId, status: 'pending' }, { $set: { status: 'actioned', actionedAt: new Date() } });
+        return res.json({ ok: true });
+      }
+      if (req.body.action === 'dismiss') {
+        if (!validId(req.body.id)) return res.status(400).json({ error: 'البلاغ غير صحيح.' });
+        await reports.updateOne({ _id: new ObjectId(req.body.id) }, { $set: { status: 'dismissed', dismissedAt: new Date() } });
+        return res.json({ ok: true });
+      }
+      return res.status(400).json({ error: 'طلب غير معروف.' });
+    } catch (e) { fail(res, e); }
+  });
   });
 };
