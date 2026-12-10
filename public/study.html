@@ -511,533 +511,520 @@ nav button.on { color:#087c65 !important; background:#e0f2ec !important; }
 </style>
 
 <style id="darsi-premium-redesign">
-/* ============================================
-   ابن الهيثم — Premium Redesign 2025
-   Modern · Clean · Academic Luxury
-   ============================================ */
+/* =====================================================
+   ابن الهيثم — واجهة جديدة كاملة 2025
+   أوضح · أسهل · أجمل · وضع ليلي قوي
+   ===================================================== */
 
 :root {
-  --bg: #f4f7f9;
+  --bg: #f0f4f7;
+  --bg2: #e8eef3;
   --card: #ffffff;
-  --glass: rgba(255,255,255,.92);
-  --tx: #0f1c24;
-  --mut: #5b6b75;
-  --pri: #0d7a66;
-  --pri2: #e6f5f1;
-  --accent: #c9a227;
-  --grad: linear-gradient(135deg, #0a6b59 0%, #0d8a72 50%, #1a7a8c 100%);
-  --grad2: linear-gradient(135deg, #0c5f50 0%, #0e7d68 100%);
-  --bd: #e2eaf0;
-  --shadow: 0 8px 30px rgba(15, 40, 50, .07);
-  --shadow-lg: 0 20px 50px rgba(15, 40, 50, .11);
-  --radius: 22px;
-  --radius-sm: 16px;
+  --tx: #0b1520;
+  --tx2: #1a2a38;
+  --mut: #4a5d6c;
+  --pri: #0b6e5c;
+  --pri-soft: #d8f3ec;
+  --pri-strong: #085246;
+  --accent: #b8922a;
+  --line: #d5e0e8;
+  --shadow: 0 6px 24px rgba(11, 30, 45, .08);
+  --shadow-lg: 0 16px 40px rgba(11, 30, 45, .12);
+  --radius: 20px;
+  --radius-lg: 26px;
+  --nav-h: 72px;
 }
 
+/* ===== الوضع الليلي — تباين عالي ونص واضح ===== */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0c1419;
-    --card: #152028;
-    --glass: rgba(21,32,40,.94);
-    --tx: #eef5f8;
-    --mut: #8fa3b0;
-    --pri: #3ecfad;
-    --pri2: #16352f;
-    --bd: #243440;
-    --accent: #e0c15a;
-    --shadow: 0 8px 30px rgba(0,0,0,.35);
-    --shadow-lg: 0 20px 50px rgba(0,0,0,.45);
+    --bg: #0a1016;
+    --bg2: #111920;
+    --card: #151e27;
+    --tx: #f2f6f9;
+    --tx2: #e4ebf1;
+    --mut: #a8b8c6;
+    --pri: #3dd4b0;
+    --pri-soft: #163a34;
+    --pri-strong: #2bb896;
+    --accent: #e8c45a;
+    --line: #2a3848;
+    --shadow: 0 6px 24px rgba(0,0,0,.4);
+    --shadow-lg: 0 16px 40px rgba(0,0,0,.5);
   }
 }
 :root[data-theme="dark"] {
-  --bg: #0c1419;
-  --card: #152028;
-  --glass: rgba(21,32,40,.94);
-  --tx: #eef5f8;
-  --mut: #8fa3b0;
-  --pri: #3ecfad;
-  --pri2: #16352f;
-  --bd: #243440;
-  --accent: #e0c15a;
-  --shadow: 0 8px 30px rgba(0,0,0,.35);
-  --shadow-lg: 0 20px 50px rgba(0,0,0,.45);
+  --bg: #0a1016;
+  --bg2: #111920;
+  --card: #151e27;
+  --tx: #f2f6f9;
+  --tx2: #e4ebf1;
+  --mut: #a8b8c6;
+  --pri: #3dd4b0;
+  --pri-soft: #163a34;
+  --pri-strong: #2bb896;
+  --accent: #e8c45a;
+  --line: #2a3848;
+  --shadow: 0 6px 24px rgba(0,0,0,.4);
+  --shadow-lg: 0 16px 40px rgba(0,0,0,.5);
 }
 
+/* ===== أساسيات ===== */
 html, body {
-  background-color: var(--bg) !important;
+  background: var(--bg) !important;
   color: var(--tx) !important;
   font-family: 'Tajawal', system-ui, -apple-system, sans-serif !important;
-  -webkit-font-smoothing: antialiased;
+  -webkit-font-smoothing: antialiased !important;
+  text-rendering: optimizeLegibility !important;
 }
-
 body {
-  background-image:
-    radial-gradient(ellipse 90% 50% at 50% -10%, rgba(13,122,102,.11), transparent 55%),
-    radial-gradient(ellipse 60% 40% at 100% 20%, rgba(26,122,140,.06), transparent 45%),
-    linear-gradient(180deg, #f7fafb 0%, var(--bg) 380px) !important;
-  background-attachment: scroll !important;
+  background-image: none !important;
+  background-color: var(--bg) !important;
+  min-height: 100vh !important;
 }
-
-@media (prefers-color-scheme: dark) {
-  body {
-    background-image:
-      radial-gradient(ellipse 90% 50% at 50% -10%, rgba(62,207,173,.09), transparent 55%),
-      linear-gradient(180deg, #0c1419 0%, #0c1419 420px) !important;
-  }
-}
-
 .wrap {
-  max-width: 640px !important;
+  max-width: 620px !important;
   margin: 0 auto !important;
-  padding: 16px 18px calc(110px + env(safe-area-inset-bottom, 0px)) !important;
+  padding: 14px 16px calc(var(--nav-h) + 20px + env(safe-area-inset-bottom, 0px)) !important;
 }
 
-/* ===== University Brand Header ===== */
+/* ===== النصوص أوضح ===== */
+h1, h2, h3, b, strong {
+  color: var(--tx) !important;
+  font-weight: 800 !important;
+}
+h1 { font-size: 22px !important; letter-spacing: -.3px !important; line-height: 1.35 !important; }
+h2 { font-size: 18px !important; margin: 20px 0 12px !important; }
+.sub, small, .muted {
+  color: var(--mut) !important;
+  font-size: 13.5px !important;
+  line-height: 1.7 !important;
+}
+p { color: var(--tx2) !important; line-height: 1.7 !important; }
+
+/* ===== هيدر الجامعة ===== */
 .uni-brand {
   display: flex !important;
   align-items: center !important;
   gap: 14px !important;
-  padding: 18px 20px !important;
-  margin: 4px 0 22px !important;
-  border-radius: 26px !important;
-  background: linear-gradient(125deg, #084c42 0%, #0a6b59 45%, #0d7a72 75%, #156a80 100%) !important;
-  border: 1px solid rgba(201,162,39,.28) !important;
-  box-shadow: 0 16px 40px rgba(8,60,52,.22), inset 0 1px 0 rgba(255,255,255,.12) !important;
+  padding: 16px 18px !important;
+  margin: 0 0 18px !important;
+  border-radius: var(--radius-lg) !important;
+  background: linear-gradient(130deg, #063d36 0%, #0a5c4e 45%, #0c6b60 100%) !important;
+  border: 1px solid rgba(184,146,42,.3) !important;
+  box-shadow: var(--shadow-lg) !important;
   color: #fff !important;
   position: relative !important;
   overflow: hidden !important;
-  min-height: 100px !important;
 }
 .uni-brand::before {
   content: "" !important;
   position: absolute !important;
-  width: 220px !important; height: 220px !important;
+  width: 180px !important; height: 180px !important;
   border-radius: 50% !important;
-  border: 1px solid rgba(255,255,255,.08) !important;
-  left: -60px !important; top: -90px !important;
-  box-shadow: 0 0 0 22px rgba(255,255,255,.03), 0 0 0 44px rgba(255,255,255,.02) !important;
+  background: rgba(255,255,255,.04) !important;
+  left: -50px !important; top: -70px !important;
   pointer-events: none !important;
 }
 .uni-seal {
-  width: 52px !important; height: 52px !important;
-  flex: 0 0 52px !important;
+  width: 48px !important; height: 48px !important;
+  flex: 0 0 48px !important;
   border-radius: 50% !important;
-  border: 2px solid rgba(232,205,130,.7) !important;
+  border: 2px solid rgba(232,196,90,.65) !important;
   display: grid !important; place-items: center !important;
   background: rgba(255,255,255,.1) !important;
   color: #f0d99d !important;
   font-family: serif !important;
-  font-size: 26px !important;
+  font-size: 24px !important;
   font-weight: 900 !important;
-  box-shadow: 0 4px 14px rgba(0,0,0,.15) !important;
 }
 .uni-brand-copy strong {
   font-size: 11px !important;
-  color: rgba(220,240,235,.85) !important;
+  color: rgba(220,240,235,.9) !important;
   font-weight: 700 !important;
-  letter-spacing: .3px !important;
 }
 .uni-brand-copy b {
-  font-size: 15px !important;
-  line-height: 1.45 !important;
+  font-size: 14.5px !important;
   color: #fff !important;
   font-weight: 800 !important;
+  line-height: 1.4 !important;
 }
 .uni-brand-copy small {
   font-size: 11px !important;
-  color: rgba(200,230,220,.75) !important;
+  color: rgba(200,230,220,.8) !important;
 }
 .uni-brand-mark {
   margin-right: auto !important;
-  border: 1px solid rgba(232,205,130,.45) !important;
+  border: 1px solid rgba(232,196,90,.4) !important;
   border-radius: 10px !important;
   padding: 5px 9px !important;
-  color: #e8d29b !important;
+  color: #e8c45a !important;
   font-size: 10px !important;
   font-weight: 900 !important;
-  letter-spacing: 1.2px !important;
+  letter-spacing: 1px !important;
   background: rgba(255,255,255,.06) !important;
 }
 
-/* ===== Home Header & Welcome ===== */
+/* ===== رأس الصفحة الرئيسية ===== */
 .home-top {
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
-  gap: 12px !important;
-  margin-bottom: 16px !important;
+  gap: 10px !important;
+  margin-bottom: 14px !important;
 }
 .brand-lockup {
   display: flex !important;
   align-items: center !important;
-  gap: 12px !important;
+  gap: 11px !important;
 }
 .brand-symbol {
-  width: 44px !important; height: 44px !important;
+  width: 42px !important; height: 42px !important;
   border-radius: 14px !important;
-  background: var(--grad) !important;
+  background: linear-gradient(135deg, #0a5c4e, #0c7a68) !important;
   color: #fff !important;
   display: grid !important; place-items: center !important;
   font-family: serif !important;
-  font-size: 22px !important;
+  font-size: 20px !important;
   font-weight: 900 !important;
-  box-shadow: 0 8px 20px rgba(13,122,102,.25) !important;
+  box-shadow: 0 6px 16px rgba(10,92,78,.3) !important;
 }
 .brand-lockup b {
-  font-size: 17px !important;
+  font-size: 16px !important;
   font-weight: 800 !important;
   color: var(--tx) !important;
   display: block !important;
-  line-height: 1.2 !important;
 }
 .brand-lockup span {
   font-size: 12px !important;
   color: var(--mut) !important;
 }
 .home-campus-pill {
-  background: var(--pri2) !important;
+  background: var(--pri-soft) !important;
   color: var(--pri) !important;
   border-radius: 999px !important;
-  padding: 7px 14px !important;
+  padding: 6px 12px !important;
   font-size: 12px !important;
   font-weight: 700 !important;
-  border: 1px solid rgba(13,122,102,.15) !important;
+  border: 1px solid transparent !important;
   white-space: nowrap !important;
 }
 
+/* ===== ترحيب الحرم ===== */
 .campus-welcome {
   position: relative !important;
-  border-radius: 28px !important;
-  padding: 26px 24px 28px !important;
-  margin-bottom: 22px !important;
-  background: linear-gradient(135deg, #084c42 0%, #0a6b59 40%, #0d7a72 70%, #156a80 100%) !important;
-  border: 1px solid rgba(201,162,39,.22) !important;
-  box-shadow: 0 18px 44px rgba(8,60,52,.2) !important;
+  border-radius: var(--radius-lg) !important;
+  padding: 22px 20px 24px !important;
+  margin-bottom: 18px !important;
+  background: linear-gradient(135deg, #063d36 0%, #0a5c4e 50%, #0c6b60 100%) !important;
+  border: 1px solid rgba(184,146,42,.25) !important;
+  box-shadow: var(--shadow-lg) !important;
   overflow: hidden !important;
   color: #fff !important;
 }
 .campus-welcome::after {
   content: "" !important;
   position: absolute !important;
-  right: -30px !important; bottom: -40px !important;
-  width: 160px !important; height: 160px !important;
+  left: -20px !important; bottom: -30px !important;
+  width: 140px !important; height: 140px !important;
   border-radius: 50% !important;
-  background: rgba(255,255,255,.06) !important;
+  background: rgba(255,255,255,.05) !important;
   pointer-events: none !important;
 }
 .campus-kicker {
   display: inline-block !important;
   font-size: 11px !important;
   font-weight: 700 !important;
-  color: #a6f0d8 !important;
-  background: rgba(255,255,255,.1) !important;
-  padding: 4px 12px !important;
+  color: #9aecd8 !important;
+  background: rgba(255,255,255,.12) !important;
+  padding: 4px 11px !important;
   border-radius: 999px !important;
-  margin-bottom: 10px !important;
-  letter-spacing: .3px !important;
+  margin-bottom: 8px !important;
 }
 .campus-welcome h1 {
-  font-size: 22px !important;
+  font-size: 20px !important;
   font-weight: 800 !important;
-  color: #fff !important;
-  margin: 0 0 6px !important;
+  color: #ffffff !important;
+  margin: 0 0 5px !important;
   line-height: 1.35 !important;
-  letter-spacing: -.3px !important;
 }
 .campus-welcome p {
-  font-size: 14px !important;
-  color: rgba(220,245,235,.85) !important;
+  font-size: 13.5px !important;
+  color: rgba(220,245,235,.9) !important;
   margin: 0 !important;
-  line-height: 1.6 !important;
 }
 .campus-mark {
   position: absolute !important;
-  left: 18px !important; bottom: 12px !important;
+  left: 14px !important; bottom: 8px !important;
   font-family: serif !important;
-  font-size: 64px !important;
+  font-size: 56px !important;
   font-weight: 900 !important;
-  color: rgba(255,255,255,.08) !important;
+  color: rgba(255,255,255,.07) !important;
   line-height: 1 !important;
   pointer-events: none !important;
 }
 
-/* ===== Cards, Tiles, Stats ===== */
+/* ===== البطاقات والبلاطات ===== */
 .card, .tile, .st, .profile-summary, .home-tip, .home-insight, .community-home-entry {
   background: var(--card) !important;
   color: var(--tx) !important;
-  border: 1px solid var(--bd) !important;
+  border: 1px solid var(--line) !important;
   border-radius: var(--radius) !important;
   box-shadow: var(--shadow) !important;
-  transition: transform .18s ease, box-shadow .18s ease !important;
-}
-.tile {
-  padding: 18px 12px 16px !important;
-  text-align: center !important;
-  font-weight: 800 !important;
-  font-size: 15px !important;
-  cursor: pointer !important;
-}
-.tile:active {
-  transform: scale(.97) !important;
 }
 .card {
-  padding: 18px !important;
-  margin-bottom: 14px !important;
+  padding: 16px !important;
+  margin-bottom: 12px !important;
 }
-.st {
-  padding: 16px 8px 14px !important;
+.tile {
+  padding: 16px 10px 14px !important;
   text-align: center !important;
-  border-radius: 20px !important;
-}
-
-.tile-copy b, .block-heading h2 {
-  color: var(--tx) !important;
   font-weight: 800 !important;
+  font-size: 14.5px !important;
+  cursor: pointer !important;
+  transition: transform .12s ease !important;
 }
-.tile-copy small, .block-heading p, .st span, .sub {
-  color: var(--mut) !important;
+.tile:active { transform: scale(.97) !important; }
+.st {
+  padding: 14px 6px 12px !important;
+  text-align: center !important;
+  border-radius: 18px !important;
 }
-.block-kicker, .home-shortcuts button span {
-  color: var(--pri) !important;
-  font-weight: 700 !important;
-}
+.tile-copy b, .block-heading h2 { color: var(--tx) !important; }
+.tile-copy small, .block-heading p, .st span { color: var(--mut) !important; }
+.block-kicker { color: var(--pri) !important; font-weight: 700 !important; }
 
-/* ===== Home Shortcuts ===== */
+/* ===== اختصارات الرئيسية ===== */
 .home-shortcuts {
   display: grid !important;
   grid-template-columns: repeat(5, minmax(0,1fr)) !important;
-  gap: 10px !important;
-  margin: 16px 0 20px !important;
+  gap: 9px !important;
+  margin: 14px 0 18px !important;
 }
 .home-shortcuts button {
   background: var(--card) !important;
-  border: 1px solid var(--bd) !important;
+  border: 1px solid var(--line) !important;
   color: var(--tx) !important;
-  border-radius: 18px !important;
-  box-shadow: 0 4px 14px rgba(15,40,50,.05) !important;
-  padding: 12px 6px !important;
-  min-height: 78px !important;
+  border-radius: 16px !important;
+  box-shadow: 0 3px 12px rgba(0,0,0,.05) !important;
+  padding: 11px 4px !important;
+  min-height: 74px !important;
   display: flex !important;
   flex-direction: column !important;
   align-items: center !important;
   justify-content: center !important;
-  gap: 6px !important;
+  gap: 5px !important;
   font-size: 11px !important;
   font-weight: 700 !important;
-  transition: transform .15s, box-shadow .15s !important;
-}
-.home-shortcuts button:active {
-  transform: scale(.96) !important;
 }
 .home-shortcuts button span {
-  font-size: 22px !important;
+  font-size: 20px !important;
   line-height: 1 !important;
+  color: var(--pri) !important;
 }
 @media (max-width: 420px) {
   .home-shortcuts {
     grid-template-columns: repeat(3, minmax(0,1fr)) !important;
-    gap: 9px !important;
-  }
-  .home-shortcuts button {
-    min-height: 74px !important;
   }
 }
 
-/* ===== Buttons ===== */
+/* ===== الأزرار ===== */
 button:not(nav button):not(.ghost):not(.back) {
-  background: var(--grad2) !important;
-  color: #fff !important;
+  background: linear-gradient(135deg, #0a5c4e, #0c7a68) !important;
+  color: #ffffff !important;
   border: none !important;
-  border-radius: 16px !important;
-  padding: 13px 18px !important;
+  border-radius: 14px !important;
+  padding: 12px 16px !important;
   font-weight: 700 !important;
-  font-size: 15px !important;
-  box-shadow: 0 8px 22px rgba(13,122,102,.22) !important;
-  transition: filter .15s, transform .15s, box-shadow .15s !important;
+  font-size: 14.5px !important;
+  box-shadow: 0 6px 18px rgba(10,92,78,.25) !important;
 }
 button:not(nav button):not(.ghost):not(.back):active {
+  filter: brightness(.92) !important;
   transform: scale(.98) !important;
-  filter: brightness(.95) !important;
 }
 button.ghost, .back {
   background: transparent !important;
   color: var(--pri) !important;
-  border: 1.5px solid rgba(13,122,102,.25) !important;
-  border-radius: 16px !important;
+  border: 1.5px solid var(--line) !important;
+  border-radius: 14px !important;
   box-shadow: none !important;
   font-weight: 700 !important;
 }
-button.ghost:active, .back:active {
-  background: var(--pri2) !important;
+:root[data-theme="dark"] button.ghost,
+:root[data-theme="dark"] .back,
+@media (prefers-color-scheme: dark) {
+  button.ghost, .back {
+    border-color: var(--line) !important;
+    color: var(--pri) !important;
+  }
 }
 
-/* ===== Inputs ===== */
-select, input[type=text], input[type=number], input[type=search], input[type=email], input[type=password], textarea {
+/* ===== الحقول ===== */
+select, input[type=text], input[type=number], input[type=search],
+input[type=email], input[type=password], textarea {
   background: var(--card) !important;
   color: var(--tx) !important;
-  border: 1.5px solid var(--bd) !important;
-  border-radius: 14px !important;
-  padding: 12px 14px !important;
+  border: 1.5px solid var(--line) !important;
+  border-radius: 13px !important;
+  padding: 11px 13px !important;
   font-size: 15px !important;
   font-family: inherit !important;
-  transition: border-color .15s, box-shadow .15s !important;
 }
 select:focus, input:focus, textarea:focus {
   outline: none !important;
   border-color: var(--pri) !important;
-  box-shadow: 0 0 0 3px rgba(13,122,102,.15) !important;
+  box-shadow: 0 0 0 3px rgba(11,110,92,.18) !important;
+}
+::placeholder {
+  color: var(--mut) !important;
+  opacity: .85 !important;
 }
 
-/* ===== Bottom Navigation — Floating Glass ===== */
+/* ===== شريط التنقل السفلي (عائم وواضح) ===== */
 nav#nav, nav {
   position: fixed !important;
-  bottom: 12px !important;
+  bottom: 10px !important;
   left: 50% !important;
   right: auto !important;
   transform: translateX(-50%) !important;
-  width: min(580px, calc(100% - 24px)) !important;
-  background: rgba(255,255,255,.88) !important;
-  backdrop-filter: blur(24px) saturate(180%) !important;
-  -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
-  border: 1px solid rgba(226,234,240,.9) !important;
-  border-radius: 24px !important;
-  box-shadow: 0 12px 40px rgba(15,40,50,.14), 0 2px 8px rgba(15,40,50,.06) !important;
-  padding: 8px 6px calc(8px + env(safe-area-inset-bottom, 0px)) !important;
+  width: min(560px, calc(100% - 20px)) !important;
+  background: var(--card) !important;
+  backdrop-filter: blur(20px) !important;
+  -webkit-backdrop-filter: blur(20px) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 22px !important;
+  box-shadow: var(--shadow-lg) !important;
+  padding: 7px 5px calc(7px + env(safe-area-inset-bottom, 0px)) !important;
   display: flex !important;
   gap: 2px !important;
   z-index: 100 !important;
-}
-:root[data-theme="dark"] nav#nav,
-:root[data-theme="dark"] nav,
-@media (prefers-color-scheme: dark) {
-  nav#nav, nav {
-    background: rgba(21,32,40,.9) !important;
-    border-color: rgba(36,52,64,.8) !important;
-  }
 }
 nav button {
   flex: 1 !important;
   background: none !important;
   color: var(--mut) !important;
   border: none !important;
-  border-radius: 16px !important;
-  padding: 8px 2px !important;
-  font-size: 11px !important;
+  border-radius: 14px !important;
+  padding: 7px 2px !important;
+  font-size: 10.5px !important;
   font-weight: 700 !important;
-  transition: color .15s, background .15s !important;
 }
 nav button i, nav button svg {
   display: block !important;
-  margin: 0 auto 3px !important;
-  width: 22px !important; height: 22px !important;
+  margin: 0 auto 2px !important;
+  width: 21px !important; height: 21px !important;
 }
 nav button.on {
   color: var(--pri) !important;
-  background: var(--pri2) !important;
-  border-radius: 16px !important;
+  background: var(--pri-soft) !important;
 }
 
-/* ===== Typography ===== */
-h1 {
-  font-size: 22px !important;
-  font-weight: 800 !important;
-  letter-spacing: -.3px !important;
-  color: var(--tx) !important;
-}
-h2 {
-  font-size: 18px !important;
-  font-weight: 800 !important;
-  margin: 22px 0 12px !important;
-  color: var(--tx) !important;
-  letter-spacing: -.2px !important;
-}
-.sub {
-  color: var(--mut) !important;
-  font-size: 13.5px !important;
-  line-height: 1.7 !important;
-}
-
-/* ===== Grid & Layout polish ===== */
+/* ===== شبكة وإحصائيات ===== */
 .grid {
   display: grid !important;
   grid-template-columns: 1fr 1fr !important;
-  gap: 12px !important;
+  gap: 11px !important;
 }
 .stats {
   display: grid !important;
   grid-template-columns: repeat(3, 1fr) !important;
-  gap: 10px !important;
+  gap: 9px !important;
 }
 
-/* ===== Search bar on home ===== */
+/* ===== بحث الرئيسية ===== */
 .home-tool-search {
   background: var(--card) !important;
-  border: 1.5px solid var(--bd) !important;
-  border-radius: 18px !important;
+  border: 1.5px solid var(--line) !important;
+  border-radius: 16px !important;
   box-shadow: var(--shadow) !important;
-  padding: 4px 6px 4px 14px !important;
+  padding: 3px 6px 3px 12px !important;
   display: flex !important;
   align-items: center !important;
-  gap: 8px !important;
-  margin-bottom: 16px !important;
+  gap: 6px !important;
+  margin-bottom: 14px !important;
 }
 .home-tool-search input {
   border: none !important;
   box-shadow: none !important;
   background: transparent !important;
   flex: 1 !important;
-  padding: 12px 4px !important;
+  color: var(--tx) !important;
 }
 
-/* ===== Overlay / Sheet ===== */
+/* ===== أوفرلاي ===== */
 .ov {
-  background: rgba(10,20,28,.45) !important;
-  backdrop-filter: blur(6px) !important;
+  background: rgba(5,12,18,.55) !important;
+  backdrop-filter: blur(5px) !important;
 }
 .sheet {
   background: var(--card) !important;
-  border-radius: 28px 28px 0 0 !important;
-  box-shadow: 0 -12px 40px rgba(0,0,0,.12) !important;
+  border-radius: 24px 24px 0 0 !important;
+  box-shadow: 0 -10px 36px rgba(0,0,0,.15) !important;
+  color: var(--tx) !important;
 }
 
-/* ===== Icon circles in tiles ===== */
+/* ===== أيقونات البلاطات ===== */
 .ic {
-  width: 54px !important; height: 54px !important;
-  border-radius: 18px !important;
-  margin: 0 auto 10px !important;
+  width: 50px !important; height: 50px !important;
+  border-radius: 16px !important;
+  margin: 0 auto 9px !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
-  box-shadow: 0 6px 16px rgba(0,0,0,.06) !important;
 }
 
-/* ===== Smooth page transitions feel ===== */
-.v, #app > section {
-  animation: fadeUp .28s ease both !important;
+/* ===== مجموعات الشعب ===== */
+#fixedClassGroupsHome {
+  border-radius: 24px !important;
+  box-shadow: var(--shadow-lg) !important;
+  border: 1px solid var(--line) !important;
+  overflow: hidden !important;
+  background: var(--card) !important;
+  color: var(--tx) !important;
 }
-@keyframes fadeUp {
-  from { opacity: 0; transform: translateY(10px); }
+
+/* ===== تحسينات الوضع الليلي للنصوص والعناصر ===== */
+:root[data-theme="dark"] .campus-welcome h1,
+@media (prefers-color-scheme: dark) {
+  .campus-welcome h1 { color: #ffffff !important; }
+}
+:root[data-theme="dark"] body,
+@media (prefers-color-scheme: dark) {
+  body { background-color: var(--bg) !important; }
+}
+
+/* إجبار وضوح النص في الوضع الليلي */
+:root[data-theme="dark"] .card,
+:root[data-theme="dark"] .tile,
+:root[data-theme="dark"] .st,
+:root[data-theme="dark"] .sub,
+:root[data-theme="dark"] p,
+:root[data-theme="dark"] span,
+:root[data-theme="dark"] div,
+@media (prefers-color-scheme: dark) {
+  .card, .tile, .st { color: var(--tx) !important; }
+  .sub { color: var(--mut) !important; }
+}
+
+/* إزالة خلفيات قديمة متضاربة */
+body {
+  background-image: none !important;
+}
+
+/* حركة خفيفة */
+.v, #app > section {
+  animation: fadeIn .22s ease both !important;
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .v, #app > section { animation: none !important; }
 }
 
-/* ===== Fixed class groups home block polish ===== */
-#fixedClassGroupsHome {
-  border-radius: 26px !important;
-  box-shadow: var(--shadow-lg) !important;
-  border: 1px solid var(--bd) !important;
-  overflow: hidden !important;
-}
-
-/* ===== General polish ===== */
-* {
-  -webkit-tap-highlight-color: transparent !important;
-}
-img, video {
-  border-radius: 14px !important;
-}
+* { -webkit-tap-highlight-color: transparent !important; }
 </style>
 
 </head>
