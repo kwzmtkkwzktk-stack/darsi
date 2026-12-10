@@ -197,8 +197,10 @@ module.exports = function groupsAPI(app, db) {
 
   // أدوات الإدارة: عرض البلاغات وحظر صاحب الرسالة من المجموعة.
   app.post('/api/admin/group-reports', async (req, res) => {
-    if (!process.env.ADMIN_CODE || String(req.body?.pass || '') !== process.env.ADMIN_CODE) return res.sendStatus(401);
+    const adminPass = String(req.get('x-admin') || req.body?.pass || '');
+    if (!process.env.ADMIN_CODE || adminPass !== process.env.ADMIN_CODE) return res.status(401).json({ error: 'رمز الإدارة غير صحيح أو انتهت جلسة الإدارة.' });
     try {
+      res.set('Cache-Control', 'no-store');
       const database = await db(), reports = database.collection('community_group_reports');
       if (req.body.action === 'list') {
         const rows = await reports.find({ status: 'pending' }).sort({ createdAt: -1 }).limit(300).toArray();
