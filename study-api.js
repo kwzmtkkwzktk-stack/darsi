@@ -1547,7 +1547,10 @@ module.exports = function (app, db, express) {
   const fixedUser = async (req) => {
     const deviceId = fixedDevice(req);
     if (!/^[a-zA-Z0-9_-]{20,80}$/.test(deviceId)) return null;
-    return await (await col("st_fixed_group_users")).findOne({ _id: deviceId });
+    const user = await (await col("st_fixed_group_users")).findOne({ _id: deviceId });
+    if (!user) return null;
+    const ban = await (await col("st_fixed_group_bans")).findOne({ groupId: user.groupId, userId: user._id });
+    return ban ? null : user;
   };
   // اربط حسابات الكروب بحسابات الخاص باستخدام نفس معرّف العضو واليوزر.
   async function ensureFixedPrivateProfile(user) {
@@ -1674,6 +1677,26 @@ module.exports = function (app, db, express) {
       res.json({ ok: true, message: { id: String(result.insertedId), username: doc.username, name: doc.name, avatar: doc.avatar, text, replyTo, createdAt: doc.createdAt, mine: true } });
     } catch (e) { fail(res, e); }
   });
+  app.post("/api/study/fixed-groups/report", async (req, res) => {
+    try {
+      const user = await fixedUser(req); need(user, "سجّل دخولك إلى الكروب أولاً.");
+      const id = S(req.body && req.body.messageId, 40); need(ObjectId.isValid(id), "الرسالة غير صحيحة.");
+      const messages = await col("st_fixed_group_messages");
+      const message = await messages.findOne({ _id: new ObjectId(id), groupId: user.groupId });
+      need(message, "الرسالة غير موجودة.");
+      need(message.deviceId !== user._id, "لا يمكنك الإبلاغ عن رسالتك.");
+      const reason = S(req.body && req.body.reason, 500) || "لم يحدد السبب";
+      const reports = await col("community_group_reports");
+      const old = await reports.findOne({ fixedGroup: true, messageId: new ObjectId(id), reporterId: user._id, status: { $ne: "dismissed" } });
+      need(!old, "سبق أن أرسلت بلاغاً عن هذه الرسالة.");
+      await reports.insertOne({ fixedGroup: true, groupId: "fixed-" + user.groupId, groupName: FIXED_CLASS_GROUPS[user.groupId].name,
+        messageId: new ObjectId(id), reporterId: user._id, reason, status: "pending", reportedUserId: message.deviceId,
+        reportedName: message.name || "", reportedUsername: message.username || "", messageText: message.text || "",
+        messageImage: "", createdAt: new Date() });
+      res.json({ ok: true });
+    } catch (e) { fail(res, e); }
+  });
+
   app.post("/api/study/fixed-groups/delete", async (req, res) => {
     try {
       const user = await fixedUser(req); need(user, "سجّل دخولك إلى الكروب أولاً.");
