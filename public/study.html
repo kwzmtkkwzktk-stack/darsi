@@ -1919,6 +1919,7 @@ function fixedGroupStyles(){
   "@keyframes fgTgIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}"+
   "@keyframes fgFlash{0%{box-shadow:0 0 0 3px var(--tg-accent)}100%{box-shadow:0 1px 2px rgba(0,0,0,.11)}}"+
   "@media(prefers-reduced-motion:reduce){.fg-tg-shell *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}"+
+  ".fg-report-btn{color:#b65b35!important;border-color:#f0c8b8!important;background:#fff1e9!important;font-weight:900!important}"+
   "</style>";
 }
 async function renderFixedGroupHub(targetId){
@@ -2048,7 +2049,7 @@ function renderFixedGroupMessages(forceScroll){
       "<div class=\"fg-tg-bubble\">"+(isLast?tailSvg:"")+senderHtml+replyHtml+
         "<p class=\"fg-tg-text\">"+esc(m.text)+"</p>"+
         "<div class=\"fg-tg-meta\">"+
-          "<div class=\"fg-tg-tools\"><button type=\"button\" class=\"fg-tg-tool-btn\" data-fgreply=\""+esc(m.id)+"\">رد</button>"+deleteTools+"</div>"+
+          "<div class=\"fg-tg-tools\"><button type=\"button\" class=\"fg-tg-tool-btn\" data-fgreply=\""+esc(m.id)+"\">رد</button>"+(!m.mine?"<button type=\"button\" class=\"fg-tg-tool-btn fg-report-btn\" data-fgreport=\""+esc(m.id)+"\">إبلاغ</button>":"")+deleteTools+"</div>"+
           "<span class=\"fg-tg-time\"><span>"+esc(fgTimeLabel(m.createdAt))+"</span>"+(m.mine?ticksSvg:"")+"</span>"+
         "</div>"+
       "</div>"+
@@ -2062,6 +2063,13 @@ function renderFixedGroupMessages(forceScroll){
     host.style.display="flex";
     var cbtn=document.getElementById("fgCancelReply");if(cbtn)cbtn.onclick=function(){GRP.reply=null;host.style.display="none"};
     var ta=document.getElementById("fgText");if(ta)ta.focus();
+  }});
+  box.querySelectorAll("[data-fgreport]").forEach(function(btn){btn.onclick=async function(){
+    var reason=prompt("اكتب سبب الإبلاغ عن هذه الرسالة:","إساءة أو مخالفة قواعد الكروب");if(reason===null)return;
+    if(!reason.trim()){alert("اكتب سبب البلاغ أولاً.");return;}
+    btn.disabled=true;
+    try{await fixedGroupRequest("report","POST",{messageId:btn.dataset.fgreport,reason:reason.trim()});alert("تم إرسال البلاغ إلى إدارة دَرسي.");btn.textContent="تم الإبلاغ";}
+    catch(e){alert(e.message||"تعذر إرسال البلاغ");btn.disabled=false;}
   }});
   box.querySelectorAll("[data-fgdelete]").forEach(function(btn){btn.onclick=function(){
     GRP.confirmDeleteId=btn.dataset.fgdelete;renderFixedGroupMessages(false);
