@@ -81,6 +81,12 @@ a{color:#126b58}
 </form>
 </div>
 <div class="panel"><h2 class="section-title">المنشورات الحالية</h2><div id="items"></div></div>
+<div class="panel" id="groupReportsPanel">
+<h2 class="section-title">🚩 بلاغات رسائل المجموعات</h2>
+<p class="status">تظهر هنا الرسائل التي أبلغ عنها الطلاب، ويمكنك حظر صاحب الرسالة من المجموعة أو تجاهل البلاغ.</p>
+<div class="actions"><button type="button" id="loadGroupReports">تحديث البلاغات</button></div>
+<div id="groupReportsList"><p class="status">اضغط تحديث البلاغات لعرض البلاغات.</p></div>
+</div>
 </section>
 </main>
 <script>
@@ -101,6 +107,31 @@ async function del(id){if(!confirm("تأكيد حذف المنشور؟"))return;
 $("loginBtn").onclick=async()=>{password=$("pass").value;try{await api("/api/admin",{action:"check"});$("login").classList.add("hidden");$("dashboard").classList.remove("hidden");drawTabs();load()}catch(e){$("loginMsg").textContent="تعذر الدخول. تأكد من رمز المدير ووجود إعدادات قاعدة البيانات."}};
 $("editor").onsubmit=async e=>{e.preventDefault();const item={_id:$("itemId").value,title:$("title").value,price:$("price").value,location:$("location").value,contact:$("contact").value,image:$("image").value,status:$("status").value,description:$("description").value};try{await api("/api/content",{action:"save",section,item});clearForm();msg("تم حفظ المنشور");load()}catch(e){msg(e.message)}};
 $("clear").onclick=clearForm;$("refresh").onclick=load;
+
+async function loadGroupReports(){
+ const host=$("groupReportsList");host.innerHTML="<p class='status'>جاري تحميل البلاغات…</p>";
+ try{
+  const rows=await api("/api/admin/group-reports",{action:"list"});
+  if(!rows.length){host.innerHTML="<p class='status'>ماكو بلاغات معلّقة حالياً.</p>";return}
+  host.innerHTML=rows.map(x=>`<article class="item" style="display:block">
+   <div><strong>${esc(x.name||"طالب بدون اسم")} (@${esc(x.username||"")})</strong><p>المجموعة: ${esc(x.groupName)} · ${new Date(x.createdAt).toLocaleString("ar-IQ")}</p>
+   <div style="background:#f7f8fa;padding:12px;border-radius:10px;margin:8px 0;white-space:pre-wrap">${esc(x.text||"[رسالة تحتوي على صورة فقط]")}</div>
+   ${x.image?`<a href="${esc(x.image)}" target="_blank" rel="noopener">عرض الصورة المرفقة</a>`:""}
+   <p>سبب البلاغ: ${esc(x.reason||"لم يحدد")}</p></div>
+   <div class="actions">
+    <button type="button" class="danger" data-report-ban="${esc(x.id)}" data-group="${esc(x.groupId)}" data-user="${esc(x.userId)}">حظر من هذه المجموعة</button>
+    <button type="button" class="secondary" data-report-dismiss="${esc(x.id)}">تجاهل البلاغ</button>
+   </div></article>`).join("");
+  host.querySelectorAll("[data-report-ban]").forEach(b=>b.onclick=async()=>{
+   if(!confirm("تأكيد حظر هذا الطالب من المجموعة؟ لن يستطيع العودة إليها."))return;
+   b.disabled=true;try{await api("/api/admin/group-reports",{action:"ban",groupId:b.dataset.group,userId:b.dataset.user});msg("تم حظر الطالب من المجموعة.");await loadGroupReports()}catch(e){alert(e.message);b.disabled=false}
+  });
+  host.querySelectorAll("[data-report-dismiss]").forEach(b=>b.onclick=async()=>{
+   b.disabled=true;try{await api("/api/admin/group-reports",{action:"dismiss",id:b.dataset.reportDismiss});msg("تم تجاهل البلاغ.");await loadGroupReports()}catch(e){alert(e.message);b.disabled=false}
+  });
+ }catch(e){host.innerHTML="<p class='status'>"+esc(e.message)+"</p>"}
+}
+$("loadGroupReports").onclick=loadGroupReports;
 </script>
 <script>
 var imgs=[],busy=0;
