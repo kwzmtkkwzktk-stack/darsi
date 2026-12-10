@@ -511,520 +511,84 @@ nav button.on { color:#087c65 !important; background:#e0f2ec !important; }
 </style>
 
 <style id="darsi-premium-redesign">
-/* =====================================================
-   ابن الهيثم — واجهة جديدة كاملة 2025
-   أوضح · أسهل · أجمل · وضع ليلي قوي
-   ===================================================== */
-
-:root {
-  --bg: #f0f4f7;
-  --bg2: #e8eef3;
-  --card: #ffffff;
-  --tx: #0b1520;
-  --tx2: #1a2a38;
-  --mut: #4a5d6c;
-  --pri: #0b6e5c;
-  --pri-soft: #d8f3ec;
-  --pri-strong: #085246;
-  --accent: #b8922a;
-  --line: #d5e0e8;
-  --shadow: 0 6px 24px rgba(11, 30, 45, .08);
-  --shadow-lg: 0 16px 40px rgba(11, 30, 45, .12);
-  --radius: 20px;
-  --radius-lg: 26px;
-  --nav-h: 72px;
-}
-
-/* ===== الوضع الليلي — تباين عالي ونص واضح ===== */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #0a1016;
-    --bg2: #111920;
-    --card: #151e27;
-    --tx: #f2f6f9;
-    --tx2: #e4ebf1;
-    --mut: #a8b8c6;
-    --pri: #3dd4b0;
-    --pri-soft: #163a34;
-    --pri-strong: #2bb896;
-    --accent: #e8c45a;
-    --line: #2a3848;
-    --shadow: 0 6px 24px rgba(0,0,0,.4);
-    --shadow-lg: 0 16px 40px rgba(0,0,0,.5);
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #0a1016;
-  --bg2: #111920;
-  --card: #151e27;
-  --tx: #f2f6f9;
-  --tx2: #e4ebf1;
-  --mut: #a8b8c6;
-  --pri: #3dd4b0;
-  --pri-soft: #163a34;
-  --pri-strong: #2bb896;
-  --accent: #e8c45a;
-  --line: #2a3848;
-  --shadow: 0 6px 24px rgba(0,0,0,.4);
-  --shadow-lg: 0 16px 40px rgba(0,0,0,.5);
-}
-
-/* ===== أساسيات ===== */
-html, body {
-  background: var(--bg) !important;
-  color: var(--tx) !important;
-  font-family: 'Tajawal', system-ui, -apple-system, sans-serif !important;
-  -webkit-font-smoothing: antialiased !important;
-  text-rendering: optimizeLegibility !important;
-}
-body {
-  background-image: none !important;
-  background-color: var(--bg) !important;
-  min-height: 100vh !important;
-}
-.wrap {
-  max-width: 620px !important;
-  margin: 0 auto !important;
-  padding: 14px 16px calc(var(--nav-h) + 20px + env(safe-area-inset-bottom, 0px)) !important;
-}
-
-/* ===== النصوص أوضح ===== */
-h1, h2, h3, b, strong {
-  color: var(--tx) !important;
-  font-weight: 800 !important;
-}
-h1 { font-size: 22px !important; letter-spacing: -.3px !important; line-height: 1.35 !important; }
-h2 { font-size: 18px !important; margin: 20px 0 12px !important; }
-.sub, small, .muted {
-  color: var(--mut) !important;
-  font-size: 13.5px !important;
-  line-height: 1.7 !important;
-}
-p { color: var(--tx2) !important; line-height: 1.7 !important; }
-
-/* ===== هيدر الجامعة ===== */
-.uni-brand {
-  display: flex !important;
-  align-items: center !important;
-  gap: 14px !important;
-  padding: 16px 18px !important;
-  margin: 0 0 18px !important;
-  border-radius: var(--radius-lg) !important;
-  background: linear-gradient(130deg, #063d36 0%, #0a5c4e 45%, #0c6b60 100%) !important;
-  border: 1px solid rgba(184,146,42,.3) !important;
-  box-shadow: var(--shadow-lg) !important;
-  color: #fff !important;
-  position: relative !important;
-  overflow: hidden !important;
-}
-.uni-brand::before {
-  content: "" !important;
-  position: absolute !important;
-  width: 180px !important; height: 180px !important;
-  border-radius: 50% !important;
-  background: rgba(255,255,255,.04) !important;
-  left: -50px !important; top: -70px !important;
-  pointer-events: none !important;
-}
-.uni-seal {
-  width: 48px !important; height: 48px !important;
-  flex: 0 0 48px !important;
-  border-radius: 50% !important;
-  border: 2px solid rgba(232,196,90,.65) !important;
-  display: grid !important; place-items: center !important;
-  background: rgba(255,255,255,.1) !important;
-  color: #f0d99d !important;
-  font-family: serif !important;
-  font-size: 24px !important;
-  font-weight: 900 !important;
-}
-.uni-brand-copy strong {
-  font-size: 11px !important;
-  color: rgba(220,240,235,.9) !important;
-  font-weight: 700 !important;
-}
-.uni-brand-copy b {
-  font-size: 14.5px !important;
-  color: #fff !important;
-  font-weight: 800 !important;
-  line-height: 1.4 !important;
-}
-.uni-brand-copy small {
-  font-size: 11px !important;
-  color: rgba(200,230,220,.8) !important;
-}
-.uni-brand-mark {
-  margin-right: auto !important;
-  border: 1px solid rgba(232,196,90,.4) !important;
-  border-radius: 10px !important;
-  padding: 5px 9px !important;
-  color: #e8c45a !important;
-  font-size: 10px !important;
-  font-weight: 900 !important;
-  letter-spacing: 1px !important;
-  background: rgba(255,255,255,.06) !important;
-}
-
-/* ===== رأس الصفحة الرئيسية ===== */
-.home-top {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  gap: 10px !important;
-  margin-bottom: 14px !important;
-}
-.brand-lockup {
-  display: flex !important;
-  align-items: center !important;
-  gap: 11px !important;
-}
-.brand-symbol {
-  width: 42px !important; height: 42px !important;
-  border-radius: 14px !important;
-  background: linear-gradient(135deg, #0a5c4e, #0c7a68) !important;
-  color: #fff !important;
-  display: grid !important; place-items: center !important;
-  font-family: serif !important;
-  font-size: 20px !important;
-  font-weight: 900 !important;
-  box-shadow: 0 6px 16px rgba(10,92,78,.3) !important;
-}
-.brand-lockup b {
-  font-size: 16px !important;
-  font-weight: 800 !important;
-  color: var(--tx) !important;
-  display: block !important;
-}
-.brand-lockup span {
-  font-size: 12px !important;
-  color: var(--mut) !important;
-}
-.home-campus-pill {
-  background: var(--pri-soft) !important;
-  color: var(--pri) !important;
-  border-radius: 999px !important;
-  padding: 6px 12px !important;
-  font-size: 12px !important;
-  font-weight: 700 !important;
-  border: 1px solid transparent !important;
-  white-space: nowrap !important;
-}
-
-/* ===== ترحيب الحرم ===== */
-.campus-welcome {
-  position: relative !important;
-  border-radius: var(--radius-lg) !important;
-  padding: 22px 20px 24px !important;
-  margin-bottom: 18px !important;
-  background: linear-gradient(135deg, #063d36 0%, #0a5c4e 50%, #0c6b60 100%) !important;
-  border: 1px solid rgba(184,146,42,.25) !important;
-  box-shadow: var(--shadow-lg) !important;
-  overflow: hidden !important;
-  color: #fff !important;
-}
-.campus-welcome::after {
-  content: "" !important;
-  position: absolute !important;
-  left: -20px !important; bottom: -30px !important;
-  width: 140px !important; height: 140px !important;
-  border-radius: 50% !important;
-  background: rgba(255,255,255,.05) !important;
-  pointer-events: none !important;
-}
-.campus-kicker {
-  display: inline-block !important;
-  font-size: 11px !important;
-  font-weight: 700 !important;
-  color: #9aecd8 !important;
-  background: rgba(255,255,255,.12) !important;
-  padding: 4px 11px !important;
-  border-radius: 999px !important;
-  margin-bottom: 8px !important;
-}
-.campus-welcome h1 {
-  font-size: 20px !important;
-  font-weight: 800 !important;
-  color: #ffffff !important;
-  margin: 0 0 5px !important;
-  line-height: 1.35 !important;
-}
-.campus-welcome p {
-  font-size: 13.5px !important;
-  color: rgba(220,245,235,.9) !important;
-  margin: 0 !important;
-}
-.campus-mark {
-  position: absolute !important;
-  left: 14px !important; bottom: 8px !important;
-  font-family: serif !important;
-  font-size: 56px !important;
-  font-weight: 900 !important;
-  color: rgba(255,255,255,.07) !important;
-  line-height: 1 !important;
-  pointer-events: none !important;
-}
-
-/* ===== البطاقات والبلاطات ===== */
-.card, .tile, .st, .profile-summary, .home-tip, .home-insight, .community-home-entry {
-  background: var(--card) !important;
-  color: var(--tx) !important;
-  border: 1px solid var(--line) !important;
-  border-radius: var(--radius) !important;
-  box-shadow: var(--shadow) !important;
-}
-.card {
-  padding: 16px !important;
-  margin-bottom: 12px !important;
-}
-.tile {
-  padding: 16px 10px 14px !important;
-  text-align: center !important;
-  font-weight: 800 !important;
-  font-size: 14.5px !important;
-  cursor: pointer !important;
-  transition: transform .12s ease !important;
-}
-.tile:active { transform: scale(.97) !important; }
-.st {
-  padding: 14px 6px 12px !important;
-  text-align: center !important;
-  border-radius: 18px !important;
-}
-.tile-copy b, .block-heading h2 { color: var(--tx) !important; }
-.tile-copy small, .block-heading p, .st span { color: var(--mut) !important; }
-.block-kicker { color: var(--pri) !important; font-weight: 700 !important; }
-
-/* ===== اختصارات الرئيسية ===== */
-.home-shortcuts {
-  display: grid !important;
-  grid-template-columns: repeat(5, minmax(0,1fr)) !important;
-  gap: 9px !important;
-  margin: 14px 0 18px !important;
-}
-.home-shortcuts button {
-  background: var(--card) !important;
-  border: 1px solid var(--line) !important;
-  color: var(--tx) !important;
-  border-radius: 16px !important;
-  box-shadow: 0 3px 12px rgba(0,0,0,.05) !important;
-  padding: 11px 4px !important;
-  min-height: 74px !important;
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: center !important;
-  justify-content: center !important;
-  gap: 5px !important;
-  font-size: 11px !important;
-  font-weight: 700 !important;
-}
-.home-shortcuts button span {
-  font-size: 20px !important;
-  line-height: 1 !important;
-  color: var(--pri) !important;
-}
-@media (max-width: 420px) {
-  .home-shortcuts {
-    grid-template-columns: repeat(3, minmax(0,1fr)) !important;
-  }
-}
-
-/* ===== الأزرار ===== */
-button:not(nav button):not(.ghost):not(.back) {
-  background: linear-gradient(135deg, #0a5c4e, #0c7a68) !important;
-  color: #ffffff !important;
-  border: none !important;
-  border-radius: 14px !important;
-  padding: 12px 16px !important;
-  font-weight: 700 !important;
-  font-size: 14.5px !important;
-  box-shadow: 0 6px 18px rgba(10,92,78,.25) !important;
-}
-button:not(nav button):not(.ghost):not(.back):active {
-  filter: brightness(.92) !important;
-  transform: scale(.98) !important;
-}
-button.ghost, .back {
-  background: transparent !important;
-  color: var(--pri) !important;
-  border: 1.5px solid var(--line) !important;
-  border-radius: 14px !important;
-  box-shadow: none !important;
-  font-weight: 700 !important;
-}
-:root[data-theme="dark"] button.ghost,
-:root[data-theme="dark"] .back,
-@media (prefers-color-scheme: dark) {
-  button.ghost, .back {
-    border-color: var(--line) !important;
-    color: var(--pri) !important;
-  }
-}
-
-/* ===== الحقول ===== */
-select, input[type=text], input[type=number], input[type=search],
-input[type=email], input[type=password], textarea {
-  background: var(--card) !important;
-  color: var(--tx) !important;
-  border: 1.5px solid var(--line) !important;
-  border-radius: 13px !important;
-  padding: 11px 13px !important;
-  font-size: 15px !important;
-  font-family: inherit !important;
-}
-select:focus, input:focus, textarea:focus {
-  outline: none !important;
-  border-color: var(--pri) !important;
-  box-shadow: 0 0 0 3px rgba(11,110,92,.18) !important;
-}
-::placeholder {
-  color: var(--mut) !important;
-  opacity: .85 !important;
-}
-
-/* ===== شريط التنقل السفلي (عائم وواضح) ===== */
-nav#nav, nav {
-  position: fixed !important;
-  bottom: 10px !important;
-  left: 50% !important;
-  right: auto !important;
-  transform: translateX(-50%) !important;
-  width: min(560px, calc(100% - 20px)) !important;
-  background: var(--card) !important;
-  backdrop-filter: blur(20px) !important;
-  -webkit-backdrop-filter: blur(20px) !important;
-  border: 1px solid var(--line) !important;
-  border-radius: 22px !important;
-  box-shadow: var(--shadow-lg) !important;
-  padding: 7px 5px calc(7px + env(safe-area-inset-bottom, 0px)) !important;
-  display: flex !important;
-  gap: 2px !important;
-  z-index: 100 !important;
-}
-nav button {
-  flex: 1 !important;
-  background: none !important;
-  color: var(--mut) !important;
-  border: none !important;
-  border-radius: 14px !important;
-  padding: 7px 2px !important;
-  font-size: 10.5px !important;
-  font-weight: 700 !important;
-}
-nav button i, nav button svg {
-  display: block !important;
-  margin: 0 auto 2px !important;
-  width: 21px !important; height: 21px !important;
-}
-nav button.on {
-  color: var(--pri) !important;
-  background: var(--pri-soft) !important;
-}
-
-/* ===== شبكة وإحصائيات ===== */
-.grid {
-  display: grid !important;
-  grid-template-columns: 1fr 1fr !important;
-  gap: 11px !important;
-}
-.stats {
-  display: grid !important;
-  grid-template-columns: repeat(3, 1fr) !important;
-  gap: 9px !important;
-}
-
-/* ===== بحث الرئيسية ===== */
-.home-tool-search {
-  background: var(--card) !important;
-  border: 1.5px solid var(--line) !important;
-  border-radius: 16px !important;
-  box-shadow: var(--shadow) !important;
-  padding: 3px 6px 3px 12px !important;
-  display: flex !important;
-  align-items: center !important;
-  gap: 6px !important;
-  margin-bottom: 14px !important;
-}
-.home-tool-search input {
-  border: none !important;
-  box-shadow: none !important;
-  background: transparent !important;
-  flex: 1 !important;
-  color: var(--tx) !important;
-}
-
-/* ===== أوفرلاي ===== */
-.ov {
-  background: rgba(5,12,18,.55) !important;
-  backdrop-filter: blur(5px) !important;
-}
-.sheet {
-  background: var(--card) !important;
-  border-radius: 24px 24px 0 0 !important;
-  box-shadow: 0 -10px 36px rgba(0,0,0,.15) !important;
-  color: var(--tx) !important;
-}
-
-/* ===== أيقونات البلاطات ===== */
-.ic {
-  width: 50px !important; height: 50px !important;
-  border-radius: 16px !important;
-  margin: 0 auto 9px !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-}
-
-/* ===== مجموعات الشعب ===== */
-#fixedClassGroupsHome {
-  border-radius: 24px !important;
-  box-shadow: var(--shadow-lg) !important;
-  border: 1px solid var(--line) !important;
-  overflow: hidden !important;
-  background: var(--card) !important;
-  color: var(--tx) !important;
-}
-
-/* ===== تحسينات الوضع الليلي للنصوص والعناصر ===== */
-:root[data-theme="dark"] .campus-welcome h1,
-@media (prefers-color-scheme: dark) {
-  .campus-welcome h1 { color: #ffffff !important; }
-}
-:root[data-theme="dark"] body,
-@media (prefers-color-scheme: dark) {
-  body { background-color: var(--bg) !important; }
-}
-
-/* إجبار وضوح النص في الوضع الليلي */
-:root[data-theme="dark"] .card,
-:root[data-theme="dark"] .tile,
-:root[data-theme="dark"] .st,
-:root[data-theme="dark"] .sub,
-:root[data-theme="dark"] p,
-:root[data-theme="dark"] span,
-:root[data-theme="dark"] div,
-@media (prefers-color-scheme: dark) {
-  .card, .tile, .st { color: var(--tx) !important; }
-  .sub { color: var(--mut) !important; }
-}
-
-/* إزالة خلفيات قديمة متضاربة */
-body {
-  background-image: none !important;
-}
-
-/* حركة خفيفة */
-.v, #app > section {
-  animation: fadeIn .22s ease both !important;
-}
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: none; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .v, #app > section { animation: none !important; }
-}
-
-* { -webkit-tap-highlight-color: transparent !important; }
+:root{--bg:#eef2f6;--surface:#fff;--surface2:#f7f9fc;--text:#0d1520;--text2:#243447;--muted:#5a6d80;--primary:#0f766e;--primary-soft:#ccfbf1;--accent:#ca8a04;--line:#d8e2ec;--radius:18px;--radius-xl:24px;--shadow:0 4px 20px rgba(13,27,42,.07);--shadow-md:0 10px 32px rgba(13,27,42,.1);--font:'Tajawal',system-ui,-apple-system,sans-serif}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#080d14;--surface:#121a24;--surface2:#182230;--text:#f1f5f9;--text2:#e2e8f0;--muted:#94a3b8;--primary:#2dd4bf;--primary-soft:#134e4a;--accent:#fbbf24;--line:#1e2d3d;--shadow:0 4px 20px rgba(0,0,0,.45);--shadow-md:0 10px 32px rgba(0,0,0,.55)}}
+:root[data-theme="dark"]{--bg:#080d14;--surface:#121a24;--surface2:#182230;--text:#f1f5f9;--text2:#e2e8f0;--muted:#94a3b8;--primary:#2dd4bf;--primary-soft:#134e4a;--accent:#fbbf24;--line:#1e2d3d;--shadow:0 4px 20px rgba(0,0,0,.45);--shadow-md:0 10px 32px rgba(0,0,0,.55)}
+*,*::before,*::after{box-sizing:border-box!important}
+html,body{margin:0!important;background:var(--bg)!important;color:var(--text)!important;font-family:var(--font)!important;-webkit-font-smoothing:antialiased!important}
+body{background-image:none!important;background-color:var(--bg)!important;min-height:100vh!important}
+.wrap{max-width:600px!important;margin:0 auto!important;padding:12px 14px calc(88px + env(safe-area-inset-bottom,0px))!important}
+h1,h2,h3,b,strong{color:var(--text)!important;font-weight:800!important}
+h1{font-size:21px!important;line-height:1.35!important;margin:0!important}
+h2{font-size:17px!important;margin:0 0 8px!important}
+.sub,.muted,small{color:var(--muted)!important;font-size:13px!important;line-height:1.65!important}
+p{color:var(--text2)!important;line-height:1.65!important;margin:0!important}
+.uni-brand{display:flex!important;align-items:center!important;gap:12px!important;padding:14px 16px!important;margin-bottom:14px!important;border-radius:var(--radius-xl)!important;background:var(--surface)!important;border:1px solid var(--line)!important;box-shadow:var(--shadow)!important;color:var(--text)!important;position:relative!important;overflow:hidden!important}
+.uni-brand::before{content:""!important;position:absolute!important;inset:0!important;background:linear-gradient(105deg,rgba(15,118,110,.12),transparent 55%)!important;pointer-events:none!important}
+.uni-seal{width:46px!important;height:46px!important;flex-shrink:0!important;border-radius:14px!important;background:linear-gradient(145deg,#0f766e,#0d9488)!important;color:#fff!important;display:grid!important;place-items:center!important;font-family:serif!important;font-size:22px!important;font-weight:900!important;border:none!important;box-shadow:0 6px 16px rgba(15,118,110,.3)!important}
+.uni-brand-copy{display:flex!important;flex-direction:column!important;gap:1px!important;min-width:0!important}
+.uni-brand-copy strong{font-size:11px!important;color:var(--muted)!important;font-weight:700!important}
+.uni-brand-copy b{font-size:14px!important;color:var(--text)!important;font-weight:800!important;line-height:1.35!important}
+.uni-brand-copy small{font-size:11px!important;color:var(--muted)!important}
+.uni-brand-mark{margin-right:auto!important;background:var(--primary-soft)!important;color:var(--primary)!important;border:none!important;border-radius:10px!important;padding:5px 10px!important;font-size:10px!important;font-weight:900!important;letter-spacing:.8px!important}
+.home-top{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;margin-bottom:12px!important}
+.brand-lockup{display:flex!important;align-items:center!important;gap:10px!important}
+.brand-symbol{width:40px!important;height:40px!important;border-radius:12px!important;background:linear-gradient(145deg,#0f766e,#14b8a6)!important;color:#fff!important;display:grid!important;place-items:center!important;font-family:serif!important;font-size:18px!important;font-weight:900!important}
+.brand-lockup b{font-size:15px!important;color:var(--text)!important;display:block!important}
+.brand-lockup span{font-size:11.5px!important;color:var(--muted)!important}
+.home-campus-pill{background:var(--primary-soft)!important;color:var(--primary)!important;border-radius:999px!important;padding:5px 11px!important;font-size:11.5px!important;font-weight:700!important;border:none!important}
+.campus-welcome{border-radius:var(--radius-xl)!important;padding:20px 18px!important;margin-bottom:16px!important;background:var(--surface)!important;border:1px solid var(--line)!important;box-shadow:var(--shadow)!important;color:var(--text)!important;position:relative!important;overflow:hidden!important}
+.campus-welcome::before{content:""!important;position:absolute!important;top:0;right:0;left:0;height:4px!important;background:linear-gradient(90deg,#0f766e,#14b8a6,#0ea5e9)!important}
+.campus-kicker{display:inline-block!important;font-size:11px!important;font-weight:700!important;color:var(--primary)!important;background:var(--primary-soft)!important;padding:3px 10px!important;border-radius:999px!important;margin-bottom:8px!important}
+.campus-welcome h1{font-size:19px!important;color:var(--text)!important;margin:0 0 4px!important}
+.campus-welcome p{font-size:13px!important;color:var(--muted)!important}
+.campus-mark{position:absolute!important;left:12px!important;bottom:4px!important;font-family:serif!important;font-size:48px!important;font-weight:900!important;color:var(--primary)!important;opacity:.08!important;line-height:1!important;pointer-events:none!important}
+.card,.tile,.st,.profile-summary,.home-tip,.home-insight,.community-home-entry{background:var(--surface)!important;color:var(--text)!important;border:1px solid var(--line)!important;border-radius:var(--radius)!important;box-shadow:var(--shadow)!important}
+.card{padding:15px!important;margin-bottom:11px!important}
+.tile{padding:15px 8px 13px!important;text-align:center!important;font-weight:800!important;font-size:13.5px!important;cursor:pointer!important;transition:transform .12s!important}
+.tile:active{transform:scale(.97)!important}
+.st{padding:12px 6px!important;text-align:center!important;border-radius:16px!important}
+.tile-copy b,.block-heading h2{color:var(--text)!important}
+.tile-copy small,.block-heading p,.st span{color:var(--muted)!important}
+.block-kicker{color:var(--primary)!important;font-weight:700!important;font-size:11px!important}
+.home-block{background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:var(--radius-xl)!important;padding:14px!important;margin-bottom:14px!important;box-shadow:var(--shadow)!important}
+.block-heading{display:flex!important;align-items:flex-start!important;justify-content:space-between!important;gap:10px!important;margin-bottom:12px!important}
+.block-count{font-size:11px!important;font-weight:700!important;color:var(--muted)!important;background:var(--surface2)!important;padding:4px 9px!important;border-radius:999px!important}
+.home-shortcuts{display:grid!important;grid-template-columns:repeat(4,1fr)!important;gap:8px!important;margin:12px 0 16px!important}
+.home-shortcuts button{background:var(--surface)!important;border:1px solid var(--line)!important;color:var(--text)!important;border-radius:16px!important;box-shadow:var(--shadow)!important;padding:12px 4px!important;min-height:72px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:5px!important;font-size:11px!important;font-weight:700!important}
+.home-shortcuts button span{font-size:20px!important;line-height:1!important;color:var(--primary)!important}
+@media(max-width:400px){.home-shortcuts{grid-template-columns:repeat(3,1fr)!important}}
+button:not(nav button):not(.ghost):not(.back){background:var(--primary)!important;color:#fff!important;border:none!important;border-radius:14px!important;padding:12px 16px!important;font-weight:700!important;font-size:14px!important;box-shadow:0 6px 16px rgba(15,118,110,.25)!important;font-family:inherit!important}
+:root[data-theme="dark"] button:not(nav button):not(.ghost):not(.back){color:#042f2e!important}
+button:not(nav button):not(.ghost):not(.back):active{filter:brightness(.93)!important;transform:scale(.98)!important}
+button.ghost,.back{background:var(--surface2)!important;color:var(--text)!important;border:1px solid var(--line)!important;border-radius:14px!important;box-shadow:none!important;font-weight:700!important}
+select,input[type=text],input[type=number],input[type=search],input[type=email],input[type=password],textarea{background:var(--surface)!important;color:var(--text)!important;border:1.5px solid var(--line)!important;border-radius:12px!important;padding:11px 12px!important;font-size:15px!important;font-family:inherit!important}
+select:focus,input:focus,textarea:focus{outline:none!important;border-color:var(--primary)!important;box-shadow:0 0 0 3px rgba(15,118,110,.15)!important}
+::placeholder{color:var(--muted)!important;opacity:.8!important}
+nav#nav,nav{position:fixed!important;bottom:10px!important;left:50%!important;transform:translateX(-50%)!important;width:min(540px,calc(100% - 18px))!important;background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:20px!important;box-shadow:var(--shadow-md)!important;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))!important;display:flex!important;gap:2px!important;z-index:100!important;backdrop-filter:blur(16px)!important}
+nav button{flex:1!important;background:transparent!important;color:var(--muted)!important;border:none!important;border-radius:14px!important;padding:7px 2px!important;font-size:10px!important;font-weight:700!important;font-family:inherit!important}
+nav button i,nav button svg{display:block!important;margin:0 auto 2px!important;width:20px!important;height:20px!important}
+nav button.on{color:var(--primary)!important;background:var(--primary-soft)!important}
+.grid{display:grid!important;grid-template-columns:1fr 1fr!important;gap:10px!important}
+.stats{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:8px!important}
+.tiles-grid{display:grid!important;grid-template-columns:1fr 1fr!important;gap:10px!important}
+.home-tool-search{background:var(--surface)!important;border:1.5px solid var(--line)!important;border-radius:14px!important;box-shadow:var(--shadow)!important;padding:2px 6px 2px 12px!important;display:flex!important;align-items:center!important;margin-bottom:12px!important}
+.home-tool-search input{border:none!important;box-shadow:none!important;background:transparent!important;flex:1!important;color:var(--text)!important}
+.ov{background:rgba(4,10,18,.6)!important;backdrop-filter:blur(4px)!important}
+.sheet{background:var(--surface)!important;color:var(--text)!important;border-radius:22px 22px 0 0!important;box-shadow:0 -8px 30px rgba(0,0,0,.15)!important}
+.ic{width:48px!important;height:48px!important;border-radius:14px!important;margin:0 auto 8px!important;display:flex!important;align-items:center!important;justify-content:center!important}
+#fixedClassGroupsHome,#representativeVote,#paperExamHome{border-radius:var(--radius-xl)!important;border:1px solid var(--line)!important;box-shadow:var(--shadow-md)!important;overflow:hidden!important;background:var(--surface)!important;color:var(--text)!important}
+:root[data-theme="dark"] .card,:root[data-theme="dark"] .tile,:root[data-theme="dark"] .st,:root[data-theme="dark"] .home-block,:root[data-theme="dark"] h1,:root[data-theme="dark"] h2{color:var(--text)!important;background:var(--surface)!important}
+:root[data-theme="dark"] .sub{color:var(--muted)!important}
+@media(prefers-color-scheme:dark){.card,.tile,.st,.home-block{color:var(--text)!important;background:var(--surface)!important}.sub{color:var(--muted)!important}h1,h2,b,strong{color:var(--text)!important}}
+.bar{display:flex!important;align-items:center!important;gap:10px!important;margin-bottom:14px!important}
+.bar h1{flex:1!important;font-size:18px!important}
+.bar .back{width:40px!important;height:40px!important;padding:0!important;display:grid!important;place-items:center!important;border-radius:12px!important}
+.v,#app>section{animation:up .2s ease both!important}
+@keyframes up{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.v,#app>section{animation:none!important}}
+*{-webkit-tap-highlight-color:transparent!important}
+img,video{border-radius:12px!important;max-width:100%!important}
 </style>
 
 </head>
@@ -1323,14 +887,41 @@ var R={home:rHome,fixedgroups:rFixedGroups,groups:rGroup,private:rPrivateMessage
 function build(){
   var h='<section id="v-home" class="v home-view">'+
     '<header class="home-top"><div class="brand-lockup"><div class="brand-symbol" id="cms-brand-symbol">هـ</div><div><b id="cms-brand-name">ابن الهيثم</b><span id="cms-brand-tagline">بوابتك الجامعية الذكية</span></div></div><div class="home-campus-pill"><span>✦</span> جامعة بغداد <select id="grade" aria-label="المسار" hidden></select></div></header>'+
-    '<section class="campus-welcome"><div><span class="campus-kicker">كلية التربية للعلوم الصرفة</span><h1 id="hi">مرحباً بك في بوابة ابن الهيثم</h1><p>كل أدواتك الجامعية في مكان واحد</p><div id="hero-student" class="hero-student"></div></div><div class="campus-mark">هـ</div></section>'+
-    '<section id="fixedClassGroupsHome" style="width:min(100%,650px);margin:18px auto 20px;padding:0;border-radius:24px;background:#ffffff;color:#17212b;box-shadow:0 14px 34px rgba(23,33,43,.10);border:1px solid #dfe7ef;overflow:hidden;text-align:right">'+'<div style="padding:16px 18px;background:linear-gradient(135deg,#0a6b59,#0d7a72 55%,#156a80);color:#fff;display:flex;align-items:center;gap:12px">'+'<div style="width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.20);display:grid;place-items:center;flex-shrink:0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M21.5 4.2L2.9 11.4c-1.2.5-1.2 1.2-.2 1.5l4.7 1.5 1.8 5.6c.2.6.1.9.8.9.5 0 .8-.2 1.1-.6l2.3-2.2 4.8 3.5c.9.5 1.5.2 1.7-.8l3-14.3c.3-1.3-.5-1.9-1.4-1.5z" fill="#fff"/></svg></div>'+'<div style="flex:1;min-width:0"><div style="font-size:11px;font-weight:800;opacity:.92">مساحة تواصل طلاب الشعبة</div><h2 style="font-size:20px;font-weight:900;margin:2px 0 0;color:#fff">كروبات الشعب</h2></div>'+'</div>'+'<div style="padding:14px 16px 16px;background:#f7f9fc">'+'<p style="margin:0 0 12px;color:#5c6b7a;font-size:12px;line-height:1.7">اختر شعبتك للدخول إلى المحادثة الفورية مع زملائك</p>'+'<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">'+'<button type="button" data-fixed-open="a" style="display:flex;align-items:center;gap:10px;padding:12px 13px;border:1px solid #d5e4f4;border-radius:16px;background:#ffffff;color:#17212b;text-align:right;cursor:pointer;box-shadow:0 4px 12px rgba(51,144,236,.08);min-height:64px">'+'<span style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#3390ec,#1e6ec4);color:#fff;display:grid;place-items:center;font-size:17px;font-weight:900;flex-shrink:0">أ</span>'+'<span style="flex:1;min-width:0"><strong style="display:block;font-size:15px;font-weight:900;color:#17212b">شعبة أ</strong><small style="display:block;font-size:11px;color:#3390ec;font-weight:700;margin-top:2px">دخول الكروب ←</small></span>'+'</button>'+'<button type="button" data-fixed-open="b" style="display:flex;align-items:center;gap:10px;padding:12px 13px;border:1px solid #dfd8f7;border-radius:16px;background:#ffffff;color:#17212b;text-align:right;cursor:pointer;box-shadow:0 4px 12px rgba(108,82,217,.08);min-height:64px">'+'<span style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#7c5dfa,#5b3cc4);color:#fff;display:grid;place-items:center;font-size:17px;font-weight:900;flex-shrink:0">ب</span>'+'<span style="flex:1;min-width:0"><strong style="display:block;font-size:15px;font-weight:900;color:#17212b">شعبة باء</strong><small style="display:block;font-size:11px;color:#6846d4;font-weight:700;margin-top:2px">دخول الكروب ←</small></span>'+'</button>'+'</div></div></section>'+
-    '<section id="representativeVote" style="width:min(100%,650px);margin:18px auto 24px;padding:22px 18px;border-radius:26px;background:linear-gradient(135deg,#163f73,#2469a5 58%,#1b9a86);color:#fff;box-shadow:0 16px 38px rgba(15,65,105,.25);border:1px solid rgba(255,255,255,.22);text-align:center"><div style="font-size:34px;margin-bottom:4px">🗳️</div><div style="font-size:12px;font-weight:900;letter-spacing:.5px;color:#d6f7ed">صوتك يساهم بالاختيار</div><h2 style="font-size:27px;font-weight:1000;margin:5px 0 8px;color:#fff">تصويت على ممثل</h2><p style="margin:0 0 15px;color:#e3f2ff;font-size:13px">اختر مرشحك مباشرةً — لا تحتاج إلى تسجيل دخول أو رمز الطالب</p><div id="representativeVoteOptions" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px"></div><div id="representativeVoteMessage" style="font-size:12px;margin-top:12px;color:#e3fff7" aria-live="polite"></div></section>'+
-    '<section id="paperExamHome" aria-label="الامتحانات الورقية" style="width:min(100%,650px);margin:0 auto 22px;padding:25px 20px;border-radius:28px;background:linear-gradient(135deg,#142c55 0%,#245da0 54%,#087e78 100%);color:#fff;box-shadow:0 18px 42px rgba(24,68,116,.25);border:1px solid rgba(255,255,255,.2);text-align:center;position:relative;overflow:hidden"><div style="font-size:52px;line-height:1.2;margin-bottom:8px">📝</div><div style="font-size:12px;font-weight:900;letter-spacing:.7px;color:#c9f8ed">اختبر نفسك — اكتب بالقلم</div><h2 style="font-size:30px;font-weight:1000;line-height:1.35;margin:7px 0;color:#fff">الامتحانات الورقية</h2><p style="max-width:480px;margin:0 auto 17px;color:#e4f1ff;font-size:14px;line-height:2">ادخل للامتحان وشوف الأسئلة، حلّها بدفترك أو على ورقة، وبعدها صوّر إجابتك وارفعها حتى الذكاء الاصطناعي يصحّحها سؤالاً بسؤال.</p><button type="button" data-go="paper" style="width:min(100%,330px);padding:15px 18px;border:0;border-radius:16px;background:#fff;color:#164b75;font-size:17px;font-weight:1000;box-shadow:0 8px 22px rgba(0,0,0,.16);cursor:pointer">ابدأ الامتحان الآن ←</button><div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:15px;font-size:11px;color:#e1fff7"><span style="padding:6px 10px;border-radius:30px;background:#ffffff20">📷 تصوير الحل</span><span style="padding:6px 10px;border-radius:30px;background:#ffffff20">🤖 تصحيح ذكي</span><span style="padding:6px 10px;border-radius:30px;background:#ffffff20">✅ يقبل المرادف الصحيح</span></div></section>'+
-    '<section id="attendanceHome" style="width:min(100%,650px);margin:0 auto 22px;padding:25px 20px;border-radius:28px;background:linear-gradient(135deg,#073f3a 0%,#087e68 58%,#20a68a 100%);color:#fff;box-shadow:0 18px 42px rgba(7,92,76,.25);border:1px solid rgba(255,255,255,.2);text-align:center"><div style="font-size:52px;line-height:1.2;margin-bottom:8px">📷</div><div style="font-size:12px;font-weight:900;color:#c9f8ed">حضورك يوثّق مشاركتك</div><h2 style="font-size:30px;font-weight:1000;line-height:1.35;margin:7px 0;color:#fff">تسجيل حضور الطالب</h2><p style="max-width:480px;margin:0 auto 17px;color:#e4fff7;font-size:14px;line-height:2">امسح باركود الحضور الموجود في القاعة وسجّل حضورك للمحاضرة بسهولة.</p><button type="button" data-go="attendance" style="width:min(100%,330px);padding:15px 18px;border:0;border-radius:16px;background:#fff;color:#075b4c;font-size:17px;font-weight:1000">سجّل حضوري الآن ←</button></section>'+
-    '<button data-go="mydept" class="mydept-home-cta" style="display:flex;align-items:center;justify-content:center;gap:14px;width:min(100%,560px);margin:22px auto 18px;padding:22px 18px;border:0;border-radius:24px;background:linear-gradient(125deg,#073f3a,#087f6d 58%,#19a88c);color:#fff;box-shadow:0 14px 32px rgba(7,92,76,.25);text-align:center;cursor:pointer"><span style="font-size:38px">🎓</span><span style="display:block"><b style="display:block;font-size:24px;font-weight:1000">ما هي شعبتي؟</b><small style="display:block;margin-top:5px;color:#e2fff7;font-size:13px">اعرف شعبتك ومجموعتك بالاسم</small></span><span style="font-size:25px">←</span></button>'+
-    '<button data-go="whatwhen" style="display:flex;align-items:center;justify-content:center;gap:14px;width:min(100%,560px);margin:0 auto 20px;padding:22px 18px;border:1px solid #f0c58e;border-radius:24px;background:linear-gradient(125deg,#fff8ed,#ffedcf 58%,#ffdfaa);color:#663b12;box-shadow:0 12px 28px rgba(176,104,25,.16);text-align:center;cursor:pointer"><span style="font-size:38px">🧪</span><span style="display:block"><b style="display:block;font-size:24px;font-weight:1000">ماذا يحصل عند؟</b><small style="display:block;margin-top:5px;color:#805326;font-size:13px">اكتشف تفسير التفاعلات والظواهر العلمية</small></span><span style="font-size:25px">←</span></button>'+
-    '<div class="home-tool-search"><span>⌕</span><input id="homeToolSearch" type="search" placeholder="ابحث عن أداة جامعية..." aria-label="ابحث عن أداة جامعية"></div>'+
+    '<section class="campus-welcome"><div><span class="campus-kicker">كلية التربية للعلوم الصرفة</span><h1 id="hi">مرحباً بك في بوابة ابن الهيثم</h1><p>كل أدواتك الجامعية في مكان واحد · واجهة أوضح وأسهل</p><div id="hero-student" class="hero-student"></div></div><div class="campus-mark">هـ</div></section>'+
+    '<section id="fixedClassGroupsHome" style="margin:0 0 14px;padding:0;overflow:hidden;text-align:right">'+
+      '<div style="padding:14px 16px;background:var(--primary-soft);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px">'+
+        '<div style="width:42px;height:42px;border-radius:12px;background:var(--primary);color:#fff;display:grid;place-items:center;flex-shrink:0;font-size:18px">💬</div>'+
+        '<div style="flex:1;min-width:0"><div style="font-size:11px;font-weight:700;color:var(--primary)">مساحة تواصل طلاب الشعبة</div><h2 style="font-size:17px;font-weight:900;margin:2px 0 0;color:var(--text)">كروبات الشعب</h2></div>'+
+      '</div>'+
+      '<div style="padding:14px 14px 16px">'+
+        '<p style="margin:0 0 12px;color:var(--muted);font-size:12.5px;line-height:1.7">اختر شعبتك للدخول إلى المحادثة الفورية مع زملائك</p>'+
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">'+
+          '<button type="button" data-fixed-open="a" style="display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--text);text-align:right;cursor:pointer;min-height:64px">'+
+            '<span style="width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#0f766e,#14b8a6);color:#fff;display:grid;place-items:center;font-size:16px;font-weight:900;flex-shrink:0">أ</span>'+
+            '<span style="flex:1;min-width:0"><strong style="display:block;font-size:14px;font-weight:900;color:var(--text)">شعبة أ</strong><small style="display:block;font-size:11px;color:var(--primary);font-weight:700;margin-top:2px">دخول الكروب ←</small></span>'+
+          '</button>'+
+          '<button type="button" data-fixed-open="b" style="display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--text);text-align:right;cursor:pointer;min-height:64px">'+
+            '<span style="width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;display:grid;place-items:center;font-size:16px;font-weight:900;flex-shrink:0">ب</span>'+
+            '<span style="flex:1;min-width:0"><strong style="display:block;font-size:14px;font-weight:900;color:var(--text)">شعبة باء</strong><small style="display:block;font-size:11px;color:#8b5cf6;font-weight:700;margin-top:2px">دخول الكروب ←</small></span>'+
+          '</button>'+
+        '</div>'+
+      '</div>'+
+    '</section>'+
+    '<section id="representativeVote" style="margin:0 0 14px;padding:20px 16px;text-align:center">'+
+      '<div style="font-size:32px;margin-bottom:6px">🗳️</div>'+
+      '<div style="font-size:11px;font-weight:800;color:var(--primary)">صوتك يساهم بالاختيار</div>'+
+      '<h2 style="font-size:20px;font-weight:900;margin:4px 0 8px;color:var(--text)">تصويت على ممثل</h2>'+
+      '<p style="margin:0 0 14px;color:var(--muted);font-size:12.5px">اختر مرشحك مباشرةً — بدون تسجيل دخول</p>'+
+      '<div id="representativeVoteOptions" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px"></div>'+
+      '<div id="representativeVoteMessage" style="font-size:12px;margin-top:12px;color:var(--muted)" aria-live="polite"></div>'+
+    '</section>'+
+    '<section id="paperExamHome" aria-label="الامتحانات الورقية" style="margin:0 0 14px;padding:22px 16px;text-align:center;position:relative;overflow:hidden">'+
+      '<div style="font-size:44px;line-height:1;margin-bottom:8px">📝</div>'+
+      '<div style="font-size:11px;font-weight:800;color:var(--primary)">اختبر نفسك — اكتب بالقلم</div>'+
+      '<h2 style="font-size:22px;font-weight:900;margin:4px 0 8px;color:var(--text)">الامتحانات الورقية</h2>'+
+      '<p style="margin:0 0 14px;color:var(--muted);font-size:12.5px;line-height:1.7">حل النموذج على ورقة، صوّره، والذكاء الاصطناعي يصحح لك</p>'+
+      '<button type="button" data-go="paper" style="width:100%;max-width:280px;margin:0 auto;display:block">ابدأ الامتحان الورقي</button>'+
+    '</section>'+
     '<div class="home-shortcuts"><button data-go="ai"><span>✦</span> المساعد الذكي</button><button data-go="files"><span>📚</span> الملازم</button><button data-go="res"><span>📊</span> نتيجتي</button><button data-go="inquiries"><span>❔</span> الاستفسار</button><button data-go="groups"><span>♧</span> المجموعات</button><button data-go="private"><span>✉</span> الرسائل</button><button data-go="community"><span>▤</span> المجتمع</button></div>'+
     '<section class="home-block" id="cms-group-learn"><div class="block-heading"><div><span class="block-kicker" id="cms-learn-kicker">المصادر والتواصل</span><h2 id="cms-learn-title">تعلّم وتواصل</h2><p id="cms-learn-description">مصادرك الجامعية ومساحات التعاون</p></div><span class="block-count">أدوات</span></div><div class="tiles-grid" id="tile-learn"></div></section>'+
     '<section class="home-block" id="cms-group-practice"><div class="block-heading"><div><span class="block-kicker" id="cms-practice-kicker">اختبر معلوماتك</span><h2 id="cms-practice-title">تدرّب وامتحن</h2><p id="cms-practice-description">اختبارات ومراجعة تفاعلية</p></div><span class="block-count">أدوات</span></div><div class="tiles-grid" id="tile-practice"></div></section>'+
