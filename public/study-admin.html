@@ -157,9 +157,9 @@ function show(t){loading();({votes:tVotes,attendance:tAttendance,students:tStude
 /* ================= بلاغات رسائل الكروبات ================= */
 async function tGroupReports(){
   async function reportApi(body){
-    var r=await fetch("/api/admin/group-reports",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(Object.assign({pass:PASS},body||{}))});
+    var r=await fetch("/api/admin/group-reports",{method:"POST",cache:"no-store",headers:{"content-type":"application/json","x-admin":PASS},body:JSON.stringify(Object.assign({pass:PASS},body||{}))});
     var j={};try{j=await r.json()}catch(e){}
-    if(!r.ok)throw Error(j.error||"تعذر تحميل البلاغات");return j;
+    if(!r.ok)throw Error(j.error||(r.status===401?"رمز الإدارة غير صحيح أو انتهت الجلسة. أعد تسجيل الدخول.": "تعذر تحميل البلاغات (HTTP "+r.status+")"));return j;
   }
   $("#pane").innerHTML='<div class="card"><b>🚩 بلاغات رسائل الكروبات</b><p class="small">هنا تظهر الرسالة واسم صاحبها وسبب الإبلاغ. يمكنك حظره من المجموعة أو تجاهل البلاغ.</p><button id="grRefresh" style="width:100%">تحديث البلاغات</button><div id="grList" style="margin-top:12px">جاري التحميل…</div></div>';
   async function load(){
