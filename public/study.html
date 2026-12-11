@@ -1170,6 +1170,18 @@ function rHome(){
   };
   function byId(id){for(var i=0;i<T.length;i++)if(T[i][0]===id)return T[i];return null}
   Object.keys(groups).forEach(function(k){var host=$("#tile-"+k);if(host)host.innerHTML=groups[k].map(function(id){var t=byId(id);return t?tileHTML(t):""}).join("")});
+  // Always show the Invisible Hand entry independently of CMS visibility settings.
+  (function(){
+    if(document.getElementById("invisiblehand-standalone"))return;
+    var section=document.createElement("section");
+    section.id="invisiblehand-standalone";
+    section.className="home-block";
+    section.style.cssText="display:block!important;margin:16px 0;";
+    section.innerHTML='<div class="block-heading"><div><span class="block-kicker">تجربة بالكاميرا والذكاء الاصطناعي</span><h2>إخفاء يدي</h2><p>اخفِ يدك من المشهد وحرّك الأشياء الافتراضية بإيماءاتك</p></div><span class="block-count">AI</span></div><div class="tiles-grid"><button type="button" class="tile" data-go="invisiblehand"><span class="tile-icon" style="--tile-bg:#f0eaff;--tile-color:#7653c6">🫥</span><span class="tile-copy"><b>افتح قسم إخفاء يدي</b><small>الكاميرا الخلفية · عزل اليد بالذكاء الاصطناعي · تحريك الأشياء بالقرصة</small></span><span class="tile-arrow">‹</span></button></div>';
+    var anchor=document.getElementById("cms-group-practice");
+    if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(section,anchor.nextSibling);
+    else {var root=document.querySelector("main")||document.getElementById("app")||document.body;root.appendChild(section);}
+  })();
   var g=$("#grade");
   if(!S.grade)S.grade=Object.keys(INFO.grades)[0]||"";
   g.innerHTML="";g.style.display="none";
