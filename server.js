@@ -3,6 +3,7 @@ const express = require("express");
 const path = require("path");
 const { MongoClient, ObjectId, Binary } = require("mongodb");
 const crypto = require("crypto");
+const { OAuth2Client } = require("google-auth-library");
 
 const app = express();
 
@@ -33,6 +34,80 @@ async function db() {
 
   return dbPromise;
 }
+
+
+// تسجيل الدخول الموحد باستخدام Google
+const googleOAuth = new OAuth2Client();
+function parseCookies(req) {
+  const out = {};
+  String(req.headers.cookie || "").split(";").forEach(part => {
+    const i = part.indexOf("=");
+    if (i > 0) out[part.slice(0, i).trim()] = decodeURIComponent(part.slice(i + 1).trim());
+  });
+  return out;
+}
+function makeGoogleSession(payload) {
+  const data = Buffer.from(JSON.stringify(payload)).toString("base64url");
+  const sig = crypto.createHmac("sha256", process.env.GOOGLE_SESSION_SECRET).update(data).digest("base64url");
+  return data + "." + sig;
+}
+function readGoogleSession(req) {
+  try {
+    const token = parseCookies(req).darsi_google_session || "";
+    const [data, sig] = token.split(".");
+    if (!data || !sig || !process.env.GOOGLE_SESSION_SECRET) return null;
+    const expected = crypto.createHmac("sha256", process.env.GOOGLE_SESSION_SECRET).update(data).digest();
+    const actual = Buffer.from(sig, "base64url");
+    if (actual.length !== expected.length || !crypto.timingSafeEqual(actual, expected)) return null;
+    const payload = JSON.parse(Buffer.from(data, "base64url").toString("utf8"));
+    if (!payload.exp || payload.exp < Date.now()) return null;
+    return payload;
+  } catch (_) { return null; }
+}
+app.get("/api/auth/google/config", (req, res) => {
+  res.set("Cache-Control", "no-store");
+  res.json({ clientId: process.env.GOOGLE_CLIENT_ID || "", configured: !!(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_SESSION_SECRET) });
+});
+app.post("/api/auth/google", async (req, res) => {
+  try {
+    const clientId = process.env.GOOGLE_CLIENT_ID;
+    if (!clientId || !process.env.GOOGLE_SESSION_SECRET) return res.status(503).json({ error: "تسجيل Google يحتاج إعداد مفاتيح الربط في إعدادات الاستضافة أولاً." });
+    const credential = String((req.body || {}).credential || "");
+    if (!credential || credential.length > 10000) return res.status(400).json({ error: "تعذر استلام بيانات حساب Google." });
+    const ticket = await googleOAuth.verifyIdToken({ idToken: credential, audience: clientId });
+    const g = ticket.getPayload();
+    if (!g || !g.sub || !g.email || !g.email_verified) return res.status(401).json({ error: "تعذر التحقق من حساب Google." });
+    const now = new Date();
+    const account = {
+      googleId: String(g.sub), email: String(g.email).toLowerCase(), name: String(g.name || g.given_name || "طالب").slice(0, 120),
+      picture: String(g.picture || "").slice(0, 1000), updatedAt: now
+    };
+    await (await db()).collection("google_accounts").updateOne(
+      { googleId: account.googleId },
+      { $set: account, $setOnInsert: { createdAt: now } },
+      { upsert: true }
+    );
+    const session = makeGoogleSession({ sub: account.googleId, email: account.email, exp: Date.now() + 30 * 24 * 60 * 60 * 1000 });
+    res.setHeader("Set-Cookie", `darsi_google_session=${encodeURIComponent(session)}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=${30 * 24 * 60 * 60}`);
+    res.set("Cache-Control", "no-store").json({ ok: true, user: { email: account.email, name: account.name, picture: account.picture } });
+  } catch (error) {
+    console.error("Google sign-in failed:", error.message);
+    res.status(401).json({ error: "فشل تسجيل الدخول بحساب Google. حاول مرة أخرى." });
+  }
+});
+app.get("/api/auth/me", async (req, res) => {
+  const session = readGoogleSession(req);
+  if (!session) return res.status(401).json({ authenticated: false });
+  try {
+    const account = await (await db()).collection("google_accounts").findOne({ googleId: session.sub }, { projection: { email: 1, name: 1, picture: 1 } });
+    if (!account) return res.status(401).json({ authenticated: false });
+    res.set("Cache-Control", "no-store").json({ authenticated: true, user: { email: account.email, name: account.name, picture: account.picture } });
+  } catch (error) { res.status(500).json({ error: "تعذر تحميل الحساب." }); }
+});
+app.post("/api/auth/logout", (req, res) => {
+  res.setHeader("Set-Cookie", "darsi_google_session=; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=0");
+  res.json({ ok: true });
+});
 
 // فحص اتصال الموقع وقاعدة البيانات
 app.get("/api/health", async (req, res) => {
