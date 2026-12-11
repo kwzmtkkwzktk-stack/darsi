@@ -99,10 +99,28 @@ app.get("/api/auth/me", async (req, res) => {
   const session = readGoogleSession(req);
   if (!session) return res.status(401).json({ authenticated: false });
   try {
-    const account = await (await db()).collection("google_accounts").findOne({ googleId: session.sub }, { projection: { email: 1, name: 1, picture: 1 } });
+    const account = await (await db()).collection("google_accounts").findOne({ googleId: session.sub }, { projection: { email: 1, name: 1, picture: 1, studentProfile: 1 } });
     if (!account) return res.status(401).json({ authenticated: false });
-    res.set("Cache-Control", "no-store").json({ authenticated: true, user: { email: account.email, name: account.name, picture: account.picture } });
+    res.set("Cache-Control", "no-store").json({ authenticated: true, user: { email: account.email, name: account.name, picture: account.picture, profile: account.studentProfile || null } });
   } catch (error) { res.status(500).json({ error: "تعذر تحميل الحساب." }); }
+});
+app.post("/api/auth/profile", async (req, res) => {
+  const session = readGoogleSession(req);
+  if (!session) return res.status(401).json({ error: "سجّل الدخول بحساب Google أولاً." });
+  const body = req.body || {};
+  const name = String(body.name || "").trim().replace(/\s+/g, " ").slice(0, 100);
+  const stage = String(body.stage || "").trim().replace(/\s+/g, " ").slice(0, 80);
+  const department = String(body.department || "").trim().replace(/\s+/g, " ").slice(0, 100);
+  if (!name || !stage || !department) return res.status(400).json({ error: "يرجى كتابة الاسم والمرحلة والقسم." });
+  try {
+    const profile = { name, stage, department, updatedAt: new Date() };
+    const result = await (await db()).collection("google_accounts").updateOne({ googleId: session.sub }, { $set: { studentProfile: profile } });
+    if (!result.matchedCount) return res.status(401).json({ error: "الحساب غير موجود، سجّل الدخول مجدداً." });
+    res.set("Cache-Control", "no-store").json({ ok: true, profile });
+  } catch (error) {
+    console.error("Student profile save failed:", error.message);
+    res.status(500).json({ error: "تعذر حفظ بياناتك حالياً. حاول مرة أخرى." });
+  }
 });
 app.post("/api/auth/logout", (req, res) => {
   res.setHeader("Set-Cookie", "darsi_google_session=; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=0");
