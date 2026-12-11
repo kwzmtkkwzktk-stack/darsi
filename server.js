@@ -95,10 +95,35 @@ app.post("/api/auth/google", async (req, res) => {
     res.status(401).json({ error: "فشل تسجيل الدخول بحساب Google. حاول مرة أخرى." });
   }
 });
+app.post("/api/auth/manual-register", async (req, res) => {
+  try {
+    if (!process.env.GOOGLE_SESSION_SECRET) return res.status(503).json({ error: "يلزم إعداد GOOGLE_SESSION_SECRET في إعدادات الاستضافة لتأمين جلسات الدخول." });
+    const body = req.body || {};
+    const name = String(body.name || "").trim().replace(/\s+/g, " ").slice(0, 100);
+    const department = String(body.department || "").trim().replace(/\s+/g, " ").slice(0, 100);
+    const stage = String(body.stage || "").trim().replace(/\s+/g, " ").slice(0, 80);
+    if (!name || !department || !stage) return res.status(400).json({ error: "يرجى كتابة الاسم والقسم والمرحلة." });
+    const id = crypto.randomUUID();
+    const now = new Date();
+    const account = { manualId: id, name, department, stage, createdAt: now, updatedAt: now };
+    await (await db()).collection("manual_accounts").insertOne(account);
+    const session = makeGoogleSession({ sub: id, provider: "manual", exp: Date.now() + 30 * 24 * 60 * 60 * 1000 });
+    res.setHeader("Set-Cookie", `darsi_google_session=${encodeURIComponent(session)}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=${30 * 24 * 60 * 60}`);
+    res.set("Cache-Control", "no-store").json({ ok: true, user: { name, department, stage, provider: "manual" } });
+  } catch (error) {
+    console.error("Manual registration failed:", error.message);
+    res.status(500).json({ error: "تعذر إنشاء الحساب حالياً. حاول مرة أخرى." });
+  }
+});
 app.get("/api/auth/me", async (req, res) => {
   const session = readGoogleSession(req);
   if (!session) return res.status(401).json({ authenticated: false });
   try {
+    if (session.provider === "manual") {
+      const manual = await (await db()).collection("manual_accounts").findOne({ manualId: session.sub }, { projection: { name: 1, department: 1, stage: 1 } });
+      if (!manual) return res.status(401).json({ authenticated: false });
+      return res.set("Cache-Control", "no-store").json({ authenticated: true, user: { name: manual.name, profile: { name: manual.name, department: manual.department, stage: manual.stage }, provider: "manual" } });
+    }
     const account = await (await db()).collection("google_accounts").findOne({ googleId: session.sub }, { projection: { email: 1, name: 1, picture: 1, studentProfile: 1 } });
     if (!account) return res.status(401).json({ authenticated: false });
     res.set("Cache-Control", "no-store").json({ authenticated: true, user: { email: account.email, name: account.name, picture: account.picture, profile: account.studentProfile || null } });
