@@ -297,7 +297,7 @@ async function bulk(){
 /* ================= الملازم ================= */
 async function tFiles(){
   var l=await api("files.list"),gs=Object.keys(ST.grades);
-  $("#pane").innerHTML='<div class="card"><b>📤 نشر ملزمة جديدة</b><p class="sub">اختر طريقة إضافة الملزمة:</p><div class="row" style="gap:8px;flex-wrap:wrap;margin:10px 0 16px"><button id="modeUpload" type="button">📁 رفع ملف</button><button id="modeLink" class="ghost" type="button">🔗 إضافة رابط</button></div><div id="uploadFields"><label>اختر ملف الملزمة (PDF أو صورة أو Word أو PowerPoint، حتى 15 ميغابايت)</label><input type="file" id="ff" accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,.ppt,.pptx,application/pdf,image/*"></div><div id="linkFields" style="display:none"><label>رابط الملزمة</label><input type="url" id="furl" dir="ltr" placeholder="https://drive.google.com/..."><small class="sub">الصق رابط Google Drive أو أي رابط مباشر للملزمة، وتأكد من السماح للطلاب بفتحه.</small></div><label>العنوان</label><input type="text" id="ft" placeholder="مثال: ملزمة الفيزياء - الفصل الأول"><div class="grid2"><div><label>الصف</label><select id="fg">'+opts(gs,"","كل الصفوف")+'</select></div><div><label>المادة</label><input type="text" id="fs" list="fsl" placeholder="مثال: الفيزياء"><datalist id="fsl"></datalist></div></div><div class="prog" id="uploadProgress"><i id="fp"></i></div><div class="row" style="margin-top:12px;flex-wrap:wrap"><button id="fu">رفع الملف ونشره</button><button id="flink" class="ghost" type="button" style="display:none">نشر الرابط</button></div></div><div class="card"><b>الملازم المنشورة ('+l.length+')</b><div id="fl"></div></div>';
+  $("#pane").innerHTML='<div class="card"><b>📤 نشر ملزمة جديدة</b><p class="sub">اختر طريقة إضافة الملزمة:</p><div class="row" style="gap:8px;flex-wrap:wrap;margin:10px 0 16px"><button id="modeUpload" type="button">📁 رفع ملف</button><button id="modeLink" class="ghost" type="button">🔗 إضافة رابط</button></div><div id="uploadFields"><label>اختر ملف الملزمة (PDF أو صورة أو Word أو PowerPoint، حتى 100 ميغابايت)</label><input type="file" id="ff" accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,.ppt,.pptx,application/pdf,image/*"></div><div id="linkFields" style="display:none"><label>رابط الملزمة</label><input type="url" id="furl" dir="ltr" placeholder="https://drive.google.com/..."><small class="sub">الصق رابط Google Drive أو أي رابط مباشر للملزمة، وتأكد من السماح للطلاب بفتحه.</small></div><label>العنوان</label><input type="text" id="ft" placeholder="مثال: ملزمة الفيزياء - الفصل الأول"><div class="grid2"><div><label>الصف</label><select id="fg">'+opts(gs,"","كل الصفوف")+'</select></div><div><label>المادة</label><input type="text" id="fs" list="fsl" placeholder="مثال: الفيزياء"><datalist id="fsl"></datalist></div></div><div class="prog" id="uploadProgress"><i id="fp"></i></div><div class="row" style="margin-top:12px;flex-wrap:wrap"><button id="fu">رفع الملف ونشره</button><button id="flink" class="ghost" type="button" style="display:none">نشر الرابط</button></div></div><div class="card"><b>الملازم المنشورة ('+l.length+')</b><div id="fl"></div></div>';
   function sl(){var g=$("#fg").value,a=g?ST.grades[g]||[]:[].concat.apply([],Object.values(ST.grades));$("#fsl").innerHTML=Array.from(new Set(a)).map(function(s){return '<option value="'+esc(s)+'">'}).join("")}
   $("#fg").onchange=sl;sl();
   var addMode="upload";
@@ -327,13 +327,13 @@ async function tFiles(){
   };
   $("#fu").onclick=function(){
     var f=$("#ff").files[0];if(!f){toast("اختر ملفاً",1);return}
-    if(f.size>15*1048576){toast("الملف أكبر من 15 ميغابايت",1);return}
+    if(f.size>100*1048576){toast("الملف أكبر من 100 ميغابايت",1);return}
     var meta={title:$("#ft").value.trim()||f.name.replace(/\.[^.]+$/,""),subject:$("#fs").value.trim(),grade:$("#fg").value},btn=$("#fu");btn.disabled=true;btn.textContent="جاري الرفع...";
     var x=new XMLHttpRequest();x.open("POST","/api/study/upload");
     x.setRequestHeader("x-admin",PASS);x.setRequestHeader("x-filename",encodeURIComponent(f.name));x.setRequestHeader("x-meta",encodeURIComponent(JSON.stringify(meta)));x.setRequestHeader("content-type","application/octet-stream");
     x.upload.onprogress=function(e){if(e.lengthComputable)$("#fp").style.width=Math.round(e.loaded/e.total*100)+"%"};
     x.onload=function(){var j={};try{j=JSON.parse(x.responseText)}catch(e){}
-      if(x.status<300){toast("تم نشر الملزمة ✅");tFiles()}else{btn.disabled=false;btn.textContent="رفع ونشر";toast(x.status===413?"الملف كبير (الحد 15 ميغابايت)":x.status===401?"رمز الإدارة غير صحيح":j.error||"فشل الرفع",1)}};
+      if(x.status<300){toast("تم نشر الملزمة ✅");tFiles()}else{btn.disabled=false;btn.textContent="رفع ونشر";toast(x.status===413?"الملف كبير (الحد 100 ميغابايت)":x.status===401?"رمز الإدارة غير صحيح":j.error||"فشل الرفع",1)}};
     x.onerror=function(){btn.disabled=false;btn.textContent="رفع ونشر";toast("تعذر الاتصال بالخادم",1)};
     x.send(f);
   };
