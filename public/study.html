@@ -3841,25 +3841,22 @@ function showProfileGate(force){
     '<div class="profile-gate-progress"><span></span></div>'+
     '<div class="profile-gate-field"><label for="pfName">الاسم الكامل</label><div class="profile-gate-input"><span>👤</span><input id="pfName" maxlength="40" autocomplete="name" placeholder="اكتب اسمك الكامل" value="'+esc(S.name||'')+'"></div></div>'+
     '<div class="profile-gate-field"><label for="pfGrade">المرحلة الدراسية</label><div class="profile-gate-input"><span>📚</span><select id="pfGrade">'+gradeOptions+'</select><span class="profile-gate-chevron">⌄</span></div></div>'+
-    '<div class="profile-gate-field"><label for="pfSchool">الكلية أو القسم</label><div class="profile-gate-input"><span>🏫</span><input id="pfSchool" maxlength="100" autocomplete="organization" placeholder="مثال: قسم الكيمياء" value="'+esc(S.school||'')+'"></div></div>'+
-    '<div class="profile-gate-field"><label>الصورة الشخصية</label><label class="profile-photo-pick" for="pfPhoto"><img id="pfPhotoPreview" class="profile-photo-preview" src="'+(S.profilePhoto||'')+'" alt="معاينة الصورة" style="'+(S.profilePhoto?'':'display:none')+'"><span id="pfPhotoPlaceholder" class="profile-photo-preview" style="display:'+(S.profilePhoto?'none':'grid')+';place-items:center;font-size:25px">👤</span><span><b>📷 اختر صورتك من المعرض</b><small>صورة شخصية تظهر في ملفك الدراسي</small></span><input id="pfPhoto" type="file" accept="image/*" style="display:none"></label><div id="pfPhotoStatus" class="profile-gate-foot" style="margin-top:0"></div></div>'+
+    '<div class="profile-gate-field"><label for="pfSchool">القسم</label><div class="profile-gate-input"><span>🏫</span><input id="pfSchool" maxlength="100" autocomplete="organization" placeholder="اكتب اسم القسم" value="'+esc(S.school||'')+'"></div></div>'+
     '<button id="pfSave" class="profile-gate-submit"><span>دخول المنصة</span><span aria-hidden="true">←</span></button>'+
     '<div class="profile-gate-foot"><span>🔒</span> تُحفظ ضمن ملفك الجامعي، وتبقى مسجلاً على نفس المتصفح عند الزيارات القادمة.</div>'+
     (force?'<button class="profile-gate-cancel" id="pfCancel">إلغاء</button>':'')+
   '</div>';
   document.body.appendChild(ov);
-  var nameInput=$("#pfName"), selectedProfilePhoto=S.profilePhoto||"";
+  var nameInput=$("#pfName");
   setTimeout(function(){if(nameInput)nameInput.focus()},100);
-  $("#pfPhoto").onchange=async function(){var f=this.files&&this.files[0];if(!f)return;if(!/^image\//.test(f.type||"")){alert("اختَر صورة بصيغة صورة صحيحة");this.value="";return}if(f.size>12*1024*1024){alert("حجم الصورة كبير؛ اختَر صورة أقل من 12 ميغابايت");this.value="";return}var st=$("#pfPhotoStatus");st.textContent="جاري تجهيز الصورة…";try{selectedProfilePhoto=await compressImage(f,520,180000);$("#pfPhotoPreview").src=selectedProfilePhoto;$("#pfPhotoPreview").style.display="block";$("#pfPhotoPlaceholder").style.display="none";st.textContent="تم اختيار الصورة بنجاح ✓"}catch(e){st.textContent="تعذر قراءة الصورة، جرّب صورة ثانية";selectedProfilePhoto=S.profilePhoto||""}};
   $("#pfSave").onclick=function(){
     var n=($("#pfName").value||"").trim();
     var g=$("#pfGrade").value;
     var school=($("#pfSchool").value||"").trim();
     if(n.length<2){alert("اكتب الاسم الكامل بشكل صحيح");$("#pfName").focus();return}
     if(!g){alert("اختر المرحلة الدراسية");$("#pfGrade").focus();return}
-    if(school.length<2){alert("اكتب الكلية أو القسم");$("#pfSchool").focus();return}
-    if(!selectedProfilePhoto){alert("اختَر صورتك الشخصية من المعرض أولاً");$("#pfPhoto").click();return}
-    S.name=n;S.grade=g;S.school=school;S.profilePhoto=selectedProfilePhoto;
+    if(school.length<2){alert("اكتب اسم القسم");$("#pfSchool").focus();return}
+    S.name=n;S.grade=g;S.school=school;
     /* علامة الإصدار تجبر أصحاب الملفات القديمة على إكمال البيانات مرة واحدة فقط */
     S.profileVersion=1;S.profileCompletedAt=Date.now();
     save();
