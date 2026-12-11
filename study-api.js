@@ -1,5 +1,5 @@
 // واجهة المنصة الدراسية: الطلاب والنتائج والملازم والمحاضرات وأسئلة الامتحانات والإعلانات
-const { ObjectId, Binary } = require("mongodb");
+const { ObjectId, Binary, GridFSBucket } = require("mongodb");
 const crypto = require("crypto");
 const PHYSICS_PAPER_BANK = require("./public/physics-paper-exams.json");
 const CHEMISTRY_SIXTH_BANK = require("./public/chemistry-sixth-scientific.json");
@@ -255,17 +255,27 @@ module.exports = function (app, db, express) {
     try {
       const f = await (await col("st_files")).findOne({ _id: id });
       const b = await (await col("st_blobs")).findOne({ _id: id });
-      if (!f || !b) return res.sendStatus(404);
-      const buf = Buffer.from(b.data.buffer);
+      if (!f) return res.sendStatus(404);
       res.set({
         "Content-Type": f.type,
         "Content-Disposition": (req.query.dl ? "attachment" : "inline") + "; filename*=UTF-8''" + encodeURIComponent(f.name),
-        "Content-Length": String(buf.length),
         "X-Content-Type-Options": "nosniff",
         "Content-Security-Policy": "sandbox",
         "Cache-Control": "public, max-age=3600"
       });
-      res.send(buf);
+      if (b) {
+        const buf = Buffer.from(b.data.buffer);
+        res.set("Content-Length", String(buf.length));
+        return res.send(buf);
+      }
+      const bucket = new GridFSBucket(await db(), { bucketName: "st_file_uploads" });
+      const largeFile = await bucket.find({ _id: id }).next();
+      if (!largeFile) return res.sendStatus(404);
+      res.set("Content-Length", String(largeFile.length));
+      bucket.openDownloadStream(id).on("error", () => {
+        if (!res.headersSent) res.sendStatus(404);
+        else res.destroy();
+      }).pipe(res);
     } catch (e) { fail(res, e); }
   });
 
@@ -379,7 +389,7 @@ module.exports = function (app, db, express) {
     doc: [0xd0, 0xcf], ppt: [0xd0, 0xcf], docx: [0x50, 0x4b], pptx: [0x50, 0x4b]
   };
 
-  app.post("/api/study/upload", express.raw({ type: () => true, limit: "15mb" }), async (req, res) => {
+  app.post("/api/study/upload", express.raw({ type: () => true, limit: "100mb" }), async (req, res) => {
     if (!adminOK(req, res)) return;
     try {
       let name, meta;
@@ -403,7 +413,21 @@ module.exports = function (app, db, express) {
       const files = await col("st_files");
       await files.insertOne({ _id: id, title, subject: S(meta.subject, 80), grade, name, type: TYPES[ext], size: buf.length, date: new Date() });
       try {
-        await (await col("st_blobs")).insertOne({ _id: id, data: new Binary(buf) });
+        if (buf.length > 15 * 1024 * 1024) {
+          // GridFS stores large files in chunks, avoiding MongoDB's 16MB document limit.
+          const bucket = new GridFSBucket(await db(), { bucketName: "st_file_uploads" });
+          await new Promise((resolve, reject) => {
+            const stream = bucket.openUploadStreamWithId(id, name, {
+              contentType: TYPES[ext],
+              metadata: { fileId: String(id) }
+            });
+            stream.once("error", reject);
+            stream.once("finish", resolve);
+            stream.end(buf);
+          });
+        } else {
+          await (await col("st_blobs")).insertOne({ _id: id, data: new Binary(buf) });
+        }
       } catch (e) {
         await files.deleteOne({ _id: id });
         throw e;
@@ -425,7 +449,15 @@ module.exports = function (app, db, express) {
     const _id = oid(id);
     need(_id, "معرّف غير صحيح");
     await (await col(name)).deleteOne({ _id });
-    if (blobToo) await (await col("st_blobs")).deleteOne({ _id });
+    if (blobToo) {
+      await (await col("st_blobs")).deleteOne({ _id });
+      try {
+        const bucket = new GridFSBucket(await db(), { bucketName: "st_file_uploads" });
+        await bucket.delete(_id);
+      } catch (e) {
+        if (e.code !== "ENOENT") throw e;
+      }
+    }
     return { ok: true };
   }
   async function upsert(name, id, doc) {
