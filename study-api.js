@@ -39,6 +39,30 @@ module.exports = function (app, db, express) {
     };
   }
 
+  // طلبات تبديل الشعب بين الطلاب
+  app.get("/api/study/alternatives", async (req, res) => {
+    try {
+      const rows = await (await col("st_alternative_requests")).find({ status: { $ne: "deleted" } }).sort({ createdAt: -1 }).limit(200).toArray();
+      res.set("Cache-Control", "no-store");
+      res.json(rows.map(x => ({ id: String(x._id), name: x.name, stage: x.stage, currentSection: x.currentSection, wantedSection: x.wantedSection, reason: x.reason, username: x.username || "", date: new Date(x.createdAt).toLocaleDateString("ar-IQ") })));
+    } catch (e) { fail(res, e); }
+  });
+  app.post("/api/study/alternatives", async (req, res) => {
+    try {
+      const b = req.body || {};
+      const name = S(b.name, 100), stage = S(b.stage, 40), currentSection = S(b.currentSection, 40), wantedSection = S(b.wantedSection, 40), reason = S(b.reason, 700);
+      const deviceId = S(b.deviceId, 80);
+      need(/^[a-zA-Z0-9_-]{24,80}$/.test(deviceId), "أنشئ يوزرك أولاً حتى تتمكن من نشر الطلب.");
+      need(name && stage && currentSection && wantedSection && reason, "أكمل جميع الحقول المطلوبة.");
+      need(currentSection !== wantedSection, "يجب اختيار شعبة مختلفة.");
+      const profile = await (await col("community_profiles")).findOne({ _id: deviceId });
+      need(profile && profile.username, "أنشئ يوزرك أولاً حتى يستطيع الطلاب مراسلتك.");
+      need(!tooMany("alt" + deviceId, 5, 3600000), "يمكنك نشر عدد محدود من الطلبات خلال الساعة.");
+      const result = await (await col("st_alternative_requests")).insertOne({ name, stage, currentSection, wantedSection, reason, username: profile.username, deviceId, status: "published", createdAt: Date.now() });
+      res.json({ ok: true, id: String(result.insertedId) });
+    } catch (e) { fail(res, e); }
+  });
+
   // ---- حماية بسيطة من التخمين ----
   const hits = new Map();
   const fails = new Map();
