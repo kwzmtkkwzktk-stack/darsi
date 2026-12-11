@@ -803,33 +803,52 @@ var T=[
 var TITLES={fixedgroups:"كروبات الشعب",groups:"كروبات الشعب",private:"الرسائل الخاصة",community:"منشورات الطلاب",explain:"شرح الذكي",experiments:"تجاربي · الشخصية الهولوغرامية",ai:"المساعد الذكي",challenge:"تحدياتي",wheel:"عجلة الدوران",phys:"لعبة الفيزياء",law3d:"قوانين 3D",plan:"خطة مذاكرتي",path:"مسار المراجعة الذكي",report:"التقرير الأسبوعي",files:"ملازمي",videos:"محاضراتي",quiz:"امتحاناتي",paper:"الامتحانات الورقية",attendance:"تسجيل حضور الطالب",res:"نتيجتي",mydept:"ما هي شعبتي؟",whatwhen:"ماذا يحصل عند؟",inquiries:"الاستفسار",notes:"ملاحظاتي",timer:"المؤقّت",calc:"حاسبة المعدل",dates:"مواعيد الامتحانات"};
 var R={home:rHome,fixedgroups:rFixedGroups,groups:rGroup,private:rPrivateMessages,community:rCommunity,explain:function(){rExperiments("explain")},experiments:function(){rExperiments("experiments")},ai:rAI,challenge:rChallenge,wheel:rWheel,phys:rPhys,law3d:rLaw3D,plan:rPlan,path:rPath,report:rReport,files:rFiles,videos:rVideos,quiz:rQuiz,paper:rPaper,attendance:rAttendance,res:rRes,mydept:rMyDept,whatwhen:rWhatWhen,inquiries:rInquiries,notes:rNotes,timer:rTimer,calc:rCalc,dates:rDates};
 var GOOGLE_ACCOUNT = null;
+var STUDENT_GATE_READY = false;
+function ensureStudentGate(){
+  if(document.getElementById("studentGoogleGate"))return;
+  var gate=document.createElement("div");gate.id="studentGoogleGate";
+  gate.style.cssText="position:fixed;inset:0;z-index:999999;background:linear-gradient(145deg,#edf5ff,#f7f8fc 55%,#e8f6f2);display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto;direction:rtl;font-family:inherit";
+  gate.innerHTML='<div style="width:min(100%,430px);background:#fff;border:1px solid #e1e8f0;border-radius:26px;padding:25px 21px;box-shadow:0 18px 55px rgba(24,57,91,.14);text-align:center"><div style="width:66px;height:66px;margin:0 auto 12px;border-radius:22px;background:linear-gradient(135deg,#1d77ce,#16a085);display:grid;place-items:center;color:#fff;font-size:30px;font-weight:900">د</div><div style="font-size:12px;font-weight:800;color:#16836f">منصة دليني العراقية</div><h2 style="margin:7px 0 5px;color:#172b43;font-size:24px">أهلاً بك في منصتك</h2><p id="studentGateIntro" style="margin:0 0 20px;color:#68798c;font-size:14px;line-height:1.9">سجّل الدخول بحساب Google للمتابعة</p><div id="studentGateGoogle" style="display:flex;justify-content:center;min-height:44px"></div><div id="studentGateForm" style="display:none;text-align:right"><label style="display:block;font-weight:800;font-size:13px;margin:12px 0 6px;color:#30445a">اسمك الكامل</label><input id="studentGateName" maxlength="100" autocomplete="name" placeholder="اكتب اسمك" style="box-sizing:border-box;width:100%;padding:13px 14px;border:1px solid #d9e2ec;border-radius:13px;font:inherit;outline-color:#2684d9"><label style="display:block;font-weight:800;font-size:13px;margin:12px 0 6px;color:#30445a">المرحلة الدراسية</label><input id="studentGateStage" maxlength="80" placeholder="مثال: المرحلة الأولى" style="box-sizing:border-box;width:100%;padding:13px 14px;border:1px solid #d9e2ec;border-radius:13px;font:inherit;outline-color:#2684d9"><label style="display:block;font-weight:800;font-size:13px;margin:12px 0 6px;color:#30445a">القسم</label><input id="studentGateDepartment" maxlength="100" placeholder="اكتب قسمك" style="box-sizing:border-box;width:100%;padding:13px 14px;border:1px solid #d9e2ec;border-radius:13px;font:inherit;outline-color:#2684d9"><button id="studentGateSave" type="button" style="width:100%;margin-top:18px;padding:14px;border:0;border-radius:13px;background:linear-gradient(135deg,#1976d2,#0b927e);color:#fff;font:inherit;font-weight:900;font-size:16px">حفظ ومتابعة ←</button></div><div id="studentGateMessage" role="status" style="min-height:22px;margin-top:12px;color:#bd4b3d;font-size:12px"></div><div style="margin-top:13px;color:#8a98a8;font-size:11px">نطلب فقط اسمك ومرحلتك وقسمك لإكمال حسابك الدراسي.</div></div>';
+  document.body.appendChild(gate);
+}
+function studentGateMessage(t,ok){var el=document.getElementById("studentGateMessage");if(el){el.textContent=t||"";el.style.color=ok?"#16836f":"#bd4b3d";}}
+function unlockStudentGate(){var gate=document.getElementById("studentGoogleGate");if(gate)gate.remove();STUDENT_GATE_READY=true;}
+function showStudentProfileForm(profile){
+  ensureStudentGate();
+  document.getElementById("studentGateIntro").textContent="باقي خطوة بسيطة: اكتب بياناتك الدراسية مرة واحدة";
+  document.getElementById("studentGateGoogle").style.display="none";
+  var form=document.getElementById("studentGateForm");form.style.display="block";
+  document.getElementById("studentGateName").value=profile&&profile.name||"";
+  document.getElementById("studentGateStage").value=profile&&profile.stage||"";
+  document.getElementById("studentGateDepartment").value=profile&&profile.department||"";
+  var save=document.getElementById("studentGateSave");save.onclick=async function(){
+    var name=document.getElementById("studentGateName").value.trim(),stage=document.getElementById("studentGateStage").value.trim(),department=document.getElementById("studentGateDepartment").value.trim();
+    if(!name||!stage||!department){studentGateMessage("يرجى ملء الحقول الثلاثة فقط.");return;}
+    save.disabled=true;save.textContent="جارٍ حفظ بياناتك…";studentGateMessage("");
+    try{var r=await fetch("/api/auth/profile",{method:"POST",credentials:"same-origin",headers:{"content-type":"application/json"},body:JSON.stringify({name:name,stage:stage,department:department})});var j=await r.json().catch(function(){return {}});if(!r.ok)throw Error(j.error||"تعذر حفظ البيانات");GOOGLE_ACCOUNT.profile=j.profile;unlockStudentGate();}
+    catch(e){studentGateMessage(e.message||"حدث خطأ، حاول مرة أخرى.");save.disabled=false;save.textContent="حفظ ومتابعة ←";}
+  };
+}
 async function initGoogleAccount(){
-  var state=document.getElementById("googleAccountState"), slot=document.getElementById("googleSignInButton"), msg=document.getElementById("googleAccountMessage");
-  if(!state||!slot)return;
+  ensureStudentGate();
   try{
     var me=await fetch("/api/auth/me",{credentials:"same-origin",cache:"no-store"});
-    if(me.ok){var data=await me.json();GOOGLE_ACCOUNT=data.user;renderGoogleAccount();return;}
+    if(me.ok){var data=await me.json();GOOGLE_ACCOUNT=data.user;if(GOOGLE_ACCOUNT.profile&&GOOGLE_ACCOUNT.profile.name&&GOOGLE_ACCOUNT.profile.stage&&GOOGLE_ACCOUNT.profile.department){unlockStudentGate();return;}showStudentProfileForm(GOOGLE_ACCOUNT.profile);return;}
   }catch(e){}
+  document.getElementById("studentGateIntro").textContent="سجّل الدخول بحساب Google حتى تبدأ باستخدام المنصة";
   try{
     var cfg=await fetch("/api/auth/google/config",{cache:"no-store"}).then(function(r){return r.json()});
-    if(!cfg.configured||!cfg.clientId){msg.textContent="تسجيل Google جاهز برمجياً، ويتبقى إضافة GOOGLE_CLIENT_ID و GOOGLE_SESSION_SECRET في إعدادات Render.";return;}
-    if(!window.google||!google.accounts||!google.accounts.id){msg.textContent="تعذر تحميل خدمة Google حالياً. حدّث الصفحة وحاول مجدداً.";return;}
+    if(!cfg.configured||!cfg.clientId){studentGateMessage("يلزم إكمال إعداد GOOGLE_CLIENT_ID و GOOGLE_SESSION_SECRET في Render.");return;}
+    if(!window.google||!google.accounts||!google.accounts.id){studentGateMessage("تعذر تحميل خدمة Google حالياً. حدّث الصفحة وحاول مجدداً.");return;}
     google.accounts.id.initialize({client_id:cfg.clientId,callback:async function(response){
-      msg.textContent="جارٍ التحقق من حسابك…";
-      try{var r=await fetch("/api/auth/google",{method:"POST",credentials:"same-origin",headers:{"content-type":"application/json"},body:JSON.stringify({credential:response.credential})});var j=await r.json().catch(function(){return {}});if(!r.ok)throw Error(j.error||"تعذر تسجيل الدخول");GOOGLE_ACCOUNT=j.user;renderGoogleAccount();}
-      catch(e){msg.textContent=e.message||"تعذر تسجيل الدخول بحساب Google.";}
+      studentGateMessage("جارٍ التحقق من حسابك…",true);
+      try{var r=await fetch("/api/auth/google",{method:"POST",credentials:"same-origin",headers:{"content-type":"application/json"},body:JSON.stringify({credential:response.credential})});var j=await r.json().catch(function(){return {}});if(!r.ok)throw Error(j.error||"تعذر تسجيل الدخول");GOOGLE_ACCOUNT=j.user;showStudentProfileForm(null);}
+      catch(e){studentGateMessage(e.message||"تعذر تسجيل الدخول بحساب Google.");}
     }});
-    google.accounts.id.renderButton(slot,{type:"standard",theme:"outline",size:"large",shape:"pill",text:"continue_with",locale:"ar",width:230});
-  }catch(e){msg.textContent="تعذر تجهيز تسجيل الدخول بحساب Google.";}
+    google.accounts.id.renderButton(document.getElementById("studentGateGoogle"),{type:"standard",theme:"outline",size:"large",shape:"pill",text:"continue_with",locale:"ar",width:260});
+  }catch(e){studentGateMessage("تعذر تجهيز تسجيل الدخول بحساب Google.");}
 }
-function renderGoogleAccount(){
-  var state=document.getElementById("googleAccountState"),msg=document.getElementById("googleAccountMessage");if(!state)return;
-  if(!GOOGLE_ACCOUNT)return;
-  var u=GOOGLE_ACCOUNT;
-  state.innerHTML='<img src="'+esc(u.picture||"")+'" alt="" referrerpolicy="no-referrer" style="width:44px;height:44px;border-radius:50%;object-fit:cover;background:var(--pri2)"><div style="flex:1;min-width:130px"><b style="display:block">'+esc(u.name||"حساب Google")+'</b><small class="sub" dir="ltr">'+esc(u.email||"")+'</small></div><button type="button" id="googleSignOut" class="ghost sm">تسجيل الخروج</button>';
-  if(msg)msg.textContent="تم إنشاء حسابك وتسجيل الدخول بنجاح ✓";
-  var out=document.getElementById("googleSignOut");if(out)out.onclick=async function(){out.disabled=true;try{await fetch("/api/auth/logout",{method:"POST",credentials:"same-origin"});GOOGLE_ACCOUNT=null;state.innerHTML='<div style="width:42px;height:42px;border-radius:50%;background:var(--pri2);display:grid;place-items:center;font-size:22px">👤</div><div style="flex:1;min-width:150px"><b style="display:block">حسابك على المنصة</b><small class="sub">سجّل دخولك بحساب Google لإنشاء حسابك تلقائياً</small></div><div id="googleSignInButton"></div>';initGoogleAccount();}catch(e){out.disabled=false;}}
-}
+function renderGoogleAccount(){initGoogleAccount();}
 
 function build(){
   var h='<section id="v-home" class="v home-view">'+
@@ -854,6 +873,7 @@ function build(){
   Object.keys(TITLES).forEach(function(k){h+='<section id="v-'+k+'" class="v hide"><div class="bar"><button class="back" data-bk="'+k+'" aria-label="رجوع">→</button><h1 id="t-'+k+'">'+TITLES[k]+'</h1></div><div id="b-'+k+'"></div></section>'});
   $("#app").innerHTML=h;
   initGoogleAccount();
+  var oldGoogleCard=document.getElementById("googleAccountCard");if(oldGoogleCard)oldGoogleCard.style.display="none";
   if(!document.getElementById("legalViewer")){
     var legal=document.createElement("div");legal.id="legalViewer";legal.className="legal-viewer";legal.innerHTML='<div class="legal-viewer-panel" role="dialog" aria-modal="true" aria-label="معلومات التطبيق"><div class="legal-viewer-head"><span id="legalViewerTitle">معلومات التطبيق</span><button type="button" data-legal-close>إغلاق ✕</button></div><iframe id="legalViewerFrame" title="محتوى معلومات التطبيق"></iframe></div>';
     document.body.appendChild(legal);
@@ -861,11 +881,11 @@ function build(){
   document.querySelectorAll("[data-ic]").forEach(function(e){e.innerHTML=ico(e.dataset.ic)});
   $("#nav").classList.remove("hide");
   var logoutButton=$("#studentLogoutBtn");
-  if(logoutButton)logoutButton.onclick=function(){
+  if(logoutButton)logoutButton.onclick=async function(){
     if(!confirm("تريد تسجيل الخروج من المنصة على هذا الجهاز؟"))return;
+    try{await fetch("/api/auth/logout",{method:"POST",credentials:"same-origin"});}catch(e){}
     try{localStorage.removeItem("st2");localStorage.removeItem("darsi_profile_v1");}catch(e){}
     try{sessionStorage.removeItem("st2");}catch(e){}
-    // ارجع دائماً إلى ملف الدخول الصحيح، ولا تعِد تحميل مسار قد ينتهي بشرطة مائلة ويسبب صفحة بيضاء.
     window.location.replace("/study.html?logout="+Date.now());
   };
 }
