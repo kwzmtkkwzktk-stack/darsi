@@ -874,7 +874,21 @@ function build(){
     window.location.replace("/study.html?logout="+Date.now());
   };
 }
+async function requestFilesAccess(){
+  var entered=window.prompt("قسم الملازم محمي. أدخل رمز الدخول للمتابعة:");
+  if(entered===null)return false;
+  entered=String(entered).trim();
+  if(!entered){alert("اكتب الرمز أولاً.");return false;}
+  try{
+    var response=await fetch("/api/study/files/access",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({code:entered}),cache:"no-store"});
+    var data=await response.json().catch(function(){return {};});
+    if(!response.ok){alert(data.error||"تعذر فتح قسم الملازم.");return false;}
+    sessionStorage.setItem("studyFilesAccessToken",data.token);
+    return true;
+  }catch(e){alert("تعذر الاتصال بالخادم. حاول مرة ثانية.");return false;}
+}
 function go(id){
+  if(id==="files"&&!sessionStorage.getItem("studyFilesAccessToken")){requestFilesAccess().then(function(ok){if(ok)go("files")});return;}
   if(id!=="fixedgroups"&&id!=="groups")document.body.classList.remove("fixed-chat-fullscreen");
   if(id!=="attendance"&&typeof stopAttendanceScan==="function")stopAttendanceScan();
   if(id!=="invisiblehand"&&typeof stopInvisibleHand==="function")stopInvisibleHand();
@@ -1381,7 +1395,12 @@ function listWithChips(b,items,card,empty,bind){
 /* ملازمي */
 async function rFiles(){
   var b=$("#b-files");loading(b);var l;
-  try{l=await jget("files?grade="+encodeURIComponent(S.grade))}catch(e){return errBox(b,rFiles)}
+  try{
+    var response=await fetch("/api/study/files?grade="+encodeURIComponent(S.grade),{cache:"no-store",headers:{"x-files-access":sessionStorage.getItem("studyFilesAccessToken")||""}});
+    if(response.status===401){sessionStorage.removeItem("studyFilesAccessToken");b.innerHTML='<div class="card">انتهت صلاحية رمز الدخول. ارجع واضغط «الملازم» وأدخل الرمز من جديد.</div>';return;}
+    if(!response.ok)throw response.status;
+    l=await response.json();
+  }catch(e){return errBox(b,rFiles)}
   listWithChips(b,l,function(x){
     var isLink=x.source==="link"||x.type==="link",img=/^image/.test(x.type),c=isLink?["#e1f2ee","#087c65"]:/pdf/.test(x.type)?["#fde4e4","#d64545"]:img?["#dff2e4","#2e9e5b"]:["#e1e9f6","#7c3aed"];
     var action=isLink?'<a class="btn" href="'+esc(x.url)+'" target="_blank" rel="noopener noreferrer">فتح الرابط ↗</a>':'<button class="btn file-download" type="button" data-id="'+esc(x.id)+'" data-title="'+esc(x.title)+'">تحميل</button>';
@@ -1402,7 +1421,7 @@ async function downloadStudyFile(btn){
   var pct=state.querySelector(".file-pct"),bar=state.querySelector(".file-bar"),msg=state.querySelector(".file-status");
   /* داخل تطبيق Median استخدم مدير التنزيل الأصلي لإظهار نافذة Android "فتح باستخدام". */
   var fileUrl=new URL("/api/study/file/"+encodeURIComponent(id)+"?dl=1",window.location.origin).href;
-  if(window.median&&window.median.share&&typeof window.median.share.downloadFile==="function"){
+  if(false&&window.median&&window.median.share&&typeof window.median.share.downloadFile==="function"){
     msg.textContent="سيتم تنزيل الملزمة ثم إظهار التطبيقات المتاحة لفتحها...";
     pct.textContent="⏳";bar.style.width="100%";
     try{
@@ -1415,7 +1434,7 @@ async function downloadStudyFile(btn){
     }
   }
   try{
-    var res=await fetch("/api/study/file/"+encodeURIComponent(id)+"?dl=1",{credentials:"same-origin",cache:"no-store"});
+    var res=await fetch("/api/study/file/"+encodeURIComponent(id)+"?dl=1",{credentials:"same-origin",cache:"no-store",headers:{"x-files-access":sessionStorage.getItem("studyFilesAccessToken")||""}});
     if(!res.ok)throw new Error("تعذر تنزيل الملزمة ("+res.status+")");
     var total=Number(res.headers.get("content-length"))||0,blob;
     if(res.body&&res.body.getReader){
