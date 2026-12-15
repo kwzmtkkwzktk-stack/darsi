@@ -875,12 +875,15 @@ function build(){
   };
 }
 async function requestFilesAccess(){
+  var studentName=String(S.name||GOOGLE_ACCOUNT&&GOOGLE_ACCOUNT.name||REC&&REC.n||"").trim();
+  if(studentName.length<2){studentName=window.prompt("اكتب اسمك الكامل حتى يظهر طلب فتح الملازم في لوحة الإدارة:");if(studentName===null)return false;studentName=String(studentName).trim();}
+  if(studentName.length<2){alert("يرجى كتابة الاسم الكامل.");return false;}
   var entered=window.prompt("قسم الملازم محمي. أدخل رمز الدخول للمتابعة:");
   if(entered===null)return false;
   entered=String(entered).trim();
   if(!entered){alert("اكتب الرمز أولاً.");return false;}
   try{
-    var response=await fetch("/api/study/files/access",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({code:entered}),cache:"no-store"});
+    var response=await fetch("/api/study/files/access",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({code:entered,name:studentName,grade:S.grade||"",school:S.school||"",studentCode:S.me||""}),cache:"no-store"});
     var data=await response.json().catch(function(){return {};});
     if(!response.ok){alert(data.error||"تعذر فتح قسم الملازم.");return false;}
     sessionStorage.setItem("studyFilesAccessToken",data.token);
