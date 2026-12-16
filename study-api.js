@@ -262,7 +262,14 @@ module.exports = function (app, db, express) {
         exams: s.exams,
         news: news.map((n) => ({ id: String(n._id), title: n.title, text: n.text || "", image: n.image ? "/api/img/" + n.image : "", date: n.date }))
       });
-    } catch (e) { fail(res, e); }
+    } catch (e) {
+      // لا تمنع تعطل قاعدة البيانات تحميل واجهة المنصة الأساسية.
+      // تبقى العمليات التي تحتاج قاعدة البيانات غير متاحة إلى أن يعود الاتصال.
+      console.error("Study info fallback:", e && e.message);
+      res.set("Cache-Control", "no-store");
+      res.set("X-Study-Info-Fallback", "1");
+      res.json({ grades: DEFAULTS.grades, examNames: DEFAULTS.examNames, exams: DEFAULTS.exams, news: [] });
+    }
   });
 
   const fileOut = (f) => ({ id: String(f._id), title: f.title, subject: f.subject || "", grade: f.grade || "", name: f.name, type: f.type, size: f.size || 0, url: f.url || "", source: f.source || "file", date: f.date });
