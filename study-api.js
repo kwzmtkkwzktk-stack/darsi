@@ -237,12 +237,14 @@ module.exports = function (app, db, express) {
       const name = S(req.body && req.body.name, 100).replace(/\s+/g, " ");
       const department = S(req.body && req.body.department, 80).replace(/\s+/g, " ");
       const stage = S(req.body && req.body.stage, 50).replace(/\s+/g, " ");
+      const capturedAtRaw = Number(req.body && req.body.capturedAt);
+      const capturedAt = Number.isFinite(capturedAtRaw) && capturedAtRaw > 0 && capturedAtRaw <= Date.now() + 300000 ? capturedAtRaw : Date.now();
       need(token.length >= 40 && deviceId.length >= 20 && name.length >= 2, "تعذر قراءة رمز الحضور أو اسم الطالب");
       const sessions = await col("st_attendance_sessions");
       const session = await sessions.findOne({ _id: token, active: true });
       need(session, "رمز الحضور غير فعال أو انتهت صلاحيته");
       const cycle = Number(session.cycle || 1);
-      const record = { _id: token + ":" + cycle + ":" + deviceId, sessionId: token, cycle, name, department, stage, createdAt: Date.now() };
+      const record = { _id: token + ":" + cycle + ":" + deviceId, sessionId: token, cycle, name, department, stage, capturedAt, createdAt: Date.now() };
       try { await (await col("st_attendance_records")).insertOne(record); }
       catch (e) { if (e && e.code === 11000) return res.status(409).json({ error: "تم تسجيل حضورك لهذا الدرس مسبقاً" }); throw e; }
       res.set("Cache-Control", "no-store");
@@ -539,7 +541,7 @@ module.exports = function (app, db, express) {
       const out = [];
       for (const x of sessions) {
         const rows = await records.find({ sessionId: x._id }).sort({ createdAt: 1 }).limit(3000).toArray();
-        out.push({ token: x._id, title: x.title, active: !!x.active, cycle: Number(x.cycle || 1), createdAt: x.createdAt, count: rows.length, names: rows.map(r => ({ name: r.name, department: r.department || "", stage: r.stage || "", at: r.createdAt, cycle: Number(r.cycle || 1) })) });
+        out.push({ token: x._id, title: x.title, active: !!x.active, cycle: Number(x.cycle || 1), createdAt: x.createdAt, count: rows.length, names: rows.map(r => ({ name: r.name, department: r.department || "", stage: r.stage || "", at: r.capturedAt || r.createdAt, cycle: Number(r.cycle || 1) })) });
       }
       return out;
     },
