@@ -6,6 +6,15 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>ابن الهيثم | المنصة الجامعية</title>
 <meta name="description" content="منصة ابن الهيثم الجامعية لطلبة كلية التربية للعلوم الصرفة – جامعة بغداد.">
+<script>
+// تسجيل عامل الخدمة من صفحة المنصة لتجهيز المنصة وصفحة الحضور للعمل دون اتصال.
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("/attendance-sw.js", {scope: "/"})
+      .catch(function (error) { console.warn("تعذر تفعيل وضع العمل دون اتصال:", error); });
+  });
+}
+</script>
 <script src="/challenges-data.js" defer></script>
 <script src="/physics-game-data.js" defer></script>
 <script src="/laws-3d-data.js" defer></script>
