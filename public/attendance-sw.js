@@ -1,25 +1,18 @@
-/* DARSI offline app shell + attendance queue */
-const CACHE_NAME = 'darsi-offline-v3';
-const APP_SHELL = [
-  '/',
-  '/study.html',
-  '/attendance.html',
-  '/attendance.webmanifest',
-  '/challenges-data.js',
-  '/physics-game-data.js',
-  '/laws-3d-data.js'
-];
+/* DARSI: offline attendance page and queued attendance sync */
+const CACHE_NAME = 'darsi-offline-attendance-v4';
+const ATTENDANCE_URL = '/attendance.html';
+const APP_SHELL = [ATTENDANCE_URL, '/attendance.webmanifest'];
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
-    // Cache resources individually so one optional/missing asset won't abort installation.
-    await Promise.all(APP_SHELL.map(async url => {
+    // Attendance is the essential offline page. Cache it before activating.
+    for (const url of APP_SHELL) {
       try {
         const response = await fetch(url, {cache: 'reload'});
         if (response.ok) await cache.put(url, response);
       } catch (_) {}
-    }));
+    }
     await self.skipWaiting();
   })());
 });
@@ -27,7 +20,7 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter(key => key.startsWith('darsi-') && key !== CACHE_NAME).map(key => caches.delete(key)));
+    await Promise.all(keys.filter(key => key.startsWith('darsi-offline-attendance-') && key !== CACHE_NAME).map(key => caches.delete(key)));
     await self.clients.claim();
   })());
 });
@@ -37,48 +30,32 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
-  // API calls must never be faked from cache; they need a real connection.
-  if (url.pathname.startsWith('/api/')) return;
+  if (url.pathname.startsWith('/api/')) return; // Never fake server responses.
 
-  if (request.mode === 'navigate') {
+  if (request.mode === 'navigate' && (url.pathname === ATTENDANCE_URL || url.pathname === '/attendance')) {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);
       try {
         const response = await fetch(request);
-        if (response && response.ok) {
-          const path = url.pathname;
-          if (path === '/' || path.endsWith('/study.html') || path.endsWith('/attendance.html')) {
-            await cache.put(path, response.clone());
-          }
-        }
+        if (response && response.ok) await cache.put(ATTENDANCE_URL, response.clone());
         return response;
       } catch (_) {
-        const exact = await cache.match(request, {ignoreSearch: true});
-        if (exact) return exact;
-        if (url.pathname === '/' || url.pathname.endsWith('/study') || url.pathname.endsWith('/study.html')) {
-          return (await cache.match('/study.html')) || (await cache.match('/')) || Response.error();
-        }
-        if (url.pathname.endsWith('/attendance.html')) {
-          return (await cache.match('/attendance.html')) || Response.error();
-        }
-        return (await cache.match('/study.html')) || Response.error();
+        // Ignore the QR token query string: the HTML shell is the same for every session.
+        return (await cache.match(ATTENDANCE_URL)) || new Response('صفحة الحضور غير محفوظة بعد. افتح الرابط مرة واحدة مع الإنترنت ثم أعد المحاولة.', {status: 503, headers: {'Content-Type': 'text/plain; charset=utf-8'}});
       }
     })());
     return;
   }
 
-  // Cache same-origin app assets as they are successfully downloaded.
+  // Cache same-origin static files when successfully downloaded; do not cache API data.
   event.respondWith((async () => {
     const cache = await caches.open(CACHE_NAME);
     try {
       const response = await fetch(request);
-      if (response && response.ok && !url.pathname.startsWith('/api/')) {
-        await cache.put(request, response.clone());
-      }
+      if (response && response.ok) await cache.put(request, response.clone());
       return response;
     } catch (_) {
-      const cached = await cache.match(request, {ignoreSearch: true});
-      return cached || Response.error();
+      return (await cache.match(request, {ignoreSearch: true})) || Response.error();
     }
   })());
 });
@@ -86,7 +63,9 @@ self.addEventListener('fetch', event => {
 function openDb() {
   return new Promise((resolve, reject) => {
     const request = indexedDB.open('darsi-attendance-offline', 1);
-    request.onupgradeneeded = () => request.result.createObjectStore('queue', {keyPath: 'id', autoIncrement: true});
+    request.onupgradeneeded = () => {
+      if (!request.result.objectStoreNames.contains('queue')) request.result.createObjectStore('queue', {keyPath: 'id', autoIncrement: true});
+    };
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error);
   });
@@ -100,24 +79,31 @@ async function syncQueue() {
       request.onerror = () => reject(request.error);
     });
     for (const item of items) {
-      const response = await fetch('/api/study/attendance/checkin', {
-        method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(item.payload)
-      });
+      let response;
+      try {
+        response = await fetch('/api/study/attendance/checkin', {
+          method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(item.payload)
+        });
+      } catch (_) { throw new Error('Offline; retry later'); }
+      // 409 means the server already has this device's attendance, so it is safe to clear.
       if (response.ok || response.status === 409) {
         await new Promise((resolve, reject) => {
           const tx = db.transaction('queue', 'readwrite');
           tx.objectStore('queue').delete(item.id);
           tx.oncomplete = resolve; tx.onerror = () => reject(tx.error);
         });
-      } else if (response.status >= 500) {
-        throw new Error('Server temporarily unavailable');
       } else {
-        // Keep rejected records for manual recovery rather than silently deleting them.
-        throw new Error('Attendance sync rejected');
+        const detail = await response.text().catch(() => '');
+        throw new Error(detail || 'Attendance sync rejected');
       }
     }
+    const clients = await self.clients.matchAll({type: 'window', includeUncontrolled: true});
+    clients.forEach(client => client.postMessage({type: 'DARSI_ATTENDANCE_SYNCED', count: items.length}));
   } finally { db.close(); }
 }
 self.addEventListener('sync', event => {
   if (event.tag === 'darsi-attendance-sync') event.waitUntil(syncQueue());
+});
+self.addEventListener('message', event => {
+  if (event.data && event.data.type === 'DARSI_SYNC_ATTENDANCE') event.waitUntil(syncQueue());
 });
