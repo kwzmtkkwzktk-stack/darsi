@@ -229,6 +229,19 @@ module.exports = function (app, db, express) {
     } catch (e) { fail(res, e); }
   });
 
+  // فحص اتصال خادم الحضور وقاعدة البيانات لتشخيص حالات وجود الإنترنت مع تعذر التسجيل.
+  app.get("/api/study/attendance/health", async (req, res) => {
+    try {
+      const database = await db();
+      await database.command({ ping: 1 });
+      res.set("Cache-Control", "no-store");
+      res.json({ ok: true, server: true, database: true, time: Date.now() });
+    } catch (e) {
+      console.error("Attendance health check failed:", e && e.message);
+      res.status(503).json({ ok: false, server: true, database: false, error: "خادم الحضور غير متصل بقاعدة البيانات" });
+    }
+  });
+
   // =============== تسجيل حضور الطلاب عبر QR ===============
   app.post("/api/study/attendance/checkin", async (req, res) => {
     try {
