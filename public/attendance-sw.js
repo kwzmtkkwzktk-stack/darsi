@@ -1,5 +1,5 @@
 /* DARSI: offline attendance page and queued attendance sync */
-const CACHE_NAME = 'darsi-offline-attendance-v8';
+const CACHE_NAME = 'darsi-offline-attendance-v9';
 const ATTENDANCE_URL = '/attendance.html';
 const APP_SHELL = [ATTENDANCE_URL, '/attendance.webmanifest', '/study.html'];
 
