@@ -1,7 +1,7 @@
 /* DARSI: offline attendance page and queued attendance sync */
-const CACHE_NAME = 'darsi-offline-attendance-v4';
+const CACHE_NAME = 'darsi-offline-attendance-v6';
 const ATTENDANCE_URL = '/attendance.html';
-const APP_SHELL = [ATTENDANCE_URL, '/attendance.webmanifest'];
+const APP_SHELL = [ATTENDANCE_URL, '/attendance.webmanifest', '/study.html'];
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
@@ -42,6 +42,21 @@ self.addEventListener('fetch', event => {
       } catch (_) {
         // Ignore the QR token query string: the HTML shell is the same for every session.
         return (await cache.match(ATTENDANCE_URL)) || new Response('صفحة الحضور غير محفوظة بعد. افتح الرابط مرة واحدة مع الإنترنت ثم أعد المحاولة.', {status: 503, headers: {'Content-Type': 'text/plain; charset=utf-8'}});
+      }
+    })());
+    return;
+  }
+
+
+  if (request.mode === 'navigate' && (url.pathname === '/study.html' || url.pathname === '/study' || url.pathname === '/')) {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_NAME);
+      try {
+        const response = await fetch(request);
+        if (response && response.ok) await cache.put('/study.html', response.clone());
+        return response;
+      } catch (_) {
+        return (await cache.match('/study.html')) || Response.error();
       }
     })());
     return;
