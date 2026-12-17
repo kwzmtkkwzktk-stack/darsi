@@ -103,8 +103,8 @@ async function syncQueue() {
           method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(item.payload)
         });
       } catch (_) { throw new Error('Offline; retry later'); }
-      // 409 means the server already has this device's attendance, so it is safe to clear.
-      if (response.ok || response.status === 409) {
+      // Remove the queued item only after the server confirms that the student's name was saved.
+      if (response.ok) {
         await new Promise((resolve, reject) => {
           const tx = db.transaction('queue', 'readwrite');
           tx.objectStore('queue').delete(item.id);
@@ -112,7 +112,7 @@ async function syncQueue() {
         });
       } else {
         const detail = await response.text().catch(() => '');
-        throw new Error(detail || 'Attendance sync rejected');
+        throw new Error(detail || ('Attendance sync rejected: HTTP ' + response.status));
       }
     }
     const clients = await self.clients.matchAll({type: 'window', includeUncontrolled: true});
