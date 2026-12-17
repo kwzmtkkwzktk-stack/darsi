@@ -1,5 +1,5 @@
 /* DARSI: offline attendance page and queued attendance sync */
-const CACHE_NAME = 'darsi-offline-attendance-v7';
+const CACHE_NAME = 'darsi-offline-attendance-v8';
 const ATTENDANCE_URL = '/attendance.html';
 const APP_SHELL = [ATTENDANCE_URL, '/attendance.webmanifest', '/study.html'];
 
@@ -32,33 +32,29 @@ self.addEventListener('fetch', event => {
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith('/api/')) return; // Never fake server responses.
 
-  if (request.mode === 'navigate' && (url.pathname === ATTENDANCE_URL || url.pathname === '/attendance')) {
+  if (request.mode === 'navigate' && (url.pathname === ATTENDANCE_URL || url.pathname === '/attendance' || url.pathname === '/study.html' || url.pathname === '/study' || url.pathname === '/')) {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);
+      const isUsefulPage = async response => {
+        if (!response || !response.ok) return false;
+        const type = response.headers.get('content-type') || '';
+        if (!type.includes('text/html')) return true;
+        const body = await response.clone().text().catch(() => '');
+        return !/تعذر الاتصال بالخادم|تعذر الاتصال بالمنصة|تعذر الاتصال حالياً|502 Bad Gateway|503 Service Unavailable/i.test(body);
+      };
       try {
         const response = await fetch(request);
-        if (response && response.ok) { await cache.put(ATTENDANCE_URL, response.clone()); return response; }
-        // Hosting error pages must not replace the working attendance shell.
-        return (await cache.match(ATTENDANCE_URL)) || response;
-      } catch (_) {
-        // Ignore the QR token query string: the HTML shell is the same for every session.
-        return (await cache.match(ATTENDANCE_URL)) || new Response('صفحة الحضور غير محفوظة بعد. افتحها مرة واحدة بالإنترنت ثم أعد المحاولة.', {status: 503, headers: {'Content-Type': 'text/plain; charset=utf-8'}});
-      }
-    })());
-    return;
-  }
-
-
-  if (request.mode === 'navigate' && (url.pathname === '/study.html' || url.pathname === '/study' || url.pathname === '/')) {
-    event.respondWith((async () => {
-      const cache = await caches.open(CACHE_NAME);
-      try {
-        const response = await fetch(request);
-        if (response && response.ok) { await cache.put('/study.html', response.clone()); return response; }
-        return (await cache.match(ATTENDANCE_URL)) || (await cache.match('/study.html')) || response;
-      } catch (_) {
-        return (await cache.match(ATTENDANCE_URL)) || (await cache.match('/study.html')) || Response.error();
-      }
+        if (await isUsefulPage(response)) {
+          const target = (url.pathname === ATTENDANCE_URL || url.pathname === '/attendance') ? ATTENDANCE_URL : '/study.html';
+          await cache.put(target, response.clone());
+          return response;
+        }
+      } catch (_) {}
+      // On any network/server failure, show the offline attendance page first.
+      return (await cache.match(ATTENDANCE_URL)) || (await cache.match('/study.html')) || new Response(
+        '<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>دَرسي - الحضور</title><body style="font-family:system-ui;text-align:center;padding:28px;background:#eef7f4;color:#17332e"><h2>📷 تسجيل الحضور</h2><p>صفحة الحضور غير محفوظة على هذا الهاتف بعد.</p><p>اتصل بالإنترنت وافتح المنصة مرة واحدة لتحضيرها للعمل دون اتصال.</p></body></html>',
+        {status: 200, headers: {'Content-Type': 'text/html; charset=utf-8'}}
+      );
     })());
     return;
   }
