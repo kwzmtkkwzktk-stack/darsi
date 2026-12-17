@@ -61,6 +61,8 @@ function readGoogleSession(req) {
     if (actual.length !== expected.length || !crypto.timingSafeEqual(actual, expected)) return null;
     const payload = JSON.parse(Buffer.from(data, "base64url").toString("utf8"));
     if (!payload.exp || payload.exp < Date.now()) return null;
+    // إصدار الجلسة العام: رفعه يبطل كل جلسات الطلاب القديمة ويجبرهم على تسجيل الدخول مجدداً.
+    if (payload.ver !== 2) return null;
     return payload;
   } catch (_) { return null; }
 }
@@ -87,7 +89,7 @@ app.post("/api/auth/google", async (req, res) => {
       { $set: account, $setOnInsert: { createdAt: now } },
       { upsert: true }
     );
-    const session = makeGoogleSession({ sub: account.googleId, email: account.email, exp: Date.now() + 30 * 24 * 60 * 60 * 1000 });
+    const session = makeGoogleSession({ ver: 2, sub: account.googleId, email: account.email, exp: Date.now() + 30 * 24 * 60 * 60 * 1000 });
     res.setHeader("Set-Cookie", `darsi_google_session=${encodeURIComponent(session)}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=${30 * 24 * 60 * 60}`);
     res.set("Cache-Control", "no-store").json({ ok: true, user: { email: account.email, name: account.name, picture: account.picture } });
   } catch (error) {
@@ -107,7 +109,7 @@ app.post("/api/auth/manual-register", async (req, res) => {
     const now = new Date();
     const account = { manualId: id, name, department, stage, createdAt: now, updatedAt: now };
     await (await db()).collection("manual_accounts").insertOne(account);
-    const session = makeGoogleSession({ sub: id, provider: "manual", exp: Date.now() + 30 * 24 * 60 * 60 * 1000 });
+    const session = makeGoogleSession({ ver: 2, sub: id, provider: "manual", exp: Date.now() + 30 * 24 * 60 * 60 * 1000 });
     res.setHeader("Set-Cookie", `darsi_google_session=${encodeURIComponent(session)}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=${30 * 24 * 60 * 60}`);
     res.set("Cache-Control", "no-store").json({ ok: true, user: { name, department, stage, provider: "manual" } });
   } catch (error) {
