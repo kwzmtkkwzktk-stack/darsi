@@ -257,11 +257,24 @@ module.exports = function (app, db, express) {
       const session = await sessions.findOne({ _id: token, active: true });
       need(session, "رمز الحضور غير فعال أو انتهت صلاحيته");
       const cycle = Number(session.cycle || 1);
-      const record = { _id: token + ":" + cycle + ":" + deviceId, sessionId: token, cycle, name, department, stage, capturedAt, createdAt: Date.now() };
+      // لا نعتمد على معرّف الهاتف وحده: قد يستخدم أكثر من طالب الهاتف نفسه.
+      // نربط السجل بالجلسة + الهاتف + الاسم بعد تطبيعه حتى لا يختفي اسم طالب آخر.
+      const normalizedName = name.toLocaleLowerCase("ar").replace(/\s+/g, " ").trim();
+      const nameKey = Buffer.from(normalizedName, "utf8").toString("hex").slice(0, 240);
+      const recordId = token + ":" + cycle + ":" + deviceId + ":" + nameKey;
+      const record = { _id: recordId, sessionId: token, cycle, deviceId, name, department, stage, capturedAt, createdAt: Date.now() };
       try { await (await col("st_attendance_records")).insertOne(record); }
-      catch (e) { if (e && e.code === 11000) return res.status(409).json({ error: "تم تسجيل حضورك لهذا الدرس مسبقاً" }); throw e; }
+      catch (e) {
+        if (e && e.code === 11000) {
+          // إعادة إرسال السجل نفسه لا تنشئ تكراراً، لكنها تؤكد وجود الاسم لدى الإدارة.
+          await (await col("st_attendance_records")).updateOne(
+            { _id: recordId },
+            { $set: { name, department, stage, capturedAt, lastSyncedAt: Date.now() } }
+          );
+        } else throw e;
+      }
       res.set("Cache-Control", "no-store");
-      res.json({ ok: true, message: "تم تسجيل حضورك بنجاح", session: session.title, capturedAt: capturedAt });
+      res.json({ ok: true, saved: true, message: "تم حفظ اسم الطالب في سجل الحضور", session: session.title, studentName: name, capturedAt: capturedAt });
     } catch (e) { fail(res, e); }
   });
 
