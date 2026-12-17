@@ -248,7 +248,7 @@ module.exports = function (app, db, express) {
       try { await (await col("st_attendance_records")).insertOne(record); }
       catch (e) { if (e && e.code === 11000) return res.status(409).json({ error: "تم تسجيل حضورك لهذا الدرس مسبقاً" }); throw e; }
       res.set("Cache-Control", "no-store");
-      res.json({ ok: true, message: "تم تسجيل حضورك بنجاح", session: session.title });
+      res.json({ ok: true, message: "تم تسجيل حضورك بنجاح", session: session.title, capturedAt: capturedAt });
     } catch (e) { fail(res, e); }
   });
 
