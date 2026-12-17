@@ -128,7 +128,7 @@ a{color:#126b58}
 var $=function(s){return document.querySelector(s)},esc=function(v){var d=document.createElement("div");d.textContent=v==null?"":v;return d.innerHTML};
 function ar(n){return String(n==null?"":n).replace(/\d/g,function(d){return "٠١٢٣٤٥٦٧٨٩"[d]})}
 var PASS=sessionStorage.getItem("sp")||"",ST=null,TAB="students",tt=0;
-var TABS=[["groupReports","🚩 البلاغات"],["sections","🏷️ إدارة الشعب والمجاميع"],["votes","🗳️ تصويت الممثل"],["attendance","📷 الحضور"],["whatwhen","🧪 أسئلة الطلاب"],["students","👥 الطلاب والنتائج"],["inquiries","✉️ الاستفسارات"],["activity","📋 نشاط المنصة"],["files","📚 الملازم"],["videos","🎬 المحاضرات"],["questions","✏️ الأسئلة"],["paper","📝 امتحانات ورقية"],["stats","📊 التحليلات"],["news","📢 الإعلانات"],["settings","⚙️ الإعدادات"]];
+var TABS=[["groupReports","🚩 البلاغات"],["sections","🏷️ إدارة الشعب والمجاميع"],["votes","🗳️ تصويت الممثل"],["attendance","📷 الحضور"],["whatwhen","🧪 أسئلة الطلاب"],["students","👥 الطلاب والنتائج"],["registrations","🆕 المسجلون الجدد"],["inquiries","✉️ الاستفسارات"],["activity","📋 نشاط المنصة"],["files","📚 الملازم"],["videos","🎬 المحاضرات"],["questions","✏️ الأسئلة"],["paper","📝 امتحانات ورقية"],["stats","📊 التحليلات"],["news","📢 الإعلانات"],["settings","⚙️ الإعدادات"]];
 function toast(t,bad){var e=$("#toast");e.textContent=t;e.className=bad?"err":"";e.style.display="block";clearTimeout(tt);tt=setTimeout(function(){e.style.display="none"},4200)}
 async function api(action,body){
   var r=await fetch("/api/study/admin",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(Object.assign({pass:PASS,action:action},body||{}))});
@@ -152,7 +152,7 @@ function tabs(){
   $("#tabs").innerHTML=TABS.map(function(t){return '<button class="chip'+(t[0]===TAB?" on":"")+'" data-t="'+t[0]+'">'+t[1]+"</button>"}).join("");
   $("#tabs").querySelectorAll("button").forEach(function(b){b.onclick=function(){TAB=b.dataset.t;tabs();show(TAB)}});
 }
-function show(t){loading();({votes:tVotes,attendance:tAttendance,students:tStudents,sections:tSections,inquiries:tInquiries,whatwhen:tWhatWhen,activity:tActivity,files:tFiles,videos:tVideos,questions:tQuestions,paper:tPaper,stats:tStats,news:tNews,settings:tSettings,groupReports:tGroupReports})[t]().catch(function(e){toast(e.message,1)})}
+function show(t){loading();({votes:tVotes,attendance:tAttendance,students:tStudents,registrations:tRegistrations,sections:tSections,inquiries:tInquiries,whatwhen:tWhatWhen,activity:tActivity,files:tFiles,videos:tVideos,questions:tQuestions,paper:tPaper,stats:tStats,news:tNews,settings:tSettings,groupReports:tGroupReports})[t]().catch(function(e){toast(e.message,1)})}
 
 /* ================= بلاغات رسائل الكروبات ================= */
 async function tGroupReports(){
@@ -202,6 +202,15 @@ async function tAttendance(){
   $("#attCreate").onclick=async function(){var title=$("#attTitle").value.trim();if(title.length<2){toast("اكتب اسم المحاضرة أولاً",1);return}this.disabled=true;try{await api("attendance.create",{title:title});toast("تم إنشاء باركود الحضور");await tAttendance()}catch(e){toast(e.message,1);this.disabled=false}};
   $("#pane").querySelectorAll("[data-attclose]").forEach(function(b){b.onclick=async function(){if(!confirm("إنهاء تسجيل الحضور لهذه المحاضرة؟"))return;b.disabled=true;try{await api("attendance.close",{token:b.dataset.attclose});toast("تم إنهاء تسجيل الحضور");await tAttendance()}catch(e){toast(e.message,1);b.disabled=false}}});
   $("#pane").querySelectorAll("[data-attreopen]").forEach(function(b){b.onclick=async function(){if(!confirm("إعادة فتح نفس جلسة الحضور؟ سيستطيع الطلاب التسجيل مجدداً، مع الاحتفاظ بالسجلات السابقة."))return;b.disabled=true;try{await api("attendance.reopen",{token:b.dataset.attreopen});toast("تمت إعادة فتح الحضور بنفس الباركود");await tAttendance()}catch(e){toast(e.message,1);b.disabled=false}}});
+}
+
+/* ================= حسابات الطلاب المسجلين ================= */
+async function tRegistrations(){
+  var rows=await api("registrations.list");
+  var html='<div class="card"><div class="row"><b>🆕 الطلاب المسجلون في المنصة</b><button class="sm" id="regRefresh">تحديث</button></div><p class="small">يعرض حسابات التسجيل باستخدام Google والتسجيل بدون Google، مع تاريخ إنشاء الحساب.</p>';
+  if(!rows.length) html+='<p>لا توجد حسابات مسجلة حالياً.</p>';
+  else html+='<div class="scroll"><table><thead><tr><th>#</th><th>اسم الطالب</th><th>القسم</th><th>المرحلة</th><th>طريقة التسجيل</th><th>البريد</th><th>تاريخ التسجيل</th></tr></thead><tbody>'+rows.map(function(x,i){return '<tr><td>'+ar(i+1)+'</td><td><b>'+esc(x.name)+'</b></td><td>'+esc(x.department||"—")+'</td><td>'+esc(x.stage||"—")+'</td><td>'+esc(x.provider)+'</td><td style="direction:ltr">'+esc(x.email||"—")+'</td><td>'+ (x.createdAt?esc(new Date(x.createdAt).toLocaleString("ar-IQ")):"—")+'</td></tr>'}).join('')+'</tbody></table></div>';
+  html+='</div>';$("#pane").innerHTML=html;$("#regRefresh").onclick=tRegistrations;
 }
 
 /* ================= استفسارات الطلاب ================= */
