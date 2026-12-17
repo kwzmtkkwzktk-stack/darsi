@@ -1,0 +1,11 @@
+{
+  "name": "تسجيل حضور الطالب - درسي",
+  "short_name": "حضور درسي",
+  "start_url": "/attendance.html",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#e8f7f2",
+  "theme_color": "#075b4c",
+  "lang": "ar",
+  "dir": "rtl"
+}
