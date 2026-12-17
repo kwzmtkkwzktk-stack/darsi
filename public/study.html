@@ -4108,7 +4108,7 @@ function showProfileGate(){return false;}
 /* التشغيل */
 async function boot(){
   var cmsPromise=fetch("/api/site-settings",{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).catch(function(cmsError){console.warn("Site settings unavailable",cmsError);return null});
-  try{INFO=await jget("info")}catch(e){$("#boot").innerHTML='تعذر الاتصال بالمنصة حالياً.<br><button id="rb" style="margin-top:10px">إعادة المحاولة</button>';$("#rb").onclick=function(){location.reload()};return}
+  try{INFO=await jget("info")}catch(e){console.warn("Platform API unavailable; opening offline attendance",e);location.replace("/attendance.html?offline=1");return}
   if(S.me&&S.studentIdentity){try{REC=await jpost("result",{code:S.me,name:S.studentIdentity.name,department:S.studentIdentity.department,stage:S.studentIdentity.stage});S.grade=REC.g}catch(e){if(e.status===404){S.me="";S.studentIdentity=null;REC=null;save()}}}else if(S.me){S.me="";REC=null;save()}
   var gs=Object.keys(INFO.grades);if(!INFO.grades[S.grade])S.grade=gs[0]||"";
   $("#boot").classList.add("hide");build();go("attendance");
