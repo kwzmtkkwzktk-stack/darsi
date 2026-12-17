@@ -1,7 +1,7 @@
 /* DARSI: offline attendance page and queued attendance sync */
-const CACHE_NAME = 'darsi-offline-attendance-v9';
+const CACHE_NAME = 'darsi-offline-attendance-v10';
 const ATTENDANCE_URL = '/attendance.html';
-const APP_SHELL = [ATTENDANCE_URL, '/attendance.webmanifest', '/study.html'];
+const APP_SHELL = ['/', '/index.html', ATTENDANCE_URL, '/attendance.webmanifest', '/study.html'];
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
@@ -32,7 +32,7 @@ self.addEventListener('fetch', event => {
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith('/api/')) return; // Never fake server responses.
 
-  if (request.mode === 'navigate' && (url.pathname === ATTENDANCE_URL || url.pathname === '/attendance' || url.pathname === '/study.html' || url.pathname === '/study' || url.pathname === '/')) {
+  if (request.mode === 'navigate' && (url.pathname === ATTENDANCE_URL || url.pathname === '/attendance' || url.pathname === '/study.html' || url.pathname === '/study' || url.pathname === '/' || url.pathname === '/index.html')) {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);
       const isUsefulPage = async response => {
@@ -45,8 +45,14 @@ self.addEventListener('fetch', event => {
       try {
         const response = await fetch(request);
         if (await isUsefulPage(response)) {
-          const target = (url.pathname === ATTENDANCE_URL || url.pathname === '/attendance') ? ATTENDANCE_URL : '/study.html';
-          await cache.put(target, response.clone());
+          const target = (url.pathname === '/study.html' || url.pathname === '/study') ? '/study.html' : ATTENDANCE_URL;
+          if (target === ATTENDANCE_URL && (url.pathname === '/' || url.pathname === '/index.html')) {
+            // The site entry point is the attendance screen. Cache the actual offline-capable page.
+            const attendance = await fetch(ATTENDANCE_URL, {cache: 'no-cache'}).catch(() => null);
+            if (attendance && attendance.ok) await cache.put(ATTENDANCE_URL, attendance.clone());
+          } else {
+            await cache.put(target, response.clone());
+          }
           return response;
         }
       } catch (_) {}
