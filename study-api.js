@@ -510,6 +510,17 @@ module.exports = function (app, db, express) {
 
   const A = {
     check: async () => ({ ok: true }),
+    "registrations.list": async () => {
+      const database = await db();
+      const [manual, google] = await Promise.all([
+        database.collection("manual_accounts").find({}, { projection: { name: 1, department: 1, stage: 1, createdAt: 1 } }).sort({ createdAt: -1 }).limit(2000).toArray(),
+        database.collection("google_accounts").find({}, { projection: { name: 1, email: 1, picture: 1, studentProfile: 1, createdAt: 1, updatedAt: 1 } }).sort({ createdAt: -1 }).limit(2000).toArray()
+      ]);
+      return [
+        ...manual.map(x => ({ id: String(x._id), name: x.name || "بدون اسم", department: x.department || "", stage: x.stage || "", email: "", provider: "بدون Google", createdAt: x.createdAt || null })),
+        ...google.map(x => ({ id: String(x._id), name: (x.studentProfile && x.studentProfile.name) || x.name || "بدون اسم", department: (x.studentProfile && x.studentProfile.department) || "", stage: (x.studentProfile && x.studentProfile.stage) || "", email: x.email || "", provider: "Google", createdAt: x.createdAt || x.updatedAt || null }))
+      ].sort((a,b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+    },
     "representative-vote.get": async () => voteConfig(),
     "representative-vote.manage": async (b) => {
       const incoming = Array.isArray(b.candidates) ? b.candidates : [];
