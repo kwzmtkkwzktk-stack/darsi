@@ -40,7 +40,6 @@ button:disabled{opacity:.55}
 .err{color:#b42318}
 .note{font-size:12px;color:#748780;text-align:center;margin-top:18px}
 
-/* زر تشغيل الأغنية */
 #playMusic{
 display:none;
 position:fixed;
@@ -103,9 +102,9 @@ autocomplete="name" required placeholder="اكتب اسمك الكامل">
 </p>
 </main>
 
-<!-- أغنية الترحيب: المسار الجديد -->
+<!-- الأغنية موجودة بجانب attendance.html في جذر الموقع -->
 <audio id="attendanceMusic" preload="auto" loop>
-<source src="/عام/صوت/attendance-song.mp3" type="audio/mpeg">
+<source src="/attendance-song.mp3" type="audio/mpeg">
 </audio>
 
 <button type="button" id="playMusic">
@@ -117,31 +116,29 @@ autocomplete="name" required placeholder="اكتب اسمك الكامل">
 <script>
 (function(){
 
-// ================= تشغيل الأغنية =================
+// ================= الأغنية =================
 
 const attendanceMusic=document.getElementById('attendanceMusic');
 const playMusic=document.getElementById('playMusic');
 
-async function startMusic(){
-
-try{
-
-await attendanceMusic.play();
-playMusic.style.display='none';
-
-}catch(e){
-
+function showMusicButton(){
 playMusic.style.display='block';
-
 }
 
+async function startMusic(){
+try{
+await attendanceMusic.play();
+playMusic.style.display='none';
+}catch(e){
+showMusicButton();
+}
 }
 
 // محاولة التشغيل عند فتح الصفحة
 window.addEventListener('load',startMusic);
 
-// إظهار الزر إذا منع المتصفح التشغيل
-playMusic.style.display='block';
+// بعض المتصفحات تمنع التشغيل التلقائي
+showMusicButton();
 
 attendanceMusic.addEventListener('playing',()=>{
 playMusic.style.display='none';
@@ -153,19 +150,12 @@ playMusic.textContent='تعذر تحميل الأغنية';
 });
 
 playMusic.addEventListener('click',async()=>{
-
 try{
-
 await attendanceMusic.play();
 playMusic.style.display='none';
-
 }catch(e){
-
-playMusic.style.display='block';
-playMusic.textContent='تعذر التشغيل، حاول مرة ثانية';
-
+playMusic.textContent='اضغط مرة أخرى لتشغيل الأغنية';
 }
-
 });
 
 // ================= نظام الحضور =================
@@ -396,7 +386,6 @@ stopScanner();
 return true;
 }
 
-// الكاميرا
 scanBtn.addEventListener('click',async()=>{
 try{
 
@@ -442,7 +431,6 @@ msg.textContent=e.message||'تعذر فتح الكاميرا.';
 }
 });
 
-// فتح الصورة من المعرض
 async function loadImage(file){
 if(typeof createImageBitmap==='function'){
 try{
@@ -508,7 +496,6 @@ file.value='';
 }
 });
 
-// تسجيل الحضور
 form.addEventListener('submit',async function(e){
 e.preventDefault();
 
