@@ -40,7 +40,7 @@ button:disabled{opacity:.55}
 .err{color:#b42318}
 .note{font-size:12px;color:#748780;text-align:center;margin-top:18px}
 
-/* زر تشغيل الأغنية */
+/* زر تشغيل الأغنية عند منع التشغيل التلقائي */
 #playMusic{
 display:none;
 position:fixed;
@@ -103,7 +103,7 @@ autocomplete="name" required placeholder="اكتب اسمك الكامل">
 </main>
 
 <!-- أغنية الترحيب -->
-<audio id="attendanceMusic" preload="auto" loop>
+<audio id="attendanceMusic" autoplay preload="auto" loop>
 <source src="/audio/attendance-song.mp3" type="audio/mpeg">
 </audio>
 
@@ -111,13 +111,12 @@ autocomplete="name" required placeholder="اكتب اسمك الكامل">
 🎵 تشغيل أغنية الترحيب
 </button>
 
-<!-- مكتبة قراءة QR -->
 <script src="/js/jsQR.js"></script>
 
 <script>
 (function(){
 
-// ================= الأغنية =================
+// ================= تشغيل الأغنية تلقائياً =================
 
 const attendanceMusic=document.getElementById('attendanceMusic');
 const playMusic=document.getElementById('playMusic');
@@ -131,8 +130,20 @@ playMusic.style.display='block';
 }
 }
 
+// محاولة التشغيل فور فتح الصفحة
+startMusic();
+
+// إعادة المحاولة بعد تحميل الصفحة
 window.addEventListener('load',startMusic);
 
+// إذا رجع الطالب للصفحة
+document.addEventListener('visibilitychange',()=>{
+if(!document.hidden && attendanceMusic.paused){
+startMusic();
+}
+});
+
+// إذا ضغط الطالب الزر
 playMusic.addEventListener('click',async()=>{
 try{
 await attendanceMusic.play();
@@ -370,15 +381,11 @@ stopScanner();
 return true;
 }
 
-// الكاميرا
 scanBtn.addEventListener('click',async()=>{
 try{
 
 if(typeof jsQR!=='function')
 throw new Error('قارئ QR غير محمّل. أعد تحميل الصفحة.');
-
-if(!navigator.mediaDevices?.getUserMedia)
-throw new Error('الكاميرا غير متاحة. اختر صورة الباركود من المعرض.');
 
 stopScanner();
 
@@ -419,7 +426,6 @@ msg.textContent=e.message||'تعذر فتح الكاميرا.';
 }
 });
 
-// فتح الصورة من المعرض
 async function loadImage(file){
 if(typeof createImageBitmap==='function'){
 try{
@@ -485,7 +491,6 @@ file.value='';
 }
 });
 
-// تسجيل الحضور
 form.addEventListener('submit',async function(e){
 e.preventDefault();
 
