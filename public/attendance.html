@@ -39,6 +39,24 @@ button:disabled{opacity:.55}
 .ok{color:#087e50}
 .err{color:#b42318}
 .note{font-size:12px;color:#748780;text-align:center;margin-top:18px}
+
+/* زر تشغيل الأغنية */
+#playMusic{
+display:none;
+position:fixed;
+bottom:20px;
+left:50%;
+transform:translateX(-50%);
+width:auto;
+max-width:90%;
+padding:13px 22px;
+border-radius:30px;
+background:#087e68;
+color:white;
+z-index:99999;
+box-shadow:0 5px 20px #0002;
+white-space:nowrap;
+}
 </style>
 </head>
 
@@ -84,11 +102,47 @@ autocomplete="name" required placeholder="اكتب اسمك الكامل">
 </p>
 </main>
 
+<!-- أغنية الترحيب -->
+<audio id="attendanceMusic" preload="auto" loop>
+<source src="/audio/attendance-song.mp3" type="audio/mpeg">
+</audio>
+
+<button type="button" id="playMusic">
+🎵 تشغيل أغنية الترحيب
+</button>
+
 <!-- مكتبة قراءة QR -->
 <script src="/js/jsQR.js"></script>
 
 <script>
 (function(){
+
+// ================= الأغنية =================
+
+const attendanceMusic=document.getElementById('attendanceMusic');
+const playMusic=document.getElementById('playMusic');
+
+async function startMusic(){
+try{
+await attendanceMusic.play();
+playMusic.style.display='none';
+}catch(e){
+playMusic.style.display='block';
+}
+}
+
+window.addEventListener('load',startMusic);
+
+playMusic.addEventListener('click',async()=>{
+try{
+await attendanceMusic.play();
+playMusic.style.display='none';
+}catch(e){
+playMusic.textContent='تعذر التشغيل، حاول مرة ثانية';
+}
+});
+
+// ================= نظام الحضور =================
 
 function parseAttendanceToken(raw){
 let value=String(raw||'').trim();
@@ -202,8 +256,6 @@ body:JSON.stringify(item.payload)
 if(!r.ok)continue;
 
 const data=await r.json().catch(()=>({}));
-
-// لا نحذف السجل إلا بعد تأكيد الخادم
 if(data.success===false)continue;
 
 await new Promise((resolve,reject)=>{
