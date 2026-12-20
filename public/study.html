@@ -826,7 +826,7 @@ function ensureStudentGate(){
   document.getElementById("manualStudentSubmit").onclick=submitManualStudent;
 }
 function studentGateMessage(t,ok){var el=document.getElementById("studentGateMessage");if(el){el.textContent=t||"";el.style.color=ok?"#16836f":"#bd4b3d";}}
-function unlockStudentGate(){var gate=document.getElementById("studentGoogleGate");if(gate)gate.remove();STUDENT_GATE_READY=true;}
+function unlockStudentGate(){var gate=document.getElementById("studentGoogleGate");if(gate)gate.remove();STUDENT_GATE_READY=true;window.dispatchEvent(new Event("darsi-student-authenticated"));}
 async function submitManualStudent(){
  var name=(document.getElementById("manualStudentName").value||"").trim(),department=(document.getElementById("manualStudentDepartment").value||"").trim(),stage=document.getElementById("manualStudentStage").value;
  if(!name||!department||!stage){studentGateMessage("يرجى ملء الاسم والقسم والمرحلة.");return;}
@@ -4122,6 +4122,7 @@ async function boot(){
 boot();
 </script>
 
+<script src="/biology-lab.js"></script>
 <script src="https://accounts.google.com/gsi/client" defer></script>
 <script src="/track.js" defer></script>
 </body>
