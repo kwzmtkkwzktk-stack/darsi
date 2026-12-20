@@ -315,7 +315,10 @@
     start
   );
 
-  if (window.STUDENT_GATE_READY) {
+  if (window.STUDENT_GATE_READY &&
+      (document.body.getAttribute('data-open-biology-lab') === '1' ||
+       location.pathname === '/biology-lab.html' ||
+       new URLSearchParams(location.search).get('openBiology') === '1')) {
     start();
   }
 
