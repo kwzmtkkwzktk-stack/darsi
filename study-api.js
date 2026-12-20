@@ -577,22 +577,34 @@ module.exports = function (app, db, express) {
     try {
       const student = await biologyStudent(req); if (!student) return res.status(401).json({ error: "سجّل الدخول أولاً حتى تبدأ الامتحان." });
       const old = await (await col("st_biology_lab_results")).findOne({ studentKey: student.key });
-      if (old) return res.set("Cache-Control", "no-store").json({ submitted: true, result: { score: old.score, total: old.total, percent: old.percent, submitted: true } });
-      res.set("Cache-Control", "no-store").json({ title: "علم الأحياء مختبر", questions: BIOLOGY_LAB_QUESTIONS.map(({ q, options }) => ({ q, options })) });
+      if (old) return res.set("Cache-Control", "no-store").json({ submitted: true, result: { score: old.score, total: old.total, percent: old.percent, review: old.review || [], submitted: true } });
+      res.set("Cache-Control", "no-store").json({ title: "علم الأحياء مختبر", studentName: student.name || "", questions: BIOLOGY_LAB_QUESTIONS.map(({ q, options }) => ({ q, options })) });
     } catch (e) { fail(res, e); }
   });
   app.post("/api/study/biology-lab/submit", async (req, res) => {
     try {
       const student = await biologyStudent(req); if (!student) return res.status(401).json({ error: "انتهت جلسة الدخول. سجّل الدخول مجدداً." });
       const answers = req.body && req.body.answers || {};
+      const studentName = S(req.body && req.body.studentName, 100).replace(/\\s+/g, " ").trim();
+      need(studentName.length >= 2, "اكتب اسمك الكامل قبل التسليم.");
       need(Object.keys(answers).length === BIOLOGY_LAB_QUESTIONS.length, "أجب عن جميع الأسئلة.");
+      for (let i = 0; i < BIOLOGY_LAB_QUESTIONS.length; i++) {
+        need(Number.isInteger(Number(answers[i])) && Number(answers[i]) >= 0 &&
+          Number(answers[i]) < BIOLOGY_LAB_QUESTIONS[i].options.length, "توجد إجابة غير صالحة. أعد المحاولة.");
+      }
       const score = BIOLOGY_LAB_QUESTIONS.reduce((n, q, i) => n + (Number(answers[i]) === q.answer ? 1 : 0), 0);
       const total = BIOLOGY_LAB_QUESTIONS.length, percent = Math.round(score / total * 100);
-      const doc = { studentKey: student.key, studentName: student.name, department: student.department, stage: student.stage, examName: "علم الأحياء مختبر", score, total, percent, submittedAt: new Date() };
+      const review = BIOLOGY_LAB_QUESTIONS.map((q, i) => ({
+        question: q.q,
+        chosen: q.options[Number(answers[i])],
+        correct: q.options[q.answer],
+        isCorrect: Number(answers[i]) === q.answer
+      }));
+      const doc = { studentKey: student.key, studentName, department: student.department, stage: student.stage, examName: "علم الأحياء مختبر", score, total, percent, review, submittedAt: new Date() };
       const c = await col("st_biology_lab_results");
       await c.updateOne({ studentKey: student.key }, { $setOnInsert: doc }, { upsert: true });
       const saved = await c.findOne({ studentKey: student.key });
-      res.set("Cache-Control", "no-store").json({ ok: true, score: saved.score, total: saved.total, percent: saved.percent });
+      res.set("Cache-Control", "no-store").json({ ok: true, score: saved.score, total: saved.total, percent: saved.percent, review: saved.review || review });
     } catch (e) { fail(res, e); }
   });
 
