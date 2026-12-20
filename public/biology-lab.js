@@ -87,8 +87,13 @@
           </h1>
 
           <p style="line-height:1.8">
-            أجب عن جميع الأسئلة ثم اضغط تسليم الامتحان.
+            اكتب اسمك أولاً، ثم أجب عن جميع الأسئلة واضغط تسليم الامتحان.
           </p>
+
+          <label for="bioStudentName" style="display:block;margin:12px 0 6px;font-weight:800">اسم الطالب</label>
+          <input id="bioStudentName" type="text" maxlength="100"
+            value="${esc(exam.studentName || '')}" placeholder="اكتب اسمك الكامل"
+            style="width:100%;padding:13px;border:1px solid #d8e3ec;border-radius:12px;font:inherit;box-sizing:border-box;color:#173b61">
 
           <div style="margin-top:10px;font-size:13px">
             عدد الأسئلة: ${exam.questions.length}
@@ -158,6 +163,13 @@
 
     el.querySelector('#bioSubmit').onclick = async function () {
 
+      var studentName = (el.querySelector('#bioStudentName').value || '').trim();
+      if (studentName.length < 2) {
+        alert('اكتب اسمك الكامل قبل تسليم الامتحان.');
+        el.querySelector('#bioStudentName').focus();
+        return;
+      }
+
       var missing = exam.questions
         .map(function (_, i) { return i; })
         .filter(function (i) {
@@ -194,7 +206,8 @@
               'Content-Type': 'application/json'
             },
             body: JSON.stringify({
-              answers: answers
+              answers: answers,
+              studentName: studentName
             })
           }
         );
@@ -239,8 +252,24 @@
         </p>
 
         <p style="line-height:1.9;color:#526579">
-          تم حفظ درجتك. يمكنك الآن متابعة المنصة.
+          تم حفظ درجتك. راجع التصحيح أدناه حتى تعرف الإجابات الصحيحة.
         </p>
+
+        ${Array.isArray(r.review) ? r.review.map(function (item, i) {
+          return `
+            <section style="text-align:right;background:${item.isCorrect ? '#effaf3' : '#fff4f2'};
+              border:1px solid ${item.isCorrect ? '#b8e2c6' : '#f0c5bd'};
+              border-radius:14px;padding:13px;margin:10px 0">
+              <b>${i + 1}. ${esc(item.question)}</b>
+              <p style="margin:8px 0;color:${item.isCorrect ? '#187344' : '#b42318'}">
+                إجابتك: ${esc(item.chosen || 'لم تتم الإجابة')}
+              </p>
+              <p style="margin:0;color:#187344;font-weight:800">
+                الإجابة الصحيحة: ${esc(item.correct)}
+              </p>
+            </section>
+          `;
+        }).join('') : ''}
 
         <button id="bioContinue"
         style="width:100%;padding:15px;border:0;
