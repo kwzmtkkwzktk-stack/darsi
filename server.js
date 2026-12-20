@@ -193,6 +193,12 @@ app.get("/study/biology-lab", (req, res) => {
 });
 
 
+// صفحة الدراسة للطلاب عبر الرابط /study.
+app.get(["/study", "/study/"], (req, res) => {
+  res.set("Cache-Control", "no-store");
+  res.sendFile(path.join(__dirname, "public", "study.html"));
+});
+
 // لوحات الإدارة
 app.get("/admin", (req, res) => {
   res.redirect("/study-admin.html");
