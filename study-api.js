@@ -534,8 +534,71 @@ module.exports = function (app, db, express) {
   }
   const validGrade = async (g) => { const st = await settings(); need(!g || st.grades[g], "الصف غير صحيح"); return g; };
 
+  const BIOLOGY_LAB_QUESTIONS = [
+    { q: "ما هو المجهر؟", options: ["جهاز لقياس الحرارة", "جهاز لتكبير الأجسام والتراكيب الدقيقة", "جهاز لوزن العينات", "جهاز لحفظ الشرائح"], answer: 1 },
+    { q: "ما وظيفة العدسة العينية؟", options: ["النظر من خلالها لمشاهدة العينة", "تثبيت الشريحة", "تجميع الضوء", "تحريك المنضدة"], answer: 0 },
+    { q: "ما درجات تكبير العدسات الشيئية المذكورة؟", options: ["2X و5X و20X", "4X و10X و40X و100X", "10X و20X فقط", "40X و200X"], answer: 1 },
+    { q: "ما وظيفة المنضدة (Stage)؟", options: ["حمل المجهر", "وضع العينة المراد فحصها", "تغيير العدسات", "ضبط شدة الضوء"], answer: 1 },
+    { q: "ما وظيفة المكثف (Condenser)؟", options: ["تجميع وتركيز أشعة الضوء على الشريحة", "تكبير الصورة وحده", "تثبيت العدسة العينية", "حمل المجهر"], answer: 0 },
+    { q: "ما وظيفة القرص الدوار (Nose Piece)؟", options: ["تثبيت الشريحة", "تغيير العدسات الشيئية", "تشغيل الضوء", "تحريك القاعدة"], answer: 1 },
+    { q: "مع أي عدسات يُستعمل الضابط الكبير حسب الملزمة؟", options: ["40X و100X", "10X و100X", "4X و10X", "100X فقط"], answer: 2 },
+    { q: "ما وظيفة الضابط الصغير؟", options: ["توضيح الصورة بدقة", "حمل المجهر", "تثبيت الشريحة", "تجميع الضوء"], answer: 0 },
+    { q: "ما وظيفة الضاغط (Clip)؟", options: ["تثبيت الشرائح على المنضدة", "تغيير التكبير", "إضاءة العينة", "حمل المجهر"], answer: 0 },
+    { q: "كيف تُحسب قوة تكبير المجهر المركب؟", options: ["جمع تكبير العدستين", "طرح تكبير العدستين", "ضرب تكبير العينية في الشيئية", "قسمة تكبير الشيئية على العينية"], answer: 2 },
+    { q: "إذا كانت العينية 10X والشيئية 40X، فما التكبير الكلي؟", options: ["40 مرة", "100 مرة", "400 مرة", "4000 مرة"], answer: 2 },
+    { q: "ما وظيفة الذراع (Arm)؟", options: ["دعامة لحمل المجهر", "تثبيت الشريحة", "تركيز الضوء", "تغيير العدسة"], answer: 0 }
+  ];
+  function biologySession(req) {
+    try {
+      const raw = String(req.headers.cookie || "").split(";").map(x => x.trim()).find(x => x.startsWith("darsi_google_session="));
+      if (!raw || !process.env.GOOGLE_SESSION_SECRET) return null;
+      const token = decodeURIComponent(raw.slice("darsi_google_session=".length));
+      const parts = token.split("."), data = parts[0], sig = parts[1];
+      if (!data || !sig) return null;
+      const expected = crypto.createHmac("sha256", process.env.GOOGLE_SESSION_SECRET).update(data).digest();
+      const actual = Buffer.from(sig, "base64url");
+      if (actual.length !== expected.length || !crypto.timingSafeEqual(actual, expected)) return null;
+      const payload = JSON.parse(Buffer.from(data, "base64url").toString("utf8"));
+      return payload.ver === 2 && payload.exp > Date.now() ? payload : null;
+    } catch (_) { return null; }
+  }
+  async function biologyStudent(req) {
+    const session = biologySession(req); if (!session) return null;
+    const database = await db();
+    if (session.provider === "manual") {
+      const x = await database.collection("manual_accounts").findOne({ manualId: session.sub });
+      return x ? { key: "manual:" + session.sub, name: x.name || "", department: x.department || "", stage: x.stage || "" } : null;
+    }
+    const x = await database.collection("google_accounts").findOne({ googleId: session.sub });
+    const profile = x && x.studentProfile || {};
+    return x ? { key: "google:" + session.sub, name: profile.name || x.name || "", department: profile.department || "", stage: profile.stage || "" } : null;
+  }
+  app.get("/api/study/biology-lab", async (req, res) => {
+    try {
+      const student = await biologyStudent(req); if (!student) return res.status(401).json({ error: "سجّل الدخول أولاً حتى تبدأ الامتحان." });
+      const old = await (await col("st_biology_lab_results")).findOne({ studentKey: student.key });
+      if (old) return res.set("Cache-Control", "no-store").json({ submitted: true, result: { score: old.score, total: old.total, percent: old.percent, submitted: true } });
+      res.set("Cache-Control", "no-store").json({ title: "علم الأحياء مختبر", questions: BIOLOGY_LAB_QUESTIONS.map(({ q, options }) => ({ q, options })) });
+    } catch (e) { fail(res, e); }
+  });
+  app.post("/api/study/biology-lab/submit", async (req, res) => {
+    try {
+      const student = await biologyStudent(req); if (!student) return res.status(401).json({ error: "انتهت جلسة الدخول. سجّل الدخول مجدداً." });
+      const answers = req.body && req.body.answers || {};
+      need(Object.keys(answers).length === BIOLOGY_LAB_QUESTIONS.length, "أجب عن جميع الأسئلة.");
+      const score = BIOLOGY_LAB_QUESTIONS.reduce((n, q, i) => n + (Number(answers[i]) === q.answer ? 1 : 0), 0);
+      const total = BIOLOGY_LAB_QUESTIONS.length, percent = Math.round(score / total * 100);
+      const doc = { studentKey: student.key, studentName: student.name, department: student.department, stage: student.stage, examName: "علم الأحياء مختبر", score, total, percent, submittedAt: new Date() };
+      const c = await col("st_biology_lab_results");
+      await c.updateOne({ studentKey: student.key }, { $setOnInsert: doc }, { upsert: true });
+      const saved = await c.findOne({ studentKey: student.key });
+      res.set("Cache-Control", "no-store").json({ ok: true, score: saved.score, total: saved.total, percent: saved.percent });
+    } catch (e) { fail(res, e); }
+  });
+
   const A = {
     check: async () => ({ ok: true }),
+    "biology-lab.results": async () => (await col("st_biology_lab_results")).find({}).sort({ submittedAt: -1 }).limit(3000).toArray(),
     "registrations.list": async () => {
       const database = await db();
       const [manual, google] = await Promise.all([
