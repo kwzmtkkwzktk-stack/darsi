@@ -182,6 +182,13 @@ app.get("/", (req, res) => {
   );
 });
 
+// رابط مختبر الأحياء: يفتح المنصة أولاً ثم يشغّل المختبر بعد التحقق من دخول الطالب
+app.get("/biology-lab.html", (req, res) => {
+  res.sendFile(
+    path.join(__dirname, "public", "study.html")
+  );
+});
+
 // لوحات الإدارة
 app.get("/admin", (req, res) => {
   res.redirect("/study-admin.html");
