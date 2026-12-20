@@ -4116,6 +4116,12 @@ async function boot(){
   $("#boot").classList.add("hide");build();go("attendance");
   cmsPromise.then(function(config){if(config){SITE_CFG=config;rHome()}});
   showProfileGate(false);
+  // عند فتح رابط مختبر الأحياء، لا نطلب حساباً جديداً؛ نستخدم جلسة الطالب الحالية.
+  // ملف biology-lab.js يبدأ الامتحان عند نجاح التحقق من جلسة المنصة.
+  if (location.pathname === "/biology-lab.html" ||
+      new URLSearchParams(location.search).get("openBiology") === "1") {
+    document.body.setAttribute("data-open-biology-lab", "1");
+  }
   var pushUser=new URLSearchParams(location.search).get("openPrivate");
   if(pushUser){window.DARSI_PUSH_OPEN_USERNAME=pushUser;go("private");}
 }
