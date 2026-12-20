@@ -182,11 +182,10 @@ app.get("/", (req, res) => {
   );
 });
 
-// رابط مختبر الأحياء: يفتح المنصة أولاً ثم يشغّل المختبر بعد التحقق من دخول الطالب
+// مختبر الأحياء: يعرض واجهة المنصة نفسها مع مسار مخصص لتشغيل المختبر بعد التحقق من جلسة الطالب.
 app.get("/biology-lab.html", (req, res) => {
-  res.sendFile(
-    path.join(__dirname, "public", "study.html")
-  );
+  res.set("Cache-Control", "no-store");
+  res.sendFile(path.join(__dirname, "public", "study.html"));
 });
 
 // لوحات الإدارة
