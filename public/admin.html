@@ -81,6 +81,12 @@ a{color:#126b58}
 </form>
 </div>
 <div class="panel"><h2 class="section-title">المنشورات الحالية</h2><div id="items"></div></div>
+<div class="panel" id="biologyLabResultsPanel">
+<h2 class="section-title">🔬 نتائج مختبر الأحياء</h2>
+<p class="status">أسماء الطلاب ودرجاتهم بعد تسليم امتحان مختبر الأحياء.</p>
+<div class="actions"><button type="button" id="loadBiologyResults">عرض / تحديث النتائج</button></div>
+<div id="biologyResultsList"><p class="status">اضغط عرض النتائج لعرض أسماء الطلاب ودرجاتهم.</p></div>
+</div>
 <div class="panel" id="groupReportsPanel">
 <h2 class="section-title">🚩 بلاغات رسائل المجموعات</h2>
 <p class="status">تظهر هنا الرسائل التي أبلغ عنها الطلاب، ويمكنك حظر صاحب الرسالة من المجموعة أو تجاهل البلاغ.</p>
@@ -131,6 +137,25 @@ async function loadGroupReports(){
   });
  }catch(e){host.innerHTML="<p class='status'>"+esc(e.message)+"</p>"}
 }
+async function loadBiologyResults(){
+ const host=$("biologyResultsList");
+ host.innerHTML="<p class='status'>جارٍ تحميل نتائج مختبر الأحياء...</p>";
+ try{
+  const r=await fetch("/api/study/admin",{method:"POST",headers:{"Content-Type":"application/json","x-admin":password},body:JSON.stringify({action:"biology-lab.results"})});
+  const rows=await r.json().catch(()=>[]);
+  if(!r.ok)throw Error("تعذر تحميل النتائج. تأكد من صلاحية رمز المدير.");
+  host.innerHTML=rows.length?rows.map((x,i)=>{
+   const date=x.submittedAt?new Date(x.submittedAt).toLocaleString("ar-IQ"):"—";
+   return `<article class="item"><div style="flex:1">
+    <strong>${i+1}. ${esc(x.studentName||"بدون اسم")}</strong>
+    <p>الدرجة: <b>${Number(x.score)||0} / ${Number(x.total)||0}</b> · النسبة: ${Number(x.percent)||0}%</p>
+    <p>${esc(x.department||"")} ${x.stage?"· "+esc(x.stage):""}</p>
+    <p>تاريخ التسليم: ${esc(date)}</p>
+   </div></article>`;
+  }).join(""):"<p class='status'>لا توجد نتائج مسجلة حتى الآن.</p>";
+ }catch(e){host.innerHTML="<p class='status'>"+esc(e.message)+"</p>"}
+}
+$("loadBiologyResults").onclick=loadBiologyResults;
 $("loadGroupReports").onclick=loadGroupReports;
 </script>
 <script>
