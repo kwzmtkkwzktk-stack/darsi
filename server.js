@@ -188,6 +188,12 @@ app.get("/biology-lab.html", (req, res) => {
   res.sendFile(path.join(__dirname, "public", "study.html"));
 });
 
+// رابط بديل للمختبر في حال كان الزر يستخدم مساراً فرعياً.
+app.get("/study/biology-lab", (req, res) => {
+  res.redirect(302, "/biology-lab.html");
+});
+
+
 // لوحات الإدارة
 app.get("/admin", (req, res) => {
   res.redirect("/study-admin.html");
