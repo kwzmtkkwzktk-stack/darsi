@@ -4128,6 +4128,36 @@ async function boot(){
 boot();
 </script>
 
+
+<script>
+/* توجيه زر مختبر الأحياء إلى صفحة الامتحان مباشرة، دون المرور بتسجيل الحضور */
+(function () {
+  function normalizeArabic(value) {
+    return String(value || "")
+      .replace(/[أإآ]/g, "ا")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+  document.addEventListener("click", function (event) {
+    var node = event.target;
+    var clickable = node && node.closest
+      ? node.closest("a,button,[role='button'],[data-go]")
+      : null;
+    if (!clickable) return;
+    var label = normalizeArabic(
+      (clickable.innerText || clickable.textContent || "") + " " +
+      (clickable.getAttribute("aria-label") || "") + " " +
+      (clickable.getAttribute("title") || "")
+    );
+    if (label.includes("مختبر الاحياء")) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      window.location.assign("/biology-lab.html");
+    }
+  }, true);
+})();
+</script>
+
 <script src="/biology-lab.js"></script>
 <script src="https://accounts.google.com/gsi/client" defer></script>
 <script src="/track.js" defer></script>
