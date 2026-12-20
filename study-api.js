@@ -548,63 +548,42 @@ module.exports = function (app, db, express) {
     { q: "إذا كانت العينية 10X والشيئية 40X، فما التكبير الكلي؟", options: ["40 مرة", "100 مرة", "400 مرة", "4000 مرة"], answer: 2 },
     { q: "ما وظيفة الذراع (Arm)؟", options: ["دعامة لحمل المجهر", "تثبيت الشريحة", "تركيز الضوء", "تغيير العدسة"], answer: 0 }
   ];
-  function biologySession(req) {
-    try {
-      const raw = String(req.headers.cookie || "").split(";").map(x => x.trim()).find(x => x.startsWith("darsi_google_session="));
-      if (!raw || !process.env.GOOGLE_SESSION_SECRET) return null;
-      const token = decodeURIComponent(raw.slice("darsi_google_session=".length));
-      const parts = token.split("."), data = parts[0], sig = parts[1];
-      if (!data || !sig) return null;
-      const expected = crypto.createHmac("sha256", process.env.GOOGLE_SESSION_SECRET).update(data).digest();
-      const actual = Buffer.from(sig, "base64url");
-      if (actual.length !== expected.length || !crypto.timingSafeEqual(actual, expected)) return null;
-      const payload = JSON.parse(Buffer.from(data, "base64url").toString("utf8"));
-      return payload.ver === 2 && payload.exp > Date.now() ? payload : null;
-    } catch (_) { return null; }
-  }
-  async function biologyStudent(req) {
-    const session = biologySession(req); if (!session) return null;
-    const database = await db();
-    if (session.provider === "manual") {
-      const x = await database.collection("manual_accounts").findOne({ manualId: session.sub });
-      return x ? { key: "manual:" + session.sub, name: x.name || "", department: x.department || "", stage: x.stage || "" } : null;
-    }
-    const x = await database.collection("google_accounts").findOne({ googleId: session.sub });
-    const profile = x && x.studentProfile || {};
-    return x ? { key: "google:" + session.sub, name: profile.name || x.name || "", department: profile.department || "", stage: profile.stage || "" } : null;
-  }
   app.get("/api/study/biology-lab", async (req, res) => {
     try {
-      const student = await biologyStudent(req); if (!student) return res.status(401).json({ error: "سجّل الدخول أولاً حتى تبدأ الامتحان." });
-      const old = await (await col("st_biology_lab_results")).findOne({ studentKey: student.key });
-      if (old) return res.set("Cache-Control", "no-store").json({ submitted: true, result: { score: old.score, total: old.total, percent: old.percent, review: old.review || [], submitted: true } });
-      res.set("Cache-Control", "no-store").json({ title: "علم الأحياء مختبر", studentName: student.name || "", questions: BIOLOGY_LAB_QUESTIONS.map(({ q, options }) => ({ q, options })) });
+      res.set("Cache-Control", "no-store");
+      const studentId = String(req.query.studentId || "").slice(0, 80);
+      if (studentId) {
+        const old = await (await col("st_biology_lab_results")).findOne({ studentId });
+        if (old) return res.json({ submitted: true, result: { studentName: old.studentName, score: old.score, total: old.total, percent: old.percent, review: old.review || [] } });
+      }
+      res.json({ title: "مختبر الأحياء", questions: BIOLOGY_LAB_QUESTIONS.map(({ q, options }) => ({ q, options })) });
     } catch (e) { fail(res, e); }
   });
   app.post("/api/study/biology-lab/submit", async (req, res) => {
     try {
-      const student = await biologyStudent(req); if (!student) return res.status(401).json({ error: "انتهت جلسة الدخول. سجّل الدخول مجدداً." });
-      const answers = req.body && req.body.answers || {};
-      const studentName = S(req.body && req.body.studentName, 100).replace(/\\s+/g, " ").trim();
-      need(studentName.length >= 2, "اكتب اسمك الكامل قبل التسليم.");
+      const body = req.body || {};
+      const studentName = S(body.studentName, 100).replace(/\s+/g, " ").trim();
+      const studentId = S(body.studentId, 80).trim();
+      need(studentName.length >= 2, "اكتب اسم الطالب بشكل صحيح.");
+      need(/^[a-zA-Z0-9_-]{12,80}$/.test(studentId), "تعذر التحقق من جلسة الامتحان. حدّث الصفحة.");
+      const answers = body.answers || {};
       need(Object.keys(answers).length === BIOLOGY_LAB_QUESTIONS.length, "أجب عن جميع الأسئلة.");
-      for (let i = 0; i < BIOLOGY_LAB_QUESTIONS.length; i++) {
-        need(Number.isInteger(Number(answers[i])) && Number(answers[i]) >= 0 &&
-          Number(answers[i]) < BIOLOGY_LAB_QUESTIONS[i].options.length, "توجد إجابة غير صالحة. أعد المحاولة.");
-      }
-      const score = BIOLOGY_LAB_QUESTIONS.reduce((n, q, i) => n + (Number(answers[i]) === q.answer ? 1 : 0), 0);
-      const total = BIOLOGY_LAB_QUESTIONS.length, percent = Math.round(score / total * 100);
+      const total = BIOLOGY_LAB_QUESTIONS.length;
       const review = BIOLOGY_LAB_QUESTIONS.map((q, i) => ({
         question: q.q,
-        chosen: q.options[Number(answers[i])],
-        correct: q.options[q.answer],
-        isCorrect: Number(answers[i]) === q.answer
+        options: q.options,
+        selected: Number(answers[i]),
+        correct: q.answer,
+        isCorrect: Number(answers[i]) === q.answer,
+        correctText: q.options[q.answer]
       }));
-      const doc = { studentKey: student.key, studentName, department: student.department, stage: student.stage, examName: "علم الأحياء مختبر", score, total, percent, review, submittedAt: new Date() };
+      const score = review.filter(x => x.isCorrect).length;
+      const percent = Math.round(score / total * 100);
+      const doc = { studentId, studentName, examName: "مختبر الأحياء", score, total, percent, review, submittedAt: new Date() };
       const c = await col("st_biology_lab_results");
-      await c.updateOne({ studentKey: student.key }, { $setOnInsert: doc }, { upsert: true });
-      const saved = await c.findOne({ studentKey: student.key });
-      res.set("Cache-Control", "no-store").json({ ok: true, score: saved.score, total: saved.total, percent: saved.percent, review: saved.review || review });
+      await c.updateOne({ studentId }, { $setOnInsert: doc }, { upsert: true });
+      const saved = await c.findOne({ studentId });
+      res.set("Cache-Control", "no-store").json({ ok: true, studentName: saved.studentName, score: saved.score, total: saved.total, percent: saved.percent, review: saved.review || review });
     } catch (e) { fail(res, e); }
   });
 
