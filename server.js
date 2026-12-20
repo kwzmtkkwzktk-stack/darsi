@@ -177,15 +177,14 @@ app.get("/api/health", async (req, res) => {
 
 // الصفحة الرئيسية
 app.get("/", (req, res) => {
-  res.sendFile(
-    path.join(__dirname, "public", "study.html")
-  );
+  res.set("Cache-Control", "no-store");
+  res.sendFile(path.join(__dirname, "public", "biology-lab.html"));
 });
 
-// مختبر الأحياء: يعرض واجهة المنصة نفسها مع مسار مخصص لتشغيل المختبر بعد التحقق من جلسة الطالب.
+// صفحة الطالب الرئيسية مخصصة لمختبر الأحياء فقط.
 app.get("/biology-lab.html", (req, res) => {
   res.set("Cache-Control", "no-store");
-  res.sendFile(path.join(__dirname, "public", "study.html"));
+  res.sendFile(path.join(__dirname, "public", "biology-lab.html"));
 });
 
 // رابط بديل للمختبر في حال كان الزر يستخدم مساراً فرعياً.
