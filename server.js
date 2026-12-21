@@ -175,14 +175,35 @@ app.get("/api/health", async (req, res) => {
   }
 });
 
-// الصفحة الرئيسية: تعرض اختيار مختبر الأحياء أو مختبر العضوية.
-app.get("/", (req, res) => {
-  res.set("Cache-Control", "no-store");
-  res.sendFile(path.join(__dirname, "public", "index.html"));
-});
+// ملفات الواجهة العامة.
+const PUBLIC_DIR = path.resolve(__dirname, "public");
+const HOME_PAGE = path.join(PUBLIC_DIR, "index.html");
 
-// تقديم بقية ملفات الواجهة بعد تعريف المسارات الخاصة.
-app.use(express.static(path.join(__dirname, "public")));
+// الصفحة الرئيسية: نرسل صفحة اختيار المختبرين صراحةً حتى لا يعتمد العرض
+// على فهرسة المجلد أو إعدادات static الافتراضية.
+function sendHomePage(req, res) {
+  res.set({
+    "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate",
+    "Pragma": "no-cache",
+    "Expires": "0",
+    "X-Content-Type-Options": "nosniff"
+  });
+  res.sendFile(HOME_PAGE, { dotfiles: "deny" }, (err) => {
+    if (err) {
+      console.error("HOME_PAGE_SEND_ERROR:", err.message, "Path:", HOME_PAGE);
+      if (!res.headersSent) {
+        res.status(500).type("html").send(
+          '<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>دَرسي</title><body style="font-family:Arial,sans-serif;padding:28px;line-height:2;background:#f4f7fb;color:#173b61"><h2>تعذر تحميل الصفحة الرئيسية</h2><p>ملف واجهة دَرسي غير موجود في مسار التشغيل الصحيح. يرجى مراجعة ملفات النشر.</p></body></html>'
+        );
+      }
+    }
+  });
+}
+app.get("/", sendHomePage);
+app.get("/index.html", sendHomePage);
+
+// تقديم ملفات الواجهة مع تعطيل فهرس المجلد التلقائي.
+app.use(express.static(PUBLIC_DIR, { index: false, fallthrough: true }));
 
 // صفحة الطالب الرئيسية مخصصة لمختبر الأحياء فقط.
 app.get("/biology-lab.html", (req, res) => {
