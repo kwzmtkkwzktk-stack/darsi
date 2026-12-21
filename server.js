@@ -192,12 +192,14 @@ app.get("/study/biology-lab", (req, res) => {
   res.redirect(302, "/biology-lab.html");
 });
 
-
-// صفحة الدراسة للطلاب عبر الرابط /study.
-app.get(["/study", "/study/"], (req, res) => {
+app.get("/organic-lab.html", (req, res) => {
   res.set("Cache-Control", "no-store");
-  res.sendFile(path.join(__dirname, "public", "study.html"));
+  res.sendFile(path.join(__dirname, "public", "organic-lab.html"));
 });
+app.get("/study/organic-lab", (req, res) => {
+  res.redirect(302, "/organic-lab.html");
+});
+
 
 // لوحات الإدارة
 app.get("/admin", (req, res) => {
