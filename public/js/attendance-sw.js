@@ -1,7 +1,7 @@
 
 /* DARSI: Offline attendance + QR library + automatic sync */
 
-const CACHE_NAME = 'darsi-offline-attendance-v11';
+const CACHE_NAME = 'darsi-offline-attendance-v12';
 
 const ATTENDANCE_URL = '/attendance.html';
 
@@ -81,6 +81,10 @@ self.addEventListener('fetch', event => {
   const url = new URL(request.url);
 
   if (url.origin !== self.location.origin) return;
+
+  // لا تتدخل خدمة الحضور في تحميل واجهة دَرسي الرئيسية أو اختيار المختبرات.
+  // تُترك هذه الصفحات للمتصفح والخادم مباشرةً لتجنب عرض نسخة مخزنة قديمة.
+  if (request.mode === 'navigate' && (url.pathname === '/' || url.pathname === '/index.html')) return;
 
   // لا نخزن استجابات API
   if (url.pathname.startsWith('/api/')) return;
