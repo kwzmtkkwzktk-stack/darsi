@@ -587,9 +587,59 @@ module.exports = function (app, db, express) {
     } catch (e) { fail(res, e); }
   });
 
+
+  // مختبر العضوية: أسئلة الأدوات والزجاجيات الظاهرة في ملزمة الطالب.
+  const ORGANIC_LAB_QUESTIONS = [
+    { q: "ما هي أنبوبة الاختبار (Test Tube)؟", options: ["أنبوبة أسطوانية مغلقة من أحد طرفيها وتستخدم في الكشوفات الكيميائية", "أنبوبة مدرجة لقياس أحجام السوائل", "أنبوبة مفتوحة من الطرفين", "أداة لترشيح السوائل"], answer: 0 },
+    { q: "أي نوع من أنابيب الاختبار يتحمل درجات الحرارة العالية عند التسخين المباشر؟", options: ["الزجاج العادي", "البايركس (Pyrex)", "البلاستيك", "أنبوبة الاختبار المدرجة"], answer: 1 },
+    { q: "ما وظيفة حامل أنابيب الاختبار (Test Tube Rack)؟", options: ["قياس درجة الحرارة", "حمل وتثبيت عدة أنابيب اختبار في وقت واحد", "ترشيح المحاليل", "تسخين السوائل مباشرة"], answer: 1 },
+    { q: "ما استخدام الأنبوبة الشعرية (Capillary Tube)؟", options: ["قياس الكتل", "تعيين درجتي الانصهار والغليان للمركبات العضوية", "حفظ المحاليل", "فصل السوائل غير الممتزجة"], answer: 1 },
+    { q: "بماذا تتميز أنبوبة الغليان (Boiling Tube)؟", options: ["أكبر من أنبوبة الاختبار وجدرانها رقيقة", "تحتوي على تدريجات دقيقة", "تستخدم للترشيح بالتفريغ", "تكون مفتوحة من الطرفين"], answer: 0 },
+    { q: "ما وظيفة الأسطوانة المدرجة (Graduated Cylinder)؟", options: ["قياس حجم السوائل والمحاليل الكيميائية", "قياس درجة الانصهار", "تثبيت أنابيب الاختبار", "تسخين المواد الصلبة"], answer: 0 },
+    { q: "كيف تتم قراءة حجم السائل في الأسطوانة المدرجة حسب الملزمة؟", options: ["من أعلى سطح السائل", "بمستوى النظر عند أسفل التقعر (قاع المينسكوس)", "من أسفل الأسطوانة", "من أي زاوية"], answer: 1 },
+    { q: "ما وظيفة الحامل الثلاثي (Tripod)؟", options: ["حمل الدوارق والزجاجيات المختبرية أثناء تسخينها", "قياس حجم السوائل", "ترشيح البلورات", "حفظ العينات"], answer: 0 },
+    { q: "مم يتكون حامل وماسك (Stand and Clamp)؟", options: ["عمود معدني وقاعدة معدنية وماسك", "قمع ودورق فقط", "أنبوبة زجاجية وسدادة", "أسطوانة مدرجة وقاعدة"], answer: 0 },
+    { q: "ما وظيفة الحلقة المعدنية (Support Ring)؟", options: ["حمل الأقماع أو أقمـاع الفصل أثناء الترشيح أو الاستخلاص أو حمل الحاجات أثناء التسخين", "قياس درجة الحرارة", "تحديد حجم السائل", "حفظ المواد الكيميائية"], answer: 0 },
+    { q: "ما الاستخدام الأساسي للقمع (Funnel)؟", options: ["نقل السوائل من دورق إلى آخر والمساعدة في عمليات الترشيح", "قياس درجات الحرارة", "تسخين المحاليل", "قياس الكتل"], answer: 0 },
+    { q: "في أي عملية يستخدم قمع بوخنر (Buchner Funnel)؟", options: ["الترشيح السريع وترشيح البلورات الدقيقة", "التقطير التجزيئي", "قياس حجم السوائل", "تعيين درجة الغليان"], answer: 0 },
+    { q: "بماذا يرتبط دورق بوخنر (Buchner Flask) عادةً؟", options: ["بمضخة لسحب الهواء من داخل الدورق لإحداث ضغط يساعد على سرعة الترشيح", "بميزان إلكتروني", "بمصدر ضوء", "بحامل ثلاثي فقط"], answer: 0 }
+  ];
+  app.get("/api/study/organic-lab", async (req, res) => {
+    try {
+      res.set("Cache-Control", "no-store");
+      const studentId = String(req.query.studentId || "").slice(0, 80);
+      if (studentId) {
+        const old = await (await col("st_organic_lab_results")).findOne({ studentId });
+        if (old) return res.json({ submitted: true, result: { studentName: old.studentName, score: old.score, total: old.total, percent: old.percent, review: old.review || [] } });
+      }
+      res.json({ title: "مختبر العضوية", questions: ORGANIC_LAB_QUESTIONS.map(({ q, options }) => ({ q, options })) });
+    } catch (e) { fail(res, e); }
+  });
+  app.post("/api/study/organic-lab/submit", async (req, res) => {
+    try {
+      const body = req.body || {};
+      const studentName = S(body.studentName, 100).replace(/\s+/g, " ").trim();
+      const studentId = S(body.studentId, 80).trim();
+      need(studentName.length >= 2, "اكتب اسم الطالب بشكل صحيح.");
+      need(/^[a-zA-Z0-9_-]{12,80}$/.test(studentId), "تعذر التحقق من جلسة الامتحان. حدّث الصفحة.");
+      const answers = body.answers || {};
+      need(Object.keys(answers).length === ORGANIC_LAB_QUESTIONS.length, "أجب عن جميع الأسئلة.");
+      const total = ORGANIC_LAB_QUESTIONS.length;
+      const review = ORGANIC_LAB_QUESTIONS.map((q, i) => ({ question: q.q, options: q.options, selected: Number(answers[i]), correct: q.answer, isCorrect: Number(answers[i]) === q.answer, correctText: q.options[q.answer] }));
+      const score = review.filter(x => x.isCorrect).length;
+      const percent = Math.round(score / total * 100);
+      const doc = { studentId, studentName, examName: "مختبر العضوية", score, total, percent, review, submittedAt: new Date() };
+      const c = await col("st_organic_lab_results");
+      await c.updateOne({ studentId }, { $setOnInsert: doc }, { upsert: true });
+      const saved = await c.findOne({ studentId });
+      res.set("Cache-Control", "no-store").json({ ok: true, studentName: saved.studentName, score: saved.score, total: saved.total, percent: saved.percent, review: saved.review || review });
+    } catch (e) { fail(res, e); }
+  });
+
   const A = {
     check: async () => ({ ok: true }),
     "biology-lab.results": async () => (await col("st_biology_lab_results")).find({}).sort({ submittedAt: -1 }).limit(3000).toArray(),
+    "organic-lab.results": async () => (await col("st_organic_lab_results")).find({}).sort({ submittedAt: -1 }).limit(3000).toArray(),
     "registrations.list": async () => {
       const database = await db();
       const [manual, google] = await Promise.all([
