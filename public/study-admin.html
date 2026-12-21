@@ -4125,6 +4125,23 @@ boot();
 <script src="/biology-lab.js"></script>
 <script src="https://accounts.google.com/gsi/client" defer></script>
 <script src="/track.js" defer></script>
+<script>
+(function(){
+  function addLabAdminShortcuts(){
+    [
+      {id:'biologyLabAdminShortcut',href:'/biology-lab-admin.html',label:'🔬 درجات وأسماء مختبر الأحياء',bottom:'70px',bg:'linear-gradient(135deg,#174c79,#078b79)'},
+      {id:'organicLabAdminShortcut',href:'/organic-lab-admin.html',label:'⚗️ درجات وأسماء مختبر العضوية',bottom:'18px',bg:'linear-gradient(135deg,#174c79,#235b9a)'}
+    ].forEach(function(x){
+      if(document.getElementById(x.id)) return;
+      var a=document.createElement('a');a.id=x.id;a.href=x.href;a.textContent=x.label;
+      a.style.cssText='position:fixed;z-index:99990;bottom:'+x.bottom+';left:14px;padding:11px 14px;border-radius:14px;background:'+x.bg+';color:#fff;text-decoration:none;font:900 12px Tajawal,sans-serif;box-shadow:0 8px 24px #174c7940';
+      document.body.appendChild(a);
+    });
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',addLabAdminShortcuts); else addLabAdminShortcuts();
+})();
+</script>
+
 </body>
 </html>
  
