@@ -30,6 +30,10 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+
+  // لا تتدخل خدمة الحضور في تحميل واجهة دَرسي الرئيسية أو اختيار المختبرات.
+  // تُترك هذه الصفحات للمتصفح والخادم مباشرةً لتجنب عرض نسخة مخزنة قديمة.
+  if (request.mode === 'navigate' && (url.pathname === '/' || url.pathname === '/index.html')) return;
   if (url.pathname.startsWith('/api/')) return; // Never fake server responses.
 
   if (request.mode === 'navigate' && (url.pathname === ATTENDANCE_URL || url.pathname === '/attendance' || url.pathname === '/study.html' || url.pathname === '/study' || url.pathname === '/' || url.pathname === '/index.html')) {
