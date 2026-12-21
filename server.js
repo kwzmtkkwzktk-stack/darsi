@@ -9,7 +9,7 @@ const app = express();
 
 // إعدادات الموقع — تم إصلاح الخطأ هنا
 app.use(express.json({ limit: "15mb" }));
-app.use(express.static(path.join(__dirname, "public")));
+
 
 let client;
 let dbPromise;
@@ -175,11 +175,14 @@ app.get("/api/health", async (req, res) => {
   }
 });
 
-// الصفحة الرئيسية
+// الصفحة الرئيسية: تعرض اختيار مختبر الأحياء أو مختبر العضوية.
 app.get("/", (req, res) => {
   res.set("Cache-Control", "no-store");
-  res.sendFile(path.join(__dirname, "public", "biology-lab.html"));
+  res.sendFile(path.join(__dirname, "public", "index.html"));
 });
+
+// تقديم بقية ملفات الواجهة بعد تعريف المسارات الخاصة.
+app.use(express.static(path.join(__dirname, "public")));
 
 // صفحة الطالب الرئيسية مخصصة لمختبر الأحياء فقط.
 app.get("/biology-lab.html", (req, res) => {
