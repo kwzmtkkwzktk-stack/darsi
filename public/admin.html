@@ -87,6 +87,11 @@ a{color:#126b58}
 <div class="actions"><button type="button" id="loadBiologyResults">عرض / تحديث النتائج</button></div>
 <div id="biologyResultsList"><p class="status">اضغط عرض النتائج لعرض أسماء الطلاب ودرجاتهم.</p></div>
 </div>
+<div class="panel">
+<h2 class="section-title">📚 نتائج امتحان اللغة العربية</h2>
+<div class="actions"><button type="button" id="loadArabicResults">عرض / تحديث النتائج</button></div>
+<div id="arabicResultsList"></div>
+</div>
 <div class="panel" id="groupReportsPanel">
 <h2 class="section-title">🚩 بلاغات رسائل المجموعات</h2>
 <p class="status">تظهر هنا الرسائل التي أبلغ عنها الطلاب، ويمكنك حظر صاحب الرسالة من المجموعة أو تجاهل البلاغ.</p>
@@ -156,6 +161,16 @@ async function loadBiologyResults(){
  }catch(e){host.innerHTML="<p class='status'>"+esc(e.message)+"</p>"}
 }
 $("loadBiologyResults").onclick=loadBiologyResults;
+$("loadArabicResults").onclick=async function(){
+ const host=$("arabicResultsList");
+ host.innerHTML="<p class='status'>جارٍ التحميل...</p>";
+ try{
+  const r=await fetch("/api/study/admin",{method:"POST",headers:{"Content-Type":"application/json","x-admin":password},body:JSON.stringify({action:"arabic-exam.results"})});
+  if(!r.ok)throw Error("تعذر تحميل النتائج. تأكد من رمز المدير.");
+  const rows=await r.json();
+  host.innerHTML=rows.length?rows.map((x,i)=>`<article class="item"><div style="flex:1"><strong>${i+1}. ${esc(x.studentName)}</strong><p>الدرجة: <b>${Number(x.score)||0} / ${Number(x.total)||0}</b> · النسبة: ${Number(x.percent)||0}%</p><p>تاريخ التسليم: ${esc(new Date(x.submittedAt).toLocaleString("ar-IQ"))}</p></div></article>`).join(""):"<p class='status'>لا توجد نتائج حتى الآن.</p>";
+ }catch(e){host.innerHTML="<p class='status'>"+esc(e.message)+"</p>"}
+};
 $("loadGroupReports").onclick=loadGroupReports;
 </script>
 <script>
