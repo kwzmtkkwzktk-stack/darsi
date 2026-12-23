@@ -5,10 +5,17 @@ const bcrypt = require('bcryptjs');
 const crypto = require('crypto');
 const jwt = require('jsonwebtoken');
 const path = require('path');
+const multer = require('multer');
+const { GridFSBucket, ObjectId } = require('mongodb');
 
 const app = express();
 app.disable('x-powered-by');
 app.use(express.json({ limit: '30kb' }));
+const bookletUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 30 * 1024 * 1024, files: 1 }, fileFilter: (req, file, cb) => {
+  const allowed = ['application/pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'application/msword'];
+  if (!allowed.includes(file.mimetype)) return cb(new Error('يسمح فقط بملفات PDF أو Word.'));
+  cb(null, true);
+} });
 app.use(express.static(__dirname, { extensions: ['html'] }));
 
 const PORT = process.env.PORT || 10000;
@@ -256,27 +263,69 @@ app.get('/api/admin/booklets', adminPanelAuth, async (req, res) => {
     noCache(res); res.json({ booklets });
   } catch (e) { console.error('Admin load booklets failed:', e.message); sendError(res, 500, 'تعذر تحميل الملازم.'); }
 });
-app.post('/api/admin/booklets', adminPanelAuth, async (req, res) => {
+app.post('/api/admin/booklets', adminPanelAuth, (req, res, next) => {
+  bookletUpload.single('file')(req, res, err => {
+    if (err) return sendError(res, err.code === 'LIMIT_FILE_SIZE' ? 413 : 400, err.message || 'تعذر قراءة الملف.');
+    next();
+  });
+}, async (req, res) => {
+  let uploadedId = null;
   try {
     const title = String(req.body?.title || '').trim().slice(0, 180);
     const subject = String(req.body?.subject || '').trim().slice(0, 120);
     const stage = String(req.body?.stage || '').trim().slice(0, 120);
     const description = String(req.body?.description || '').trim().slice(0, 1000);
-    const url = String(req.body?.url || '').trim().slice(0, 2000);
+    const externalUrl = String(req.body?.url || '').trim().slice(0, 2000);
     if (title.length < 2) return sendError(res, 400, 'اكتب اسم الملزمة.');
-    let parsed; try { parsed = new URL(url); } catch { return sendError(res, 400, 'أدخل رابطاً صحيحاً للملزمة.'); }
-    if (!['http:', 'https:'].includes(parsed.protocol)) return sendError(res, 400, 'الرابط يجب أن يبدأ بـ https أو http.');
-    const doc = { title, subject, stage, description, url: parsed.toString(), createdAt: new Date() };
+    if (!req.file && !externalUrl) return sendError(res, 400, 'ارفع ملف الملزمة أو أدخل رابطاً.');
+    let url = externalUrl;
+    if (req.file) {
+      const bucket = new GridFSBucket(db, { bucketName: 'study_booklet_files' });
+      uploadedId = new ObjectId();
+      await new Promise((resolve, reject) => {
+        const stream = bucket.openUploadStreamWithId(uploadedId, req.file.originalname, {
+          contentType: req.file.mimetype,
+          metadata: { title, uploadedAt: new Date() }
+        });
+        stream.on('error', reject);
+        stream.on('finish', resolve);
+        stream.end(req.file.buffer);
+      });
+      url = `/api/booklets/file/${uploadedId.toString()}`;
+    } else {
+      let parsed; try { parsed = new URL(externalUrl); } catch { return sendError(res, 400, 'أدخل رابطاً صحيحاً للملزمة.'); }
+      if (!['http:', 'https:'].includes(parsed.protocol)) return sendError(res, 400, 'الرابط يجب أن يبدأ بـ https أو http.');
+      url = parsed.toString();
+    }
+    const doc = { title, subject, stage, description, url, fileId: uploadedId ? uploadedId.toString() : null, fileName: req.file?.originalname || null, fileType: req.file?.mimetype || null, createdAt: new Date() };
     const result = await db.collection('study_booklets').insertOne(doc);
     noCache(res); res.status(201).json({ message: 'تمت إضافة الملزمة بنجاح.', booklet: { ...doc, _id: result.insertedId } });
-  } catch (e) { console.error('Add booklet failed:', e.message); sendError(res, 500, 'تعذرت إضافة الملزمة.'); }
+  } catch (e) {
+    if (uploadedId) { try { await new GridFSBucket(db, { bucketName: 'study_booklet_files' }).delete(uploadedId); } catch {} }
+    console.error('Add booklet failed:', e.message); sendError(res, 500, 'تعذرت إضافة الملزمة.');
+  }
+});
+app.get('/api/booklets/file/:id', auth, async (req, res) => {
+  try {
+    if (!ObjectId.isValid(req.params.id)) return sendError(res, 400, 'معرّف الملف غير صحيح.');
+    const bucket = new GridFSBucket(db, { bucketName: 'study_booklet_files' });
+    const file = await db.collection('study_booklet_files.files').findOne({ _id: new ObjectId(req.params.id) });
+    if (!file) return sendError(res, 404, 'الملف غير موجود.');
+    noCache(res);
+    res.set('Content-Type', file.contentType || 'application/octet-stream');
+    res.set('Content-Disposition', `inline; filename*=UTF-8''${encodeURIComponent(file.filename || 'booklet')}`);
+    bucket.openDownloadStream(file._id).on('error', err => { if (!res.headersSent) sendError(res, 500, 'تعذر فتح الملف.'); else res.destroy(err); }).pipe(res);
+  } catch (e) { console.error('Booklet file read failed:', e.message); sendError(res, 500, 'تعذر فتح الملف.'); }
 });
 app.delete('/api/admin/booklets/:id', adminPanelAuth, async (req, res) => {
   try {
-    const { ObjectId } = require('mongodb');
     if (!ObjectId.isValid(req.params.id)) return sendError(res, 400, 'معرّف الملزمة غير صحيح.');
-    const result = await db.collection('study_booklets').deleteOne({ _id: new ObjectId(req.params.id) });
-    if (!result.deletedCount) return sendError(res, 404, 'الملزمة غير موجودة.');
+    const result = await db.collection('study_booklets').findOneAndDelete({ _id: new ObjectId(req.params.id) });
+    const deleted = result?.value || result;
+    if (!deleted) return sendError(res, 404, 'الملزمة غير موجودة.');
+    if (deleted.fileId && ObjectId.isValid(deleted.fileId)) {
+      try { await new GridFSBucket(db, { bucketName: 'study_booklet_files' }).delete(new ObjectId(deleted.fileId)); } catch (e) { console.error('Booklet file delete failed:', e.message); }
+    }
     noCache(res); res.json({ message: 'تم حذف الملزمة.' });
   } catch (e) { console.error('Delete booklet failed:', e.message); sendError(res, 500, 'تعذر حذف الملزمة.'); }
 });
