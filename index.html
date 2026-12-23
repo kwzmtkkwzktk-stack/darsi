@@ -1,148 +1,27 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#f4f7fb">
-  <title>تسجيل الدخول وإنشاء حساب</title>
-  <style>
-    *{box-sizing:border-box}
-    :root{--ink:#182230;--muted:#718096;--line:rgba(148,163,184,.28);--accent:#536dfe;--accent2:#7c5cff}
-    body{
-      margin:0;min-height:100vh;display:grid;place-items:center;padding:28px 16px;
-      font-family:Tahoma,Arial,sans-serif;color:var(--ink);
-      background:
-        radial-gradient(circle at 15% 18%,rgba(99,102,241,.13),transparent 32%),
-        radial-gradient(circle at 88% 82%,rgba(14,165,233,.12),transparent 30%),
-        linear-gradient(135deg,#f8fbff,#eef3f9);
-    }
-    .wrap{width:min(100%,980px);display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:stretch}
-    .intro{
-      border:1px solid rgba(255,255,255,.9);border-radius:28px;padding:42px;
-      background:rgba(255,255,255,.42);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
-      box-shadow:0 18px 55px rgba(31,52,86,.08);display:flex;flex-direction:column;justify-content:center
-    }
-    .mark{width:58px;height:58px;border-radius:18px;background:rgba(83,109,254,.11);color:var(--accent);display:grid;place-items:center;font-size:27px;font-weight:bold;margin-bottom:26px}
-    .intro h1{font-size:clamp(28px,4vw,42px);line-height:1.4;margin:0 0 14px}
-    .intro p{color:var(--muted);font-size:15px;line-height:2;margin:0}
-    .dots{display:flex;gap:8px;margin-top:34px}.dots i{width:8px;height:8px;border-radius:50%;background:#b8c4d8}.dots i:first-child{background:var(--accent);width:24px;border-radius:10px}
-    .panel{
-      border:1px solid rgba(255,255,255,.95);border-radius:28px;padding:38px;
-      background:rgba(255,255,255,.72);backdrop-filter:blur(26px);-webkit-backdrop-filter:blur(26px);
-      box-shadow:0 22px 65px rgba(31,52,86,.11)
-    }
-    .panel h2{font-size:27px;margin:0 0 8px}.sub{color:var(--muted);font-size:14px;margin:0 0 25px;line-height:1.8}
-    .tabs{display:grid;grid-template-columns:1fr 1fr;padding:5px;border-radius:14px;background:rgba(226,232,240,.65);margin-bottom:24px}
-    .tab{border:0;background:transparent;padding:12px;border-radius:10px;font:inherit;color:#64748b;cursor:pointer}
-    .tab.active{background:rgba(255,255,255,.95);color:var(--accent);box-shadow:0 3px 12px rgba(31,52,86,.08);font-weight:bold}
-    .field{margin-bottom:16px}.field label{display:block;font-size:13px;font-weight:bold;margin-bottom:8px;color:#344256}
-    .field input{width:100%;height:49px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.78);padding:0 14px;font:inherit;font-size:14px;outline:none;transition:.2s}
-    .field input:focus{border-color:#8797ff;box-shadow:0 0 0 4px rgba(83,109,254,.10)}
-    .field input::placeholder{color:#a0aaba}
-    .rowline{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:4px 0 20px;font-size:13px;color:var(--muted)}
-    .remember{display:flex;align-items:center;gap:7px}.remember input{accent-color:var(--accent)}
-    a{color:var(--accent);text-decoration:none}
-    .submit{width:100%;height:51px;border:0;border-radius:13px;color:white;font:inherit;font-weight:bold;cursor:pointer;background:linear-gradient(110deg,var(--accent),var(--accent2));box-shadow:0 10px 22px rgba(83,109,254,.22);transition:transform .2s,filter .2s}
-    .submit:hover{transform:translateY(-1px);filter:brightness(1.04)}
-    .notice{display:none;margin-top:15px;padding:12px;border-radius:11px;background:rgba(245,158,11,.10);color:#946200;font-size:12px;line-height:1.8}
-    .fine{font-size:12px;color:#9aa5b5;text-align:center;margin:19px 0 0;line-height:1.8}
-    .hidden{display:none}
-    @media(max-width:760px){.wrap{grid-template-columns:1fr;max-width:470px}.intro{display:none}.panel{padding:29px 23px}.panel h2{font-size:25px}}
-  </style>
-</head>
-<body>
-  <main class="wrap">
-    <section class="intro">
-      <div class="mark">✦</div>
-      <h1>مرحباً بك<br>في مساحتك الرقمية</h1>
-      <p>واجهة بسيطة وأنيقة تمنح المستخدم تجربة دخول وإنشاء حساب واضحة وسهلة، بتصميم أبيض شفاف يناسب مختلف أنواع المشاريع.</p>
-      <div class="dots"><i></i><i></i><i></i></div>
-    </section>
-
-    <section class="panel">
-      <h2 id="heading">تسجيل الدخول</h2>
-      <p class="sub" id="subtitle">أدخل بياناتك للمتابعة إلى حسابك.</p>
-
-      <div class="tabs" role="tablist" aria-label="نوع العملية">
-        <button class="tab active" id="loginTab" type="button">تسجيل الدخول</button>
-        <button class="tab" id="signupTab" type="button">إنشاء حساب</button>
-      </div>
-
-      <form id="authForm">
-        <div class="field hidden" id="nameField">
-          <label for="fullName">الاسم الكامل</label>
-          <input id="fullName" name="fullName" type="text" placeholder="اكتب اسمك الكامل" autocomplete="name">
-        </div>
-        <div class="field">
-          <label for="email">البريد الإلكتروني</label>
-          <input id="email" name="email" type="email" placeholder="name@example.com" autocomplete="email" required>
-        </div>
-        <div class="field">
-          <label for="password">كلمة المرور</label>
-          <input id="password" name="password" type="password" placeholder="أدخل كلمة المرور" minlength="6" autocomplete="current-password" required>
-        </div>
-        <div class="field hidden" id="confirmField">
-          <label for="confirmPassword">تأكيد كلمة المرور</label>
-          <input id="confirmPassword" name="confirmPassword" type="password" placeholder="أعد كتابة كلمة المرور" minlength="6" autocomplete="new-password">
-        </div>
-        <div class="rowline" id="loginOptions">
-          <label class="remember"><input type="checkbox" name="remember"> تذكرني</label>
-          <a href="#" id="forgot">نسيت كلمة المرور؟</a>
-        </div>
-        <button class="submit" id="submitBtn" type="submit">دخول إلى الحساب</button>
-        <div class="notice" id="notice">هذه واجهة أمامية فقط. لتفعيل الدخول وإنشاء الحساب فعلياً، يجب ربطها بخدمة مصادقة وقاعدة بيانات مثل Firebase أو Supabase أو خادم مشروعك.</div>
-        <p class="fine" id="finePrint">بالمتابعة، أنت توافق على شروط الاستخدام وسياسة الخصوصية.</p>
-      </form>
-    </section>
-  </main>
-  <script>
-    const loginTab=document.getElementById('loginTab');
-    const signupTab=document.getElementById('signupTab');
-    const heading=document.getElementById('heading');
-    const subtitle=document.getElementById('subtitle');
-    const nameField=document.getElementById('nameField');
-    const confirmField=document.getElementById('confirmField');
-    const loginOptions=document.getElementById('loginOptions');
-    const submitBtn=document.getElementById('submitBtn');
-    const password=document.getElementById('password');
-    const confirmPassword=document.getElementById('confirmPassword');
-    const notice=document.getElementById('notice');
-    const finePrint=document.getElementById('finePrint');
-    let mode='login';
-
-    function setMode(next){
-      mode=next;
-      const signup=mode==='signup';
-      loginTab.classList.toggle('active',!signup);
-      signupTab.classList.toggle('active',signup);
-      nameField.classList.toggle('hidden',!signup);
-      confirmField.classList.toggle('hidden',!signup);
-      loginOptions.classList.toggle('hidden',signup);
-      heading.textContent=signup?'إنشاء حساب جديد':'تسجيل الدخول';
-      subtitle.textContent=signup?'أنشئ حسابك وابدأ باستخدام المنصة.':'أدخل بياناتك للمتابعة إلى حسابك.';
-      submitBtn.textContent=signup?'إنشاء الحساب':'دخول إلى الحساب';
-      password.autocomplete=signup?'new-password':'current-password';
-      document.getElementById('fullName').required=signup;
-      confirmPassword.required=signup;
-      notice.style.display='none';
-      finePrint.textContent=signup?'بإنشاء الحساب، أنت توافق على شروط الاستخدام وسياسة الخصوصية.':'بالمتابعة، أنت توافق على شروط الاستخدام وسياسة الخصوصية.';
-    }
-    loginTab.addEventListener('click',()=>setMode('login'));
-    signupTab.addEventListener('click',()=>setMode('signup'));
-    document.getElementById('authForm').addEventListener('submit',e=>{
-      e.preventDefault();
-      if(mode==='signup' && password.value!==confirmPassword.value){
-        notice.textContent='كلمتا المرور غير متطابقتين. تأكد من كتابتهما بشكل صحيح.';
-        notice.style.display='block';return;
-      }
-      notice.textContent='تم التحقق من الحقول شكلياً. هذه واجهة أمامية فقط؛ اربطها بخدمة مصادقة لتفعيل الحسابات فعلياً.';
-      notice.style.display='block';
-    });
-    document.getElementById('forgot').addEventListener('click',e=>{
-      e.preventDefault();
-      notice.textContent='ميزة استعادة كلمة المرور تحتاج إلى ربط بخدمة المصادقة.';
-      notice.style.display='block';
-    });
-  </script>
-</body>
-</html>
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f4f7fb"><title>بوابة ابن الهيثم | تسجيل الدخول</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;font-family:Tahoma,Arial;background:radial-gradient(circle at 12% 15%,#dfe7ff,transparent 35%),linear-gradient(135deg,#f8fbff,#edf2f8);color:#17243b}.wrap{width:min(100%,940px);display:grid;grid-template-columns:1fr 1fr;gap:20px}.intro,.panel{border:1px solid #ffffffd9;border-radius:26px;background:#ffffffa8;backdrop-filter:blur(22px);box-shadow:0 18px 55px #1f345614;padding:38px}.intro{display:flex;flex-direction:column;justify-content:center}.mark{width:58px;height:58px;border-radius:18px;background:#e8edff;color:#405bd2;display:grid;place-items:center;font-size:27px;margin-bottom:24px}.intro h1{font-size:32px;line-height:1.5;margin:0 0 12px}.intro p,.sub{color:#718096;font-size:13px;line-height:2}.panel h2{font-size:25px;margin:0 0 8px}.tabs{display:grid;grid-template-columns:1fr 1fr;background:#e9eef6;padding:4px;border-radius:12px;margin:20px 0}.tab{border:0;background:transparent;padding:11px;border-radius:9px;color:#64748b}.tab.active{background:white;color:#435ee0;font-weight:bold;box-shadow:0 2px 8px #243b6510}.field{margin:13px 0}.field label{display:block;font-size:12px;font-weight:bold;margin-bottom:7px}.field input,.field select{width:100%;height:47px;border:1px solid #dce3ee;border-radius:11px;padding:0 12px;background:#ffffffd9;font:inherit;font-size:13px;outline:none}.field input:focus,.field select:focus{border-color:#8797ff;box-shadow:0 0 0 3px #536dfe16}.submit{width:100%;height:49px;border:0;border-radius:12px;color:white;background:linear-gradient(110deg,#536dfe,#7c5cff);font-weight:bold;margin-top:8px}.notice{display:none;padding:11px;border-radius:10px;background:#fff4df;color:#865b0b;font-size:12px;line-height:1.8;margin-top:13px}.notice.error{background:#fff0f0;color:#a22}.notice.ok{background:#eaf8f1;color:#176b4b}.small{text-align:center;font-size:11px;color:#8995a8;line-height:1.8;margin-top:15px}.hidden{display:none}@media(max-width:720px){.wrap{grid-template-columns:1fr;max-width:450px}.intro{display:none}.panel{padding:27px 22px}}
+</style></head><body><main class="wrap"><section class="intro"><div class="mark">هـ</div><h1>بوابة كلية التربية<br>ابن الهيثم</h1><p>جامعة بغداد<br>منصة موحدة للطلبة والتدريسيين لمتابعة الخدمات والمواد والأنشطة الجامعية.</p></section>
+<section class="panel"><h2 id="heading">تسجيل الدخول</h2><p class="sub" id="subtitle">أدخل بريدك الإلكتروني وكلمة المرور.</p><div class="tabs"><button class="tab active" id="loginTab" type="button">دخول</button><button class="tab" id="signupTab" type="button">إنشاء حساب</button></div>
+<form id="authForm"><div class="field hidden" id="nameField"><label>الاسم الكامل</label><input id="fullName" autocomplete="name" placeholder="الاسم الثلاثي أو الكامل"></div>
+<div class="field hidden" id="typeField"><label>نوع الحساب</label><select id="accountType"><option value="student">طالب</option><option value="teacher">تدريسي</option></select></div>
+<div class="field"><label>البريد الإلكتروني</label><input id="email" type="email" required autocomplete="email" placeholder="name@example.com"></div>
+<div class="field"><label>كلمة المرور</label><input id="password" type="password" required minlength="6" autocomplete="current-password" placeholder="6 أحرف أو أكثر"></div>
+<div class="field hidden" id="confirmField"><label>تأكيد كلمة المرور</label><input id="confirmPassword" type="password" minlength="6" placeholder="أعد كتابة كلمة المرور"></div>
+<button class="submit" id="submitBtn">دخول إلى المنصة</button><div class="notice" id="notice" role="status"></div></form><p class="small">الحسابات الجديدة تحتاج موافقة إدارة المنصة قبل الوصول إلى الخدمات.<br>لا يمكن إنشاء حساب إدارة من صفحة التسجيل.</p></section></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script>
+<script>
+const $=id=>document.getElementById(id);let mode='login',client=null;
+function msg(t,kind=''){ $('notice').textContent=t;$('notice').className='notice '+kind;$('notice').style.display='block';}
+function setMode(m){mode=m;let s=m==='signup';$('loginTab').classList.toggle('active',!s);$('signupTab').classList.toggle('active',s);['nameField','typeField','confirmField'].forEach(id=>$(id).classList.toggle('hidden',!s));$('heading').textContent=s?'إنشاء حساب جديد':'تسجيل الدخول';$('subtitle').textContent=s?'أنشئ حساب طالب أو تدريسي. الحساب ينتظر موافقة الإدارة.':'أدخل بريدك الإلكتروني وكلمة المرور.';$('submitBtn').textContent=s?'إرسال طلب إنشاء الحساب':'دخول إلى المنصة';$('confirmPassword').required=s;$('fullName').required=s;$('notice').style.display='none';}
+$('loginTab').onclick=()=>setMode('login');$('signupTab').onclick=()=>setMode('signup');
+function ready(){if(!window.supabase||!window.SUPABASE_URL||window.SUPABASE_URL.includes('YOUR-PROJECT')||!window.SUPABASE_ANON_KEY||window.SUPABASE_ANON_KEY.includes('YOUR-SUPABASE'))return false;client=window.supabase.createClient(window.SUPABASE_URL,window.SUPABASE_ANON_KEY);return true;}
+$('authForm').addEventListener('submit',async e=>{e.preventDefault();if(!ready()){msg('أكمل إعداد Supabase أولاً داخل ملف supabase-config.js ثم أعد النشر.','error');return;}
+let email=$('email').value.trim(),password=$('password').value;
+$('submitBtn').disabled=true;$('submitBtn').textContent='يرجى الانتظار...';
+try{if(mode==='signup'){if(password!==$('confirmPassword').value)throw Error('كلمتا المرور غير متطابقتين.');let {data,error}=await client.auth.signUp({email,password,options:{data:{full_name:$('fullName').value.trim(),account_type:$('accountType').value}}});if(error)throw error;msg('تم إرسال طلب إنشاء الحساب. تحقق من بريدك إذا طُلب تأكيده، وانتظر موافقة الإدارة.','ok');}
+else{let {data,error}=await client.auth.signInWithPassword({email,password});if(error)throw error;let {data:profile,error:pe}=await client.from('profiles').select('full_name,account_type,status').eq('id',data.user.id).single();if(pe)throw pe;if(profile.status!=='approved'){await client.auth.signOut();throw Error('حسابك قيد انتظار موافقة الإدارة أو غير مفعل.');}sessionStorage.setItem('studentProfile',JSON.stringify(profile));location.href='ibn_alhaytham_student_portal.html';}}
+catch(err){msg(err.message||'حدث خطأ. حاول مرة أخرى.','error');}
+finally{$('submitBtn').disabled=false;$('submitBtn').textContent=mode==='signup'?'إرسال طلب إنشاء الحساب':'دخول إلى المنصة';}});
+</script></body></html>
