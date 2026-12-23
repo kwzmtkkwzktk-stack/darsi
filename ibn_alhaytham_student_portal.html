@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101d3b">
+<title>بوابة طالب ابن الهيثم | جامعة بغداد</title>
+<style>
+:root{--navy:#101d3b;--navy2:#182b52;--blue:#315bdc;--cyan:#22b8cf;--gold:#e5b85c;--bg:#f3f6fb;--ink:#17243b;--muted:#7b879b;--line:#e8edf5;--white:#fff;--green:#1ca678;--shadow:0 12px 35px rgba(24,43,82,.08)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,Arial,sans-serif}button,input,textarea{font:inherit}button{cursor:pointer}
+.app{min-height:100vh;display:grid;grid-template-columns:260px minmax(0,1fr)}
+.sidebar{background:linear-gradient(180deg,var(--navy),#14284e);color:#fff;padding:24px 17px;position:sticky;top:0;height:100vh;overflow:auto}
+.brand{display:flex;align-items:center;gap:12px;padding:4px 8px 25px;border-bottom:1px solid #ffffff1c}
+.logo{width:48px;height:48px;border-radius:15px;background:linear-gradient(135deg,var(--gold),#fff0c7);display:grid;place-items:center;color:var(--navy);font-size:23px;font-weight:bold}
+.brand strong{display:block;font-size:15px}.brand small{color:#b9c7df;font-size:11px;display:block;margin-top:5px}
+.nav-title{font-size:10px;color:#90a2c4;margin:25px 10px 9px}
+.nav{display:grid;gap:5px}.nav button{width:100%;border:0;color:#cbd5e6;background:transparent;text-align:right;padding:12px 13px;border-radius:11px;display:flex;align-items:center;gap:12px;font-size:13px}
+.nav button:hover,.nav button.active{background:#ffffff17;color:#fff}.nav button.active{box-shadow:inset -3px 0 var(--gold)}
+.nav .ico{width:20px;text-align:center;font-size:16px}
+.sidebar-foot{margin-top:30px;padding:15px;border-radius:14px;background:#ffffff10;color:#c8d5e9;font-size:11px;line-height:1.9}
+.main{min-width:0}.topbar{height:76px;background:#ffffffd9;backdrop-filter:blur(12px);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 30px;position:sticky;top:0;z-index:5}
+.top-left{display:flex;align-items:center;gap:12px}.menu-btn{display:none;border:0;background:#eef2fb;border-radius:10px;padding:9px 12px}
+.search{width:min(340px,36vw);position:relative}.search input{width:100%;border:1px solid var(--line);border-radius:12px;padding:11px 40px 11px 12px;background:#f8faff;outline:none;font-size:12px}.search span{position:absolute;right:14px;top:10px;color:var(--muted)}
+.top-actions{display:flex;align-items:center;gap:13px}.icon-btn{width:38px;height:38px;border:1px solid var(--line);background:white;border-radius:12px;color:#596780;position:relative}.dot{position:absolute;width:7px;height:7px;border-radius:50%;background:#ef6464;top:7px;left:8px}.profile{display:flex;align-items:center;gap:9px}.avatar{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#e4ebff;color:var(--blue);font-weight:bold}.profile b{font-size:12px}.profile small{display:block;color:var(--muted);font-size:10px;margin-top:4px}
+.content{padding:27px 30px 45px;max-width:1500px;margin:auto}.welcome{display:flex;align-items:center;justify-content:space-between;gap:20px;background:linear-gradient(110deg,#15284f,#294b91);border-radius:20px;padding:25px 28px;color:white;position:relative;overflow:hidden;box-shadow:var(--shadow)}
+.welcome:after{content:"";position:absolute;width:250px;height:250px;border:1px solid #ffffff20;border-radius:50%;left:10%;top:-150px;box-shadow:0 0 0 35px #ffffff08,0 0 0 70px #ffffff06}
+.welcome h1{font-size:22px;margin:0 0 10px}.welcome p{color:#d4def0;font-size:12px;margin:0;line-height:1.8}.welcome .date{font-size:11px;color:#d5e0f5;margin-top:14px}.welcome .welcome-mark{font-size:55px;opacity:.9;z-index:1}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin:27px 0 14px}.section-head h2{font-size:16px;margin:0}.section-head small{font-size:11px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.stat{background:white;border:1px solid var(--line);border-radius:16px;padding:17px;box-shadow:0 4px 18px #243b6508}.stat-top{display:flex;justify-content:space-between;align-items:center}.stat-icon{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:#edf2ff;color:var(--blue);font-size:18px}.stat small{font-size:11px;color:var(--muted)}.stat strong{font-size:23px;display:block;margin-top:13px}.stat em{font-size:10px;color:var(--green);font-style:normal}
+.grid-main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(270px,1fr);gap:16px;margin-top:18px}.card{background:white;border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 4px 18px #243b6508;min-width:0}.card-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}.card-title h3{font-size:14px;margin:0}.link-btn{border:0;background:transparent;color:var(--blue);font-size:11px}
+.schedule{display:grid;gap:10px}.class-row{display:grid;grid-template-columns:64px 4px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 7px;border-bottom:1px solid #f0f2f7}.class-row:last-child{border:0}.class-time{font-size:11px;color:var(--muted);line-height:1.8}.class-bar{height:38px;border-radius:8px;background:var(--blue)}.class-info b{font-size:12px}.class-info small{display:block;color:var(--muted);font-size:10px;margin-top:5px}.room{font-size:10px;color:#65748b;background:#f3f6fb;padding:7px 9px;border-radius:8px}
+.notice-list{display:grid;gap:13px}.notice-item{display:flex;gap:11px;align-items:flex-start}.notice-icon{width:34px;height:34px;flex:none;border-radius:10px;background:#fff6e5;color:#b7801d;display:grid;place-items:center}.notice-item b{font-size:11px}.notice-item p{font-size:10px;color:var(--muted);line-height:1.7;margin:5px 0 0}
+.ai-card{margin-top:17px;background:linear-gradient(120deg,#eef3ff,#f7f9ff);border:1px solid #dfe7ff;border-radius:17px;padding:18px;display:flex;align-items:center;justify-content:space-between;gap:15px}.ai-left{display:flex;align-items:center;gap:13px}.ai-logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#526ff1,#8a64e8);color:white;display:grid;place-items:center;font-size:22px}.ai-card b{font-size:13px}.ai-card p{font-size:10px;color:var(--muted);margin:5px 0 0;line-height:1.7}.primary{border:0;border-radius:10px;background:var(--blue);color:white;padding:11px 16px;font-size:11px;white-space:nowrap}
+.lower-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:17px}.progress-line{height:8px;border-radius:10px;background:#edf1f7;overflow:hidden;margin-top:10px}.progress-line i{display:block;height:100%;width:72%;background:linear-gradient(90deg,var(--blue),#5c9df4);border-radius:10px}.course{padding:12px 0;border-bottom:1px solid #f0f2f7}.course:last-child{border:0}.course-head{display:flex;justify-content:space-between;gap:10px}.course b{font-size:11px}.course small{font-size:10px;color:var(--muted)}
+.page{display:none}.page.active{display:block}.page-placeholder{background:#fff;border:1px solid var(--line);border-radius:17px;padding:28px;min-height:300px}.page-placeholder h2{margin-top:0;font-size:19px}.page-placeholder p{font-size:13px;color:var(--muted);line-height:2}
+.chat-fab{position:fixed;bottom:23px;left:24px;width:56px;height:56px;border:0;border-radius:18px;background:linear-gradient(135deg,#526ff1,#805ee8);color:white;font-size:24px;box-shadow:0 12px 30px #526ff155;z-index:8}
+.chatbox{display:none;position:fixed;left:24px;bottom:91px;width:min(360px,calc(100vw - 32px));height:470px;background:white;border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 60px #15284f30;z-index:9;overflow:hidden;flex-direction:column}.chatbox.open{display:flex}.chat-head{padding:15px;background:var(--navy2);color:white;display:flex;justify-content:space-between;align-items:center}.chat-head b{font-size:13px}.chat-head small{display:block;color:#bdcce5;font-size:10px;margin-top:4px}.chat-head button{background:transparent;border:0;color:white;font-size:19px}.chat-messages{padding:14px;overflow:auto;flex:1;background:#f7f9fd}.msg{max-width:88%;padding:10px 12px;border-radius:12px;font-size:11px;line-height:1.8;margin:8px 0}.msg.bot{background:white;border:1px solid var(--line);margin-left:auto}.msg.user{background:#e8edff;color:#273f9e;margin-right:auto}.chat-input{display:flex;gap:7px;padding:10px;border-top:1px solid var(--line)}.chat-input input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:11px;outline:none}.chat-input button{border:0;background:var(--blue);color:white;border-radius:10px;padding:0 13px}
+.toast{position:fixed;right:50%;transform:translateX(50%);bottom:20px;background:#17243b;color:white;padding:11px 17px;border-radius:10px;font-size:11px;display:none;z-index:20}
+@media(max-width:1050px){.app{grid-template-columns:225px minmax(0,1fr)}.stats{grid-template-columns:repeat(2,1fr)}.grid-main{grid-template-columns:1fr}.content{padding:22px}}
+@media(max-width:760px){.app{display:block}.sidebar{position:fixed;right:-270px;width:250px;z-index:15;transition:right .25s;box-shadow:-10px 0 30px #0002}.sidebar.open{right:0}.menu-btn{display:block}.topbar{height:64px;padding:0 13px}.search{width:min(43vw,230px)}.profile .who{display:none}.content{padding:16px 13px 35px}.welcome{padding:20px}.welcome h1{font-size:18px}.welcome .welcome-mark{font-size:40px}.stats{gap:9px}.stat{padding:13px}.stat strong{font-size:20px}.grid-main,.lower-grid{grid-template-columns:1fr}.ai-card{align-items:flex-start}.ai-card .primary{padding:10px}.room{display:none}}
+@media(max-width:390px){.top-actions{gap:6px}.search{width:39vw}.welcome .welcome-mark{display:none}.stats{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar" id="sidebar">
+  <div class="brand"><div class="logo">هـ</div><div><strong>بوابة ابن الهيثم</strong><small>جامعة بغداد · بوابة الطالب</small></div></div>
+  <div class="nav-title">القائمة الرئيسية</div>
+  <nav class="nav" id="nav">
+    <button class="active" data-page="dashboard"><span class="ico">⌂</span>الرئيسية</button>
+    <button data-page="courses"><span class="ico">▤</span>المواد الدراسية</button>
+    <button data-page="schedule"><span class="ico">▦</span>الجدول الدراسي</button>
+    <button data-page="exams"><span class="ico">✎</span>الامتحانات</button>
+    <button data-page="grades"><span class="ico">▥</span>الدرجات والنتائج</button>
+    <button data-page="attendance"><span class="ico">◷</span>الحضور والغياب</button>
+    <button data-page="library"><span class="ico">▣</span>المكتبة الإلكترونية</button>
+    <div class="nav-title">الخدمات</div>
+    <button data-page="requests"><span class="ico">▧</span>الطلبات الإدارية</button>
+    <button data-page="announcements"><span class="ico">◉</span>الإعلانات والأخبار</button>
+    <button data-page="assistant"><span class="ico">✧</span>المساعد الذكي</button>
+    <button data-page="settings"><span class="ico">⚙</span>الإعدادات</button>
+  </nav>
+  <div class="sidebar-foot">✦ مساعد ابن الهيثم الذكي<br>اسأل عن المواد والجدول والامتحانات. يلزم ربط النظام بمصادر الجامعة لتقديم معلومات رسمية محدثة.</div>
+</aside>
+
+<main class="main">
+<header class="topbar">
+ <div class="top-left"><button class="menu-btn" id="menuBtn">☰</button><div class="search"><span>⌕</span><input id="search" placeholder="ابحث في البوابة..."></div></div>
+ <div class="top-actions"><button class="icon-btn" id="bell" title="الإشعارات">♧<i class="dot"></i></button><div class="profile"><div class="avatar">ط</div><div class="who"><b>الطالب</b><small>كلية التربية ابن الهيثم</small></div></div></div>
+</header>
+
+<div class="content">
+<section class="page active" id="dashboard">
+ <div class="welcome"><div><h1>أهلاً بك في بوابتك الجامعية 👋</h1><p>تابع دراستك، محاضراتك، ونتائجك من مكان واحد.<br>نتمنى لك فصلاً دراسياً مليئاً بالنجاح والإنجاز.</p><div class="date" id="today"></div></div><div class="welcome-mark">🎓</div></div>
+ <div class="section-head"><h2>ملخصك الدراسي</h2><small>نظرة عامة على بيانات الطالب</small></div>
+ <div class="stats">
+  <div class="stat"><div class="stat-top"><small>المواد المسجلة</small><span class="stat-icon">▤</span></div><strong>6</strong><em>مواد هذا الفصل</em></div>
+  <div class="stat"><div class="stat-top"><small>معدل الحضور</small><span class="stat-icon">◷</span></div><strong>92%</strong><em>بيانات تجريبية</em></div>
+  <div class="stat"><div class="stat-top"><small>الواجبات القادمة</small><span class="stat-icon">✎</span></div><strong>3</strong><em>تحتاج إلى متابعة</em></div>
+  <div class="stat"><div class="stat-top"><small>المعدل التراكمي</small><span class="stat-icon">▥</span></div><strong>—</strong><em>بانتظار ربط النتائج</em></div>
+ </div>
+ <div class="grid-main">
+  <div class="card"><div class="card-title"><h3>جدول محاضرات اليوم</h3><button class="link-btn" data-goto="schedule">عرض الجدول كاملاً ←</button></div>
+   <div class="schedule">
+    <div class="class-row"><div class="class-time">08:30<br>10:00</div><div class="class-bar"></div><div class="class-info"><b>اسم المادة الدراسية الأولى</b><small>محاضرة نظرية · المرحلة الأولى</small></div><span class="room">قاعة 12</span></div>
+    <div class="class-row"><div class="class-time">10:15<br>11:45</div><div class="class-bar" style="background:#20a58a"></div><div class="class-info"><b>اسم المادة الدراسية الثانية</b><small>محاضرة عملية</small></div><span class="room">مختبر 3</span></div>
+    <div class="class-row"><div class="class-time">12:00<br>13:30</div><div class="class-bar" style="background:#d8a33e"></div><div class="class-info"><b>اسم المادة الدراسية الثالثة</b><small>محاضرة نظرية</small></div><span class="room">قاعة 8</span></div>
+   </div>
+  </div>
+  <div class="card"><div class="card-title"><h3>آخر الإعلانات</h3><button class="link-btn" data-goto="announcements">المزيد ←</button></div>
+   <div class="notice-list">
+    <div class="notice-item"><div class="notice-icon">📢</div><div><b>إعلان مهم للطلبة</b><p>ستظهر هنا إعلانات الكلية بعد ربط البوابة بمصدر الأخبار الرسمي.</p></div></div>
+    <div class="notice-item"><div class="notice-icon" style="background:#eaf7f3;color:#15956c">📅</div><div><b>مواعيد الامتحانات</b><p>يمكن متابعة جدول الامتحانات والتعليمات من قسم الامتحانات.</p></div></div>
+    <div class="notice-item"><div class="notice-icon" style="background:#f0edff;color:#7554cf">📚</div><div><b>المكتبة الإلكترونية</b><p>مساحة للوصول إلى المحاضرات والملفات الدراسية.</p></div></div>
+   </div>
+  </div>
+ </div>
+ <div class="ai-card"><div class="ai-left"><div class="ai-logo">✧</div><div><b>مساعد ابن الهيثم الذكي</b><p>اسأله عن شرح موضوع، تلخيص محاضرة، تنظيم وقت الدراسة أو إعداد أسئلة للمراجعة.</p></div></div><button class="primary" id="openAI">ابدأ المحادثة</button></div>
+ <div class="lower-grid">
+  <div class="card"><div class="card-title"><h3>تقدمك الدراسي</h3><small>عرض توضيحي</small></div><b style="font-size:12px">إنجاز الخطة الدراسية</b><div class="progress-line"><i></i></div><p style="font-size:10px;color:var(--muted)">يمكن تخصيص هذا المؤشر حسب المواد والوحدات المنجزة.</p></div>
+  <div class="card"><div class="card-title"><h3>المهام القادمة</h3><button class="link-btn" data-goto="exams">التفاصيل ←</button></div><div class="course"><div class="course-head"><b>موعد امتحان / اختبار</b><small>يُضاف من لوحة الإدارة</small></div></div><div class="course"><div class="course-head"><b>تسليم واجب دراسي</b><small>يُضاف من لوحة الإدارة</small></div></div></div>
+ </div>
+</section>
+
+<section class="page" id="courses"><div class="page-placeholder"><h2>المواد الدراسية</h2><p>قسم المواد يتضمن المواد المسجلة، وصف كل مادة، اسم التدريسي، المحاضرات، الملازم، الواجبات والروابط التعليمية. ستُعرض البيانات الفعلية بعد إضافتها من لوحة الإدارة.</p><div class="course"><b>المواد المسجلة</b><small> · لا توجد بيانات جامعية مرتبطة حالياً</small></div></div></section>
+<section class="page" id="schedule"><div class="page-placeholder"><h2>الجدول الدراسي</h2><p>جدول أسبوعي للمحاضرات مع اليوم والوقت والقاعة واسم التدريسي، مع إمكانية عرض الجدول وطباعته بعد إدخال بيانات القسم والمرحلة والشعبة.</p></div></section>
+<section class="page" id="exams"><div class="page-placeholder"><h2>الامتحانات والواجبات</h2><p>جدول الامتحانات، مواعيد الاختبارات، الواجبات، التنبيهات، وتعليمات الامتحان. لا توجد مواعيد رسمية معروضة في هذه النسخة التجريبية.</p></div></section>
+<section class="page" id="grades"><div class="page-placeholder"><h2>الدرجات والنتائج</h2><p>عرض درجات السعي والامتحانات والنتائج النهائية والمعدل، مع حماية بيانات الطالب وتسجيل الدخول الموثق. لا تعرض هذه النسخة درجات حقيقية.</p></div></section>
+<section class="page" id="attendance"><div class="page-placeholder"><h2>الحضور والغياب</h2><p>سجل الحضور لكل مادة، عدد الغيابات، ونسبة الالتزام. يحتاج هذا القسم إلى تكامل مع نظام تسجيل الحضور المعتمد في الكلية.</p></div></section>
+<section class="page" id="library"><div class="page-placeholder"><h2>المكتبة الإلكترونية</h2><p>مكتبة منظمة حسب القسم والمرحلة والمادة، لرفع وتنزيل المحاضرات والملازم والكتب والملفات المسموح بمشاركتها.</p></div></section>
+<section class="page" id="requests"><div class="page-placeholder"><h2>الطلبات الإدارية</h2><p>تقديم ومتابعة طلب تأييد، وثيقة، هوية، اعتراض أو طلب إداري آخر، مع رقم متابعة وحالة الطلب. يلزم ربطها بنظام الكلية.</p></div></section>
+<section class="page" id="announcements"><div class="page-placeholder"><h2>الإعلانات والأخبار</h2><p>آخر أخبار الكلية، التبليغات، العطل، التعليمات، ومواعيد التسجيل والامتحانات. يجب ربط القسم بمصدر رسمي قبل نشر أي إعلان باعتباره خبراً مؤكداً.</p></div></section>
+<section class="page" id="assistant"><div class="page-placeholder"><h2>المساعد الذكي</h2><p>افتح نافذة المساعد من الزر أسفل الشاشة. يمكن تفعيل شرح المحاضرات والتلخيص وتوليد أسئلة المراجعة وربط المساعد بملفات الطالب. الذكاء الاصطناعي الحقيقي يحتاج إلى API وخادم آمن، ولا يوضع مفتاح API داخل ملفات الواجهة.</p><button class="primary" id="openAI2">فتح المساعد الذكي</button></div></section>
+<section class="page" id="settings"><div class="page-placeholder"><h2>الإعدادات</h2><p>إعداد الملف الشخصي، تغيير كلمة المرور، إعدادات الإشعارات، اللغة، الخصوصية، وتسجيل الخروج. تتطلب هذه الخيارات نظام حسابات آمن.</p></div></section>
+</div>
+</main>
+</div>
+
+<button class="chat-fab" id="chatFab" aria-label="فتح المساعد الذكي">✧</button>
+<div class="chatbox" id="chatbox">
+ <div class="chat-head"><div><b>مساعد ابن الهيثم الذكي ✧</b><small>مساعد دراسي تجريبي</small></div><button id="closeChat">×</button></div>
+ <div class="chat-messages" id="messages"><div class="msg bot">مرحباً! أنا مساعدك الدراسي. أستطيع مساعدتك في تنظيم الدراسة أو شرح موضوع ترسله لي. هذه نسخة تجريبية وليست متصلة حالياً بخدمة ذكاء اصطناعي.</div></div>
+ <form class="chat-input" id="chatForm"><input id="chatText" placeholder="اكتب سؤالك هنا..." autocomplete="off"><button type="submit">إرسال</button></form>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const pages=[...document.querySelectorAll('.page')],navButtons=[...document.querySelectorAll('#nav button[data-page]')];
+function go(id){pages.forEach(p=>p.classList.toggle('active',p.id===id));navButtons.forEach(b=>b.classList.toggle('active',b.dataset.page===id));document.getElementById('sidebar').classList.remove('open');window.scrollTo({top:0,behavior:'smooth'});}
+navButtons.forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));
+document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.goto)));
+document.getElementById('menuBtn').onclick=()=>document.getElementById('sidebar').classList.toggle('open');
+const chat=document.getElementById('chatbox');
+function openChat(){chat.classList.add('open');document.getElementById('chatText').focus()}
+document.getElementById('chatFab').onclick=openChat;document.getElementById('openAI').onclick=openChat;document.getElementById('openAI2').onclick=openChat;document.getElementById('closeChat').onclick=()=>chat.classList.remove('open');
+function toast(t){const el=document.getElementById('toast');el.textContent=t;el.style.display='block';setTimeout(()=>el.style.display='none',2600)}
+document.getElementById('bell').onclick=()=>toast('لا توجد إشعارات جديدة في النسخة التجريبية.');
+document.getElementById('today').textContent=new Intl.DateTimeFormat('ar-IQ',{weekday:'long',year:'numeric',month:'long',day:'numeric'}).format(new Date());
+document.getElementById('search').addEventListener('keydown',e=>{if(e.key==='Enter'){const q=e.target.value.trim();if(q)toast('ابحث عن: '+q+' — يلزم ربط البحث ببيانات البوابة.')}});
+document.getElementById('chatForm').addEventListener('submit',e=>{
+ e.preventDefault();const input=document.getElementById('chatText'),q=input.value.trim();if(!q)return;
+ const messages=document.getElementById('messages');
+ const user=document.createElement('div');user.className='msg user';user.textContent=q;messages.appendChild(user);
+ const answer=document.createElement('div');answer.className='msg bot';
+ answer.textContent='وصل سؤالك. هذه الواجهة حالياً نموذج تجريبي؛ لتوليد إجابة ذكية فعلية يجب ربط المساعد بخدمة AI عبر خادم آمن. أستطيع ضمن النسخة المربوطة شرح ملفات المحاضرات وتلخيصها وإنشاء أسئلة مراجعة.';
+ messages.appendChild(answer);input.value='';messages.scrollTop=messages.scrollHeight;
+});
+</script>
+</body>
+</html>
