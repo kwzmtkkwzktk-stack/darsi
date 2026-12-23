@@ -1,205 +1,118 @@
 const express = require('express');
-const { MongoClient } = require('mongodb');
-const { OAuth2Client } = require('google-auth-library');
+const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
-const crypto = require('crypto');
 const jwt = require('jsonwebtoken');
+const cookieParser = require('cookie-parser');
 const path = require('path');
 
 const app = express();
 app.disable('x-powered-by');
-app.use(express.json({ limit: '30kb' }));
-app.use(express.static(__dirname, { extensions: ['html'] }));
+app.use(express.json({limit:'20kb'}));
+app.use(cookieParser());
 
 const PORT = process.env.PORT || 10000;
 const MONGODB_URI = process.env.MONGODB_URI;
-const DB_NAME = process.env.DB_NAME || 'darsi'; // Preserve the existing Darsi database.
+const DB_NAME = process.env.DB_NAME || 'ibn_alhaytham';
 const JWT_SECRET = process.env.JWT_SECRET;
-const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID || '';
-const googleClient = new OAuth2Client(GOOGLE_CLIENT_ID);
-let db;
+const COOKIE_SECURE = process.env.NODE_ENV === 'production';
 
-function noCache(res) {
-  res.set('Cache-Control', 'no-store, no-cache, must-revalidate');
-}
-function sendError(res, status, message) {
-  noCache(res);
-  return res.status(status).json({ message });
-}
-function publicUser(u) {
-  return {
-    id: String(u._id || u.googleId || u.manualId || ''),
-    fullName: u.fullName || u.name || 'مستخدم',
-    email: u.email || '',
-    accountType: u.accountType || 'student',
-    status: 'approved',
-    provider: u.provider || 'manual',
-    picture: u.picture || ''
-  };
-}
-function setSession(res, payload) {
-  const token = jwt.sign(payload, JWT_SECRET, { expiresIn: '30d' });
+const userSchema = new mongoose.Schema({
+  fullName: {type:String, required:true, trim:true, maxlength:120},
+  email: {type:String, required:true, unique:true, lowercase:true, trim:true, maxlength:180},
+  passwordHash: {type:String, required:true, select:false},
+  accountType: {type:String, enum:['student','teacher','admin'], default:'student'},
+  status: {type:String, enum:['pending','approved','rejected'], default:'pending'},
+  createdAt: {type:Date, default:Date.now},
+  approvedAt: {type:Date, default:null}
+}, {versionKey:false});
+const User = mongoose.model('User', userSchema);
+
+function issueCookie(res, user) {
+  const token = jwt.sign({sub:user._id.toString()}, JWT_SECRET, {expiresIn:'7d'});
   res.cookie('ibn_session', token, {
-    httpOnly: true, secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax', maxAge: 30 * 24 * 60 * 60 * 1000, path: '/'
+    httpOnly:true, secure:COOKIE_SECURE, sameSite:'lax',
+    maxAge:7*24*60*60*1000, path:'/'
   });
 }
-function getToken(req) {
-  const cookies = String(req.headers.cookie || '').split(';');
-  for (const part of cookies) {
-    const i = part.indexOf('=');
-    if (i > -1 && part.slice(0, i).trim() === 'ibn_session') {
-      return decodeURIComponent(part.slice(i + 1).trim());
+async function auth(req,res,next) {
+  try {
+    const token=req.cookies.ibn_session;
+    if(!token) return res.status(401).json({message:'يرجى تسجيل الدخول.'});
+    const decoded=jwt.verify(token,JWT_SECRET);
+    const user=await User.findById(decoded.sub);
+    if(!user || user.status!=='approved') return res.status(403).json({message:'الحساب غير مفعل أو بانتظار الموافقة.'});
+    req.user=user; next();
+  } catch(e) { return res.status(401).json({message:'انتهت الجلسة. سجل الدخول مجدداً.'}); }
+}
+function adminOnly(req,res,next){
+  if(req.user.accountType!=='admin') return res.status(403).json({message:'هذه الصفحة للإدارة فقط.'});
+  next();
+}
+function publicUser(u){return {id:u._id.toString(),fullName:u.fullName,email:u.email,accountType:u.accountType,status:u.status};}
+
+app.get('/api/health', (req,res)=>res.json({ok:true, database:mongoose.connection.readyState===1?'connected':'disconnected'}));
+
+app.post('/api/auth/register', async(req,res)=>{
+  try {
+    const {fullName,email,password,accountType}=req.body||{};
+    if(!fullName || fullName.trim().length<3) return res.status(400).json({message:'اكتب الاسم الكامل بشكل صحيح.'});
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email||''))) return res.status(400).json({message:'البريد الإلكتروني غير صحيح.'});
+    if(typeof password!=='string' || password.length<8) return res.status(400).json({message:'كلمة المرور يجب أن تكون 8 أحرف على الأقل.'});
+    if(!['student','teacher'].includes(accountType)) return res.status(400).json({message:'نوع الحساب غير صحيح.'});
+    const normalized=String(email).trim().toLowerCase();
+    if(await User.exists({email:normalized})) return res.status(409).json({message:'هذا البريد مسجل مسبقاً.'});
+    const passwordHash=await bcrypt.hash(password,12);
+    await User.create({fullName:fullName.trim(),email:normalized,passwordHash,accountType,status:'approved',approvedAt:new Date()});
+    return res.status(201).json({message:'تم إنشاء الحساب وتفعيله بنجاح. يمكنك تسجيل الدخول الآن.'});
+  } catch(e) { console.error('register:',e); return res.status(500).json({message:'حدث خطأ أثناء إنشاء الحساب.'}); }
+});
+
+app.post('/api/auth/login', async(req,res)=>{
+  try {
+    const {email,password}=req.body||{};
+    const user=await User.findOne({email:String(email||'').trim().toLowerCase()}).select('+passwordHash');
+    if(!user || !await bcrypt.compare(String(password||''),user.passwordHash)) return res.status(401).json({message:'البريد الإلكتروني أو كلمة المرور غير صحيحة.'});
+    if(user.status==='pending') return res.status(403).json({message:'حسابك بانتظار موافقة الإدارة.'});
+    if(user.status==='rejected') return res.status(403).json({message:'تم رفض طلب الحساب. راجع إدارة المنصة.'});
+    issueCookie(res,user);
+    return res.json({message:'تم تسجيل الدخول.',user:publicUser(user)});
+  } catch(e) { console.error('login:',e); return res.status(500).json({message:'حدث خطأ أثناء تسجيل الدخول.'}); }
+});
+
+app.get('/api/auth/me',auth,(req,res)=>res.json({user:publicUser(req.user)}));
+app.post('/api/auth/logout',(req,res)=>{res.clearCookie('ibn_session',{httpOnly:true,secure:COOKIE_SECURE,sameSite:'lax',path:'/'});res.json({message:'تم تسجيل الخروج.'});});
+
+app.get('/api/admin/pending',auth,adminOnly,async(req,res)=>{
+  const users=await User.find({status:'pending'}).sort({createdAt:1});
+  res.json({users:users.map(publicUser)});
+});
+app.patch('/api/admin/users/:id/status',auth,adminOnly,async(req,res)=>{
+  const {status}=req.body||{};
+  if(!['approved','rejected'].includes(status)) return res.status(400).json({message:'الحالة غير صحيحة.'});
+  const user=await User.findByIdAndUpdate(req.params.id,{status,approvedAt:status==='approved'?new Date():null},{new:true});
+  if(!user) return res.status(404).json({message:'الحساب غير موجود.'});
+  res.json({user:publicUser(user)});
+});
+
+app.use(express.static(path.join(__dirname),{extensions:['html']}));
+app.get('*',(req,res)=>res.sendFile(path.join(__dirname,'index.html')));
+
+async function start(){
+  if(!MONGODB_URI) throw new Error('Missing MONGODB_URI environment variable');
+  if(!JWT_SECRET) throw new Error('Missing JWT_SECRET environment variable');
+  await mongoose.connect(MONGODB_URI,{dbName:DB_NAME,serverSelectionTimeoutMS:15000});
+  console.log('MongoDB connected:',DB_NAME);
+
+  // Optional secure first-admin creation. Set ADMIN_EMAIL and ADMIN_PASSWORD in Render.
+  if(process.env.ADMIN_EMAIL && process.env.ADMIN_PASSWORD){
+    const email=process.env.ADMIN_EMAIL.trim().toLowerCase();
+    const exists=await User.findOne({email});
+    if(!exists){
+      const passwordHash=await bcrypt.hash(process.env.ADMIN_PASSWORD,12);
+      await User.create({fullName:process.env.ADMIN_NAME||'مدير المنصة',email,passwordHash,accountType:'admin',status:'approved',approvedAt:new Date()});
+      console.log('Initial admin account created.');
     }
   }
-  return '';
+  app.listen(PORT,'0.0.0.0',()=>console.log(`Server listening on ${PORT}`));
 }
-function auth(req, res, next) {
-  try {
-    const token = getToken(req);
-    if (!token) return sendError(res, 401, 'يرجى تسجيل الدخول.');
-    req.session = jwt.verify(token, JWT_SECRET);
-    next();
-  } catch {
-    return sendError(res, 401, 'انتهت الجلسة. يرجى تسجيل الدخول مجدداً.');
-  }
-}
-
-app.get('/api/health', async (req, res) => {
-  try {
-    await db.command({ ping: 1 });
-    noCache(res);
-    res.json({ ok: true, database: DB_NAME, connected: true });
-  } catch (e) {
-    console.error('Health check failed:', e.message);
-    sendError(res, 503, 'قاعدة البيانات غير متصلة حالياً.');
-  }
-});
-
-// Manual email/password registration. Existing Darsi collections are retained.
-app.post('/api/auth/register', async (req, res) => {
-  try {
-    const fullName = String(req.body?.fullName || '').trim().replace(/\s+/g, ' ');
-    const email = String(req.body?.email || '').trim().toLowerCase();
-    const password = req.body?.password;
-    const accountType = ['student', 'teacher'].includes(req.body?.accountType) ? req.body.accountType : 'student';
-    if (fullName.length < 3) return sendError(res, 400, 'يرجى كتابة الاسم الكامل.');
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return sendError(res, 400, 'البريد الإلكتروني غير صحيح.');
-    if (typeof password !== 'string' || password.length < 8) return sendError(res, 400, 'كلمة المرور يجب أن تكون 8 أحرف على الأقل.');
-    const col = db.collection('manual_accounts');
-    const existing = await col.findOne({ email });
-    if (existing) return sendError(res, 409, 'هذا البريد مسجل مسبقاً. جرّب تسجيل الدخول.');
-    const passwordHash = await bcrypt.hash(password, 12);
-    const now = new Date();
-    const account = {
-      name: fullName, fullName, email, passwordHash, accountType,
-      provider: 'manual', status: 'approved', createdAt: now, updatedAt: now
-    };
-    const result = await col.insertOne(account);
-    setSession(res, { sub: String(result.insertedId), provider: 'manual' });
-    noCache(res);
-    res.status(201).json({ message: 'تم إنشاء الحساب وتفعيله بنجاح.', user: publicUser({ ...account, _id: result.insertedId }) });
-  } catch (e) {
-    console.error('Manual registration failed:', e.message);
-    sendError(res, 500, 'تعذر إنشاء الحساب. تحقق من اتصال قاعدة البيانات.');
-  }
-});
-
-app.post('/api/auth/login', async (req, res) => {
-  try {
-    const email = String(req.body?.email || '').trim().toLowerCase();
-    const password = String(req.body?.password || '');
-    if (!email || !password) return sendError(res, 400, 'أدخل البريد الإلكتروني وكلمة المرور.');
-    const account = await db.collection('manual_accounts').findOne({ email });
-    if (!account || !account.passwordHash || !(await bcrypt.compare(password, account.passwordHash))) {
-      return sendError(res, 401, 'البريد الإلكتروني أو كلمة المرور غير صحيحة.');
-    }
-    setSession(res, { sub: String(account._id), provider: 'manual' });
-    noCache(res);
-    res.json({ message: 'تم تسجيل الدخول.', user: publicUser(account) });
-  } catch (e) {
-    console.error('Manual login failed:', e.message);
-    sendError(res, 500, 'تعذر تسجيل الدخول حالياً.');
-  }
-});
-
-app.get('/api/auth/google/config', (req, res) => {
-  noCache(res);
-  res.json({ configured: Boolean(GOOGLE_CLIENT_ID), clientId: GOOGLE_CLIENT_ID });
-});
-app.post('/api/auth/google', async (req, res) => {
-  try {
-    if (!GOOGLE_CLIENT_ID) return sendError(res, 503, 'تسجيل Google غير مفعّل بعد. أضف GOOGLE_CLIENT_ID في Render.');
-    const credential = String(req.body?.credential || '');
-    if (!credential || credential.length > 12000) return sendError(res, 400, 'تعذر استلام بيانات Google.');
-    const ticket = await googleClient.verifyIdToken({ idToken: credential, audience: GOOGLE_CLIENT_ID });
-    const g = ticket.getPayload();
-    if (!g?.sub || !g?.email || !g.email_verified) return sendError(res, 401, 'تعذر التحقق من حساب Google.');
-    const now = new Date();
-    const account = {
-      googleId: String(g.sub), email: String(g.email).toLowerCase(),
-      name: String(g.name || g.given_name || 'طالب').slice(0, 120),
-      fullName: String(g.name || g.given_name || 'طالب').slice(0, 120),
-      picture: String(g.picture || '').slice(0, 1000),
-      provider: 'google', accountType: 'student', status: 'approved', updatedAt: now
-    };
-    await db.collection('google_accounts').updateOne(
-      { googleId: account.googleId },
-      { $set: account, $setOnInsert: { createdAt: now } },
-      { upsert: true }
-    );
-    setSession(res, { sub: account.googleId, provider: 'google' });
-    noCache(res);
-    res.json({ message: 'تم تسجيل الدخول بواسطة Google.', user: publicUser(account) });
-  } catch (e) {
-    console.error('Google sign-in failed:', e.message);
-    sendError(res, 401, 'فشل تسجيل الدخول بواسطة Google. تأكد من إعداد Client ID والدومين.');
-  }
-});
-
-app.get('/api/auth/me', async (req, res) => {
-  try {
-    const token = getToken(req);
-    if (!token) return sendError(res, 401, 'لا توجد جلسة دخول.');
-    const session = jwt.verify(token, JWT_SECRET);
-    let account;
-    if (session.provider === 'google') {
-      account = await db.collection('google_accounts').findOne({ googleId: session.sub });
-    } else {
-      const { ObjectId } = require('mongodb');
-      if (!ObjectId.isValid(session.sub)) return sendError(res, 401, 'الجلسة غير صالحة.');
-      account = await db.collection('manual_accounts').findOne({ _id: new ObjectId(session.sub) });
-    }
-    if (!account) return sendError(res, 401, 'الحساب غير موجود.');
-    noCache(res);
-    res.json({ user: publicUser(account) });
-  } catch (e) {
-    noCache(res);
-    res.status(401).json({ message: 'يرجى تسجيل الدخول مجدداً.' });
-  }
-});
-app.post('/api/auth/logout', (req, res) => {
-  res.clearCookie('ibn_session', {
-    httpOnly: true, secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax', path: '/'
-  });
-  noCache(res);
-  res.json({ message: 'تم تسجيل الخروج.' });
-});
-
-app.get('*', (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
-
-async function start() {
-  if (!MONGODB_URI) throw new Error('Missing MONGODB_URI environment variable');
-  if (!JWT_SECRET || JWT_SECRET.length < 32) throw new Error('JWT_SECRET must be at least 32 characters');
-  const client = new MongoClient(MONGODB_URI, { serverSelectionTimeoutMS: 20000 });
-  await client.connect();
-  db = client.db(DB_NAME);
-  await db.command({ ping: 1 });
-  console.log('MongoDB connected:', DB_NAME);
-  // Indexes are limited to the new login fields; existing student collections are untouched.
-  await db.collection('manual_accounts').createIndex({ email: 1 }, { unique: true, sparse: true });
-  await db.collection('google_accounts').createIndex({ googleId: 1 }, { unique: true, sparse: true });
-  app.listen(PORT, '0.0.0.0', () => console.log(`Server listening on ${PORT}`));
-}
-start().catch(e => { console.error('Startup failed:', e); process.exit(1); });
+start().catch(err=>{console.error('Startup failed:',err);process.exit(1);});
