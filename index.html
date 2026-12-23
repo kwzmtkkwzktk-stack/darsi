@@ -1,116 +1,148 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101827">
-  <title>تسجيل الدخول</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f4f7fb">
+  <title>تسجيل الدخول وإنشاء حساب</title>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap');
-    :root{--bg:#0b1220;--panel:#111c2e;--muted:#9aa9bd;--text:#f4f7fb;--accent:#8b9cff;--accent2:#67d6c0;--line:rgba(255,255,255,.11)}
     *{box-sizing:border-box}
-    body{margin:0;min-height:100vh;font-family:"IBM Plex Sans Arabic",Tahoma,sans-serif;color:var(--text);background:radial-gradient(ellipse at 15% 15%,rgba(103,214,192,.15),transparent 35%),radial-gradient(ellipse at 85% 80%,rgba(139,156,255,.19),transparent 38%),var(--bg);display:grid;place-items:center;padding:28px;overflow-x:hidden}
-    .shell{width:min(100%,1040px);min-height:620px;display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:28px;overflow:hidden;background:rgba(17,28,46,.78);box-shadow:0 28px 90px rgba(0,0,0,.38);backdrop-filter:blur(18px)}
-    .visual{position:relative;padding:54px;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(145deg,rgba(139,156,255,.18),rgba(103,214,192,.08)),#142238;isolation:isolate;overflow:hidden}
-    .visual:before,.visual:after{content:"";position:absolute;border:1px solid rgba(255,255,255,.12);border-radius:50%;z-index:-1}
-    .visual:before{width:420px;height:420px;top:90px;left:-150px}
-    .visual:after{width:300px;height:300px;top:150px;left:-90px}
-    .brand{display:flex;align-items:center;gap:12px;font-weight:700;font-size:19px}
-    .brand-mark{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#0c1725;font-size:22px;font-weight:700}
-    .visual-copy{max-width:390px}
-    .eyebrow{color:var(--accent2);font-size:13px;font-weight:600;letter-spacing:.3px}
-    h1{font-size:clamp(30px,4vw,46px);line-height:1.35;margin:14px 0 16px}
-    .visual-copy p{color:#b9c6d7;line-height:2;margin:0;font-size:15px}
-    .visual-foot{color:#8192aa;font-size:12px}
-    .form-side{padding:58px clamp(28px,6vw,76px);display:flex;flex-direction:column;justify-content:center}
-    .mobile-brand{display:none}
-    .form-head .tag{display:inline-flex;align-items:center;gap:8px;color:var(--accent2);font-size:13px;font-weight:600}
-    .dot{width:7px;height:7px;border-radius:50%;background:var(--accent2);box-shadow:0 0 12px var(--accent2)}
-    h2{font-size:29px;margin:12px 0 7px}
-    .sub{margin:0 0 32px;color:var(--muted);font-size:14px;line-height:1.8}
-    label{display:block;font-size:13px;font-weight:600;margin:0 0 9px;color:#dbe4f0}
-    .field{margin-bottom:20px}
-    .input-wrap{position:relative}
-    input{width:100%;height:54px;border:1px solid var(--line);border-radius:13px;background:rgba(5,12,23,.42);padding:0 16px;color:var(--text);font:inherit;outline:none;transition:.2s}
-    input::placeholder{color:#687a92}
-    input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(139,156,255,.13)}
-    .toggle{position:absolute;left:10px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:#9eacc0;cursor:pointer;padding:8px;font:inherit;font-size:12px}
-    .options{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:2px 0 24px;font-size:12px;color:var(--muted)}
-    .remember{display:flex;align-items:center;gap:8px;cursor:pointer}
-    .remember input{width:15px;height:15px;accent-color:var(--accent);margin:0}
-    a{color:#aab6ff;text-decoration:none}
-    a:hover{text-decoration:underline}
-    .submit{width:100%;height:54px;border:0;border-radius:13px;background:linear-gradient(100deg,#899aff,#6bd5c2);color:#101a2a;font:700 15px inherit;font-family:inherit;font-weight:700;cursor:pointer;box-shadow:0 10px 26px rgba(111,170,207,.18);transition:transform .2s,filter .2s}
-    .submit:hover{transform:translateY(-2px);filter:brightness(1.06)}
-    .message{min-height:22px;margin:13px 0 0;text-align:center;font-size:12px;color:var(--accent2)}
-    .divider{display:flex;align-items:center;gap:13px;color:#718198;font-size:11px;margin:22px 0}
-    .divider:before,.divider:after{content:"";height:1px;background:var(--line);flex:1}
-    .help{text-align:center;color:var(--muted);font-size:12px;line-height:1.9}
-    @media(max-width:760px){body{padding:14px}.shell{grid-template-columns:1fr;min-height:auto;border-radius:22px}.visual{display:none}.form-side{padding:38px 25px 32px}.mobile-brand{display:flex;margin-bottom:34px}.sub{margin-bottom:26px}h2{font-size:26px}}
-    @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+    :root{--ink:#182230;--muted:#718096;--line:rgba(148,163,184,.28);--accent:#536dfe;--accent2:#7c5cff}
+    body{
+      margin:0;min-height:100vh;display:grid;place-items:center;padding:28px 16px;
+      font-family:Tahoma,Arial,sans-serif;color:var(--ink);
+      background:
+        radial-gradient(circle at 15% 18%,rgba(99,102,241,.13),transparent 32%),
+        radial-gradient(circle at 88% 82%,rgba(14,165,233,.12),transparent 30%),
+        linear-gradient(135deg,#f8fbff,#eef3f9);
+    }
+    .wrap{width:min(100%,980px);display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:stretch}
+    .intro{
+      border:1px solid rgba(255,255,255,.9);border-radius:28px;padding:42px;
+      background:rgba(255,255,255,.42);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
+      box-shadow:0 18px 55px rgba(31,52,86,.08);display:flex;flex-direction:column;justify-content:center
+    }
+    .mark{width:58px;height:58px;border-radius:18px;background:rgba(83,109,254,.11);color:var(--accent);display:grid;place-items:center;font-size:27px;font-weight:bold;margin-bottom:26px}
+    .intro h1{font-size:clamp(28px,4vw,42px);line-height:1.4;margin:0 0 14px}
+    .intro p{color:var(--muted);font-size:15px;line-height:2;margin:0}
+    .dots{display:flex;gap:8px;margin-top:34px}.dots i{width:8px;height:8px;border-radius:50%;background:#b8c4d8}.dots i:first-child{background:var(--accent);width:24px;border-radius:10px}
+    .panel{
+      border:1px solid rgba(255,255,255,.95);border-radius:28px;padding:38px;
+      background:rgba(255,255,255,.72);backdrop-filter:blur(26px);-webkit-backdrop-filter:blur(26px);
+      box-shadow:0 22px 65px rgba(31,52,86,.11)
+    }
+    .panel h2{font-size:27px;margin:0 0 8px}.sub{color:var(--muted);font-size:14px;margin:0 0 25px;line-height:1.8}
+    .tabs{display:grid;grid-template-columns:1fr 1fr;padding:5px;border-radius:14px;background:rgba(226,232,240,.65);margin-bottom:24px}
+    .tab{border:0;background:transparent;padding:12px;border-radius:10px;font:inherit;color:#64748b;cursor:pointer}
+    .tab.active{background:rgba(255,255,255,.95);color:var(--accent);box-shadow:0 3px 12px rgba(31,52,86,.08);font-weight:bold}
+    .field{margin-bottom:16px}.field label{display:block;font-size:13px;font-weight:bold;margin-bottom:8px;color:#344256}
+    .field input{width:100%;height:49px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.78);padding:0 14px;font:inherit;font-size:14px;outline:none;transition:.2s}
+    .field input:focus{border-color:#8797ff;box-shadow:0 0 0 4px rgba(83,109,254,.10)}
+    .field input::placeholder{color:#a0aaba}
+    .rowline{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:4px 0 20px;font-size:13px;color:var(--muted)}
+    .remember{display:flex;align-items:center;gap:7px}.remember input{accent-color:var(--accent)}
+    a{color:var(--accent);text-decoration:none}
+    .submit{width:100%;height:51px;border:0;border-radius:13px;color:white;font:inherit;font-weight:bold;cursor:pointer;background:linear-gradient(110deg,var(--accent),var(--accent2));box-shadow:0 10px 22px rgba(83,109,254,.22);transition:transform .2s,filter .2s}
+    .submit:hover{transform:translateY(-1px);filter:brightness(1.04)}
+    .notice{display:none;margin-top:15px;padding:12px;border-radius:11px;background:rgba(245,158,11,.10);color:#946200;font-size:12px;line-height:1.8}
+    .fine{font-size:12px;color:#9aa5b5;text-align:center;margin:19px 0 0;line-height:1.8}
+    .hidden{display:none}
+    @media(max-width:760px){.wrap{grid-template-columns:1fr;max-width:470px}.intro{display:none}.panel{padding:29px 23px}.panel h2{font-size:25px}}
   </style>
 </head>
 <body>
-  <main class="shell">
-    <section class="visual" aria-label="مقدمة">
-      <div class="brand"><span class="brand-mark">✦</span><span>مساحة عملك</span></div>
-      <div class="visual-copy">
-        <span class="eyebrow">بداية أكثر سهولة</span>
-        <h1>كل ما تحتاجه،<br>في مكان واحد.</h1>
-        <p>واجهة دخول بسيطة وأنيقة تمنح مشروعك انطباعاً احترافياً من أول زيارة. يمكنك تخصيص الاسم والألوان لتناسب هويتك.</p>
-      </div>
-      <div class="visual-foot">تجربة دخول آمنة وبسيطة • تصميم متجاوب</div>
+  <main class="wrap">
+    <section class="intro">
+      <div class="mark">✦</div>
+      <h1>مرحباً بك<br>في مساحتك الرقمية</h1>
+      <p>واجهة بسيطة وأنيقة تمنح المستخدم تجربة دخول وإنشاء حساب واضحة وسهلة، بتصميم أبيض شفاف يناسب مختلف أنواع المشاريع.</p>
+      <div class="dots"><i></i><i></i><i></i></div>
     </section>
-    <section class="form-side">
-      <div class="brand mobile-brand"><span class="brand-mark">✦</span><span>مساحة عملك</span></div>
-      <header class="form-head">
-        <span class="tag"><span class="dot"></span> مرحباً بعودتك</span>
-        <h2>تسجيل الدخول</h2>
-        <p class="sub">أدخل بيانات حسابك للمتابعة إلى لوحة التحكم.</p>
-      </header>
-      <form id="loginForm">
+
+    <section class="panel">
+      <h2 id="heading">تسجيل الدخول</h2>
+      <p class="sub" id="subtitle">أدخل بياناتك للمتابعة إلى حسابك.</p>
+
+      <div class="tabs" role="tablist" aria-label="نوع العملية">
+        <button class="tab active" id="loginTab" type="button">تسجيل الدخول</button>
+        <button class="tab" id="signupTab" type="button">إنشاء حساب</button>
+      </div>
+
+      <form id="authForm">
+        <div class="field hidden" id="nameField">
+          <label for="fullName">الاسم الكامل</label>
+          <input id="fullName" name="fullName" type="text" placeholder="اكتب اسمك الكامل" autocomplete="name">
+        </div>
         <div class="field">
-          <label for="username">اسم المستخدم أو البريد الإلكتروني</label>
-          <input id="username" name="username" type="text" autocomplete="username" placeholder="مثال: name@example.com" required>
+          <label for="email">البريد الإلكتروني</label>
+          <input id="email" name="email" type="email" placeholder="name@example.com" autocomplete="email" required>
         </div>
         <div class="field">
           <label for="password">كلمة المرور</label>
-          <div class="input-wrap">
-            <input id="password" name="password" type="password" autocomplete="current-password" placeholder="أدخل كلمة المرور" required minlength="4">
-            <button class="toggle" type="button" id="togglePassword" aria-label="إظهار كلمة المرور">إظهار</button>
-          </div>
+          <input id="password" name="password" type="password" placeholder="أدخل كلمة المرور" minlength="6" autocomplete="current-password" required>
         </div>
-        <div class="options">
+        <div class="field hidden" id="confirmField">
+          <label for="confirmPassword">تأكيد كلمة المرور</label>
+          <input id="confirmPassword" name="confirmPassword" type="password" placeholder="أعد كتابة كلمة المرور" minlength="6" autocomplete="new-password">
+        </div>
+        <div class="rowline" id="loginOptions">
           <label class="remember"><input type="checkbox" name="remember"> تذكرني</label>
-          <a href="#" id="forgotLink">نسيت كلمة المرور؟</a>
+          <a href="#" id="forgot">نسيت كلمة المرور؟</a>
         </div>
-        <button class="submit" type="submit">دخول إلى حسابي <span aria-hidden="true">←</span></button>
-        <p class="message" id="message" role="status" aria-live="polite"></p>
+        <button class="submit" id="submitBtn" type="submit">دخول إلى الحساب</button>
+        <div class="notice" id="notice">هذه واجهة أمامية فقط. لتفعيل الدخول وإنشاء الحساب فعلياً، يجب ربطها بخدمة مصادقة وقاعدة بيانات مثل Firebase أو Supabase أو خادم مشروعك.</div>
+        <p class="fine" id="finePrint">بالمتابعة، أنت توافق على شروط الاستخدام وسياسة الخصوصية.</p>
       </form>
-      <div class="divider">حسابك محمي</div>
-      <p class="help">بالمتابعة، أنت توافق على شروط الاستخدام وسياسة الخصوصية.<br>© <span id="year"></span> جميع الحقوق محفوظة.</p>
     </section>
   </main>
   <script>
-    const password = document.getElementById('password');
-    const toggle = document.getElementById('togglePassword');
-    const message = document.getElementById('message');
-    toggle.addEventListener('click', () => {
-      const show = password.type === 'password';
-      password.type = show ? 'text' : 'password';
-      toggle.textContent = show ? 'إخفاء' : 'إظهار';
-      toggle.setAttribute('aria-label', show ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور');
+    const loginTab=document.getElementById('loginTab');
+    const signupTab=document.getElementById('signupTab');
+    const heading=document.getElementById('heading');
+    const subtitle=document.getElementById('subtitle');
+    const nameField=document.getElementById('nameField');
+    const confirmField=document.getElementById('confirmField');
+    const loginOptions=document.getElementById('loginOptions');
+    const submitBtn=document.getElementById('submitBtn');
+    const password=document.getElementById('password');
+    const confirmPassword=document.getElementById('confirmPassword');
+    const notice=document.getElementById('notice');
+    const finePrint=document.getElementById('finePrint');
+    let mode='login';
+
+    function setMode(next){
+      mode=next;
+      const signup=mode==='signup';
+      loginTab.classList.toggle('active',!signup);
+      signupTab.classList.toggle('active',signup);
+      nameField.classList.toggle('hidden',!signup);
+      confirmField.classList.toggle('hidden',!signup);
+      loginOptions.classList.toggle('hidden',signup);
+      heading.textContent=signup?'إنشاء حساب جديد':'تسجيل الدخول';
+      subtitle.textContent=signup?'أنشئ حسابك وابدأ باستخدام المنصة.':'أدخل بياناتك للمتابعة إلى حسابك.';
+      submitBtn.textContent=signup?'إنشاء الحساب':'دخول إلى الحساب';
+      password.autocomplete=signup?'new-password':'current-password';
+      document.getElementById('fullName').required=signup;
+      confirmPassword.required=signup;
+      notice.style.display='none';
+      finePrint.textContent=signup?'بإنشاء الحساب، أنت توافق على شروط الاستخدام وسياسة الخصوصية.':'بالمتابعة، أنت توافق على شروط الاستخدام وسياسة الخصوصية.';
+    }
+    loginTab.addEventListener('click',()=>setMode('login'));
+    signupTab.addEventListener('click',()=>setMode('signup'));
+    document.getElementById('authForm').addEventListener('submit',e=>{
+      e.preventDefault();
+      if(mode==='signup' && password.value!==confirmPassword.value){
+        notice.textContent='كلمتا المرور غير متطابقتين. تأكد من كتابتهما بشكل صحيح.';
+        notice.style.display='block';return;
+      }
+      notice.textContent='تم التحقق من الحقول شكلياً. هذه واجهة أمامية فقط؛ اربطها بخدمة مصادقة لتفعيل الحسابات فعلياً.';
+      notice.style.display='block';
     });
-    document.getElementById('loginForm').addEventListener('submit', (event) => {
-      event.preventDefault();
-      if (!event.currentTarget.reportValidity()) return;
-      message.textContent = 'تم التحقق من إدخال البيانات. اربط النموذج بنظام تسجيل الدخول الخاص بمشروعك.';
+    document.getElementById('forgot').addEventListener('click',e=>{
+      e.preventDefault();
+      notice.textContent='ميزة استعادة كلمة المرور تحتاج إلى ربط بخدمة المصادقة.';
+      notice.style.display='block';
     });
-    document.getElementById('forgotLink').addEventListener('click', (event) => {
-      event.preventDefault();
-      message.textContent = 'أضف هنا رابط صفحة استعادة كلمة المرور الخاصة بمشروعك.';
-    });
-    document.getElementById('year').textContent = new Date().getFullYear();
   </script>
 </body>
 </html>
