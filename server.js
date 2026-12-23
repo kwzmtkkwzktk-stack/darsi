@@ -178,6 +178,64 @@ app.get('/api/auth/me', async (req, res) => {
     res.status(401).json({ message: 'يرجى تسجيل الدخول مجدداً.' });
   }
 });
+
+// Administrative requests: submitted by signed-in users and visible only to the configured administrator.
+async function currentAccount(session) {
+  if (session.provider === 'google') return db.collection('google_accounts').findOne({ googleId: session.sub });
+  const { ObjectId } = require('mongodb');
+  if (!ObjectId.isValid(session.sub)) return null;
+  return db.collection('manual_accounts').findOne({ _id: new ObjectId(session.sub) });
+}
+async function requireAdmin(req, res, next) {
+  try {
+    const account = await currentAccount(req.session);
+    const adminEmail = String(process.env.ADMIN_EMAIL || '').trim().toLowerCase();
+    if (!adminEmail) return sendError(res, 503, 'لوحة الإدارة غير مهيأة. يجب ضبط ADMIN_EMAIL في Render.');
+    if (!account || String(account.email || '').toLowerCase() !== adminEmail) return sendError(res, 403, 'هذه اللوحة مخصصة للإدارة فقط.');
+    req.adminAccount = account;
+    next();
+  } catch (e) { console.error('Admin authorization failed:', e.message); sendError(res, 500, 'تعذر التحقق من صلاحيات الإدارة.'); }
+}
+app.post('/api/admin-requests', auth, async (req, res) => {
+  try {
+    const title = String(req.body?.title || '').trim().slice(0, 140);
+    const category = String(req.body?.category || 'طلب آخر').trim().slice(0, 80);
+    const details = String(req.body?.details || '').trim().slice(0, 5000);
+    if (title.length < 4 || details.length < 10) return sendError(res, 400, 'اكتب عنوان الطلب وتفاصيل واضحة (10 أحرف على الأقل).');
+    const account = await currentAccount(req.session);
+    if (!account) return sendError(res, 401, 'تعذر تحديد حسابك. سجل الدخول مجدداً.');
+    const now = new Date();
+    const doc = { title, category, details, requesterId: String(account._id || account.googleId), requesterName: String(account.fullName || account.name || 'مستخدم'), requesterEmail: String(account.email || ''), status: 'قيد المراجعة', adminReply: '', createdAt: now, updatedAt: now };
+    const result = await db.collection('administrative_requests').insertOne(doc);
+    noCache(res); res.status(201).json({ message: 'تم إرسال طلبك إلى الإدارة بنجاح.', request: { ...doc, _id: result.insertedId } });
+  } catch (e) { console.error('Administrative request submission failed:', e.message); sendError(res, 500, 'تعذر إرسال الطلب حالياً.'); }
+});
+app.get('/api/admin-requests/mine', auth, async (req, res) => {
+  try {
+    const account = await currentAccount(req.session);
+    if (!account) return sendError(res, 401, 'الحساب غير موجود.');
+    const id = String(account._id || account.googleId);
+    const requests = await db.collection('administrative_requests').find({ requesterId: id }).sort({ createdAt: -1 }).limit(100).toArray();
+    noCache(res); res.json({ requests });
+  } catch (e) { console.error(e); sendError(res, 500, 'تعذر تحميل طلباتك.'); }
+});
+app.get('/api/admin/requests', auth, requireAdmin, async (req, res) => {
+  try { const requests = await db.collection('administrative_requests').find({}).sort({ createdAt: -1 }).limit(500).toArray(); noCache(res); res.json({ requests }); }
+  catch (e) { console.error(e); sendError(res, 500, 'تعذر تحميل الطلبات الإدارية.'); }
+});
+app.patch('/api/admin/requests/:id', auth, requireAdmin, async (req, res) => {
+  try {
+    const { ObjectId } = require('mongodb');
+    if (!ObjectId.isValid(req.params.id)) return sendError(res, 400, 'رقم الطلب غير صحيح.');
+    const status = String(req.body?.status || '');
+    const adminReply = String(req.body?.adminReply || '').trim().slice(0, 3000);
+    if (!['قيد المراجعة', 'قيد الإنجاز', 'مكتمل', 'مرفوض'].includes(status)) return sendError(res, 400, 'حالة الطلب غير صحيحة.');
+    const result = await db.collection('administrative_requests').findOneAndUpdate({ _id: new ObjectId(req.params.id) }, { $set: { status, adminReply, updatedAt: new Date() } }, { returnDocument: 'after' });
+    if (!result) return sendError(res, 404, 'الطلب غير موجود.');
+    noCache(res); res.json({ request: result });
+  } catch (e) { console.error(e); sendError(res, 500, 'تعذر تحديث الطلب.'); }
+});
+
 app.post('/api/auth/logout', (req, res) => {
   res.clearCookie('ibn_session', {
     httpOnly: true, secure: process.env.NODE_ENV === 'production',
