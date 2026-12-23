@@ -16,6 +16,7 @@ const MONGODB_URI = process.env.MONGODB_URI;
 const DB_NAME = process.env.DB_NAME || 'darsi'; // Preserve the existing Darsi database.
 const JWT_SECRET = process.env.JWT_SECRET;
 const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID || '';
+const ADMIN_PANEL_CODE = String(process.env.ADMIN_PANEL_CODE || '');
 const googleClient = new OAuth2Client(GOOGLE_CLIENT_ID);
 let db;
 
@@ -64,6 +65,29 @@ function auth(req, res, next) {
     return sendError(res, 401, 'انتهت الجلسة. يرجى تسجيل الدخول مجدداً.');
   }
 }
+
+function adminPanelAuth(req, res, next) {
+  try {
+    const raw = String(req.headers.cookie || '').split(';').map(x => x.trim()).find(x => x.startsWith('admin_panel='));
+    if (!raw) return sendError(res, 401, 'أدخل رمز لوحة الإدارة أولاً.');
+    const token = decodeURIComponent(raw.slice('admin_panel='.length));
+    const payload = jwt.verify(token, JWT_SECRET);
+    if (payload.scope !== 'admin-panel') return sendError(res, 403, 'جلسة لوحة الإدارة غير صالحة.');
+    next();
+  } catch { return sendError(res, 401, 'انتهت جلسة لوحة الإدارة. أدخل الرمز مجدداً.'); }
+}
+
+app.post('/api/admin/panel-login', (req, res) => {
+  const supplied = String(req.body?.code || '');
+  if (!ADMIN_PANEL_CODE) return sendError(res, 503, 'رمز لوحة الإدارة غير مضبوط في إعدادات Render.');
+  const a = Buffer.from(supplied); const b = Buffer.from(ADMIN_PANEL_CODE);
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return sendError(res, 401, 'رمز الدخول غير صحيح.');
+  const token = jwt.sign({ scope: 'admin-panel' }, JWT_SECRET, { expiresIn: '8h' });
+  res.cookie('admin_panel', token, { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'strict', maxAge: 8 * 60 * 60 * 1000, path: '/' });
+  noCache(res); res.json({ ok: true, message: 'تم فتح لوحة الإدارة.' });
+});
+app.post('/api/admin/panel-logout', (req, res) => { res.clearCookie('admin_panel', { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'strict', path: '/' }); noCache(res); res.json({ ok: true }); });
+app.get('/api/admin/panel-session', adminPanelAuth, (req, res) => { noCache(res); res.json({ ok: true }); });
 
 app.get('/api/health', async (req, res) => {
   try {
@@ -219,11 +243,11 @@ app.get('/api/admin-requests/mine', auth, async (req, res) => {
     noCache(res); res.json({ requests });
   } catch (e) { console.error(e); sendError(res, 500, 'تعذر تحميل طلباتك.'); }
 });
-app.get('/api/admin/requests', auth, requireAdmin, async (req, res) => {
+app.get('/api/admin/requests', adminPanelAuth, async (req, res) => {
   try { const requests = await db.collection('administrative_requests').find({}).sort({ createdAt: -1 }).limit(500).toArray(); noCache(res); res.json({ requests }); }
   catch (e) { console.error(e); sendError(res, 500, 'تعذر تحميل الطلبات الإدارية.'); }
 });
-app.patch('/api/admin/requests/:id', auth, requireAdmin, async (req, res) => {
+app.patch('/api/admin/requests/:id', adminPanelAuth, async (req, res) => {
   try {
     const { ObjectId } = require('mongodb');
     if (!ObjectId.isValid(req.params.id)) return sendError(res, 400, 'رقم الطلب غير صحيح.');
