@@ -243,6 +243,44 @@ app.get('/api/admin-requests/mine', auth, async (req, res) => {
     noCache(res); res.json({ requests });
   } catch (e) { console.error(e); sendError(res, 500, 'تعذر تحميل طلباتك.'); }
 });
+// Booklets: students can view published records; only the separate admin panel can manage them.
+app.get('/api/booklets', auth, async (req, res) => {
+  try {
+    const booklets = await db.collection('study_booklets').find({}).sort({ createdAt: -1 }).limit(500).toArray();
+    noCache(res); res.json({ booklets });
+  } catch (e) { console.error('Load booklets failed:', e.message); sendError(res, 500, 'تعذر تحميل الملازم حالياً.'); }
+});
+app.get('/api/admin/booklets', adminPanelAuth, async (req, res) => {
+  try {
+    const booklets = await db.collection('study_booklets').find({}).sort({ createdAt: -1 }).limit(500).toArray();
+    noCache(res); res.json({ booklets });
+  } catch (e) { console.error('Admin load booklets failed:', e.message); sendError(res, 500, 'تعذر تحميل الملازم.'); }
+});
+app.post('/api/admin/booklets', adminPanelAuth, async (req, res) => {
+  try {
+    const title = String(req.body?.title || '').trim().slice(0, 180);
+    const subject = String(req.body?.subject || '').trim().slice(0, 120);
+    const stage = String(req.body?.stage || '').trim().slice(0, 120);
+    const description = String(req.body?.description || '').trim().slice(0, 1000);
+    const url = String(req.body?.url || '').trim().slice(0, 2000);
+    if (title.length < 2) return sendError(res, 400, 'اكتب اسم الملزمة.');
+    let parsed; try { parsed = new URL(url); } catch { return sendError(res, 400, 'أدخل رابطاً صحيحاً للملزمة.'); }
+    if (!['http:', 'https:'].includes(parsed.protocol)) return sendError(res, 400, 'الرابط يجب أن يبدأ بـ https أو http.');
+    const doc = { title, subject, stage, description, url: parsed.toString(), createdAt: new Date() };
+    const result = await db.collection('study_booklets').insertOne(doc);
+    noCache(res); res.status(201).json({ message: 'تمت إضافة الملزمة بنجاح.', booklet: { ...doc, _id: result.insertedId } });
+  } catch (e) { console.error('Add booklet failed:', e.message); sendError(res, 500, 'تعذرت إضافة الملزمة.'); }
+});
+app.delete('/api/admin/booklets/:id', adminPanelAuth, async (req, res) => {
+  try {
+    const { ObjectId } = require('mongodb');
+    if (!ObjectId.isValid(req.params.id)) return sendError(res, 400, 'معرّف الملزمة غير صحيح.');
+    const result = await db.collection('study_booklets').deleteOne({ _id: new ObjectId(req.params.id) });
+    if (!result.deletedCount) return sendError(res, 404, 'الملزمة غير موجودة.');
+    noCache(res); res.json({ message: 'تم حذف الملزمة.' });
+  } catch (e) { console.error('Delete booklet failed:', e.message); sendError(res, 500, 'تعذر حذف الملزمة.'); }
+});
+
 app.get('/api/admin/requests', adminPanelAuth, async (req, res) => {
   try { const requests = await db.collection('administrative_requests').find({}).sort({ createdAt: -1 }).limit(500).toArray(); noCache(res); res.json({ requests }); }
   catch (e) { console.error(e); sendError(res, 500, 'تعذر تحميل الطلبات الإدارية.'); }
