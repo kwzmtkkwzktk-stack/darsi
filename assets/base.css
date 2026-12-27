@@ -13,16 +13,16 @@
   unicode-range: U+0000-00FF, U+2000-206F;
 }
 :root {
-  --bg: #f5f7f6;
+  --bg: #f4f6fc;
   --surface: #fff;
-  --soft: #f5f8f7;
-  --ink: #152e2e;
-  --secondary: #405857;
-  --muted: #667a7a;
-  --line: #e2eae8;
-  --brand: #08766c;
-  --brand2: #075e58;
-  --brandBg: #e4f5ef;
+  --soft: #f4f6fc;
+  --ink: #171e40;
+  --secondary: #3c4665;
+  --muted: #646f89;
+  --line: #e3e7f2;
+  --brand: #474fdb;
+  --brand2: #3436b2;
+  --brandBg: #edf0ff;
   --jade: #08776a;
   --jadeBg: #dcf5ed;
   --amber: #a4580b;
@@ -34,8 +34,8 @@
   --danger: #b13e48;
   --redBg: #fff0ee;
   --radius: 20px;
-  --shadow: 0 3px 10px #1c493d04, 0 1px 2px #1c493d04;
-  --shade: 0 6px 26px #092e2910;
+  --shadow: 0 3px 14px #17315a05, 0 1px 2px #17296604;
+  --shade: 0 6px 26px #24348215;
   color-scheme: light;
   font:
     400 14px/1.75 Alexandria,
@@ -46,16 +46,16 @@
 }
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --bg: #0b1919;
-  --surface: #132625;
-  --soft: #1b312f;
-  --ink: #edf7f4;
-  --secondary: #cedfd9;
-  --muted: #a0b9b6;
-  --line: #27423e;
-  --brand: #79debf;
-  --brand2: #a6f2d7;
-  --brandBg: #21473f;
+  --bg: #0c1125;
+  --surface: #141c36;
+  --soft: #1b2540;
+  --ink: #f3f4ff;
+  --secondary: #d4d9ef;
+  --muted: #a5b0ce;
+  --line: #293355;
+  --brand: #a8b3ff;
+  --brand2: #c2caff;
+  --brandBg: #25315d;
   --jade: #7de1c6;
   --jadeBg: #1c443b;
   --amber: #ffc677;
@@ -257,13 +257,13 @@ small,
   font-size: 13px;
   font-weight: 580;
   border-radius: 13px;
-  background: #08766c;
+  background: #474fdb;
   color: white;
   line-height: 1.6;
   white-space: nowrap;
 }
 .btn:hover {
-  background: #065c54;
+  background: #3339b7;
 }
 .btn.lg {
   min-height: 51px;
@@ -340,7 +340,7 @@ small,
 }
 .avatar.self {
   color: #fff;
-  background: #126b63;
+  background: linear-gradient(140deg, #7479fa, #3941bf);
 }
 .glyph {
   height: 42px;
@@ -535,7 +535,7 @@ dialog {
   padding: 0;
   overflow: auto;
   overscroll-behavior: contain;
-  box-shadow: 0 25px 80px #06251e35;
+  box-shadow: 0 25px 80px #14236735;
 }
 dialog[open] {
   animation: appear 0.18s ease;
@@ -544,7 +544,7 @@ dialog.wide {
   width: min(635px, calc(100% - 30px));
 }
 dialog::backdrop {
-  background: #031f20a1;
+  background: #0b123798;
   backdrop-filter: blur(4px);
 }
 .modal-head {
@@ -579,7 +579,7 @@ dialog::backdrop {
   z-index: 80;
   box-shadow: var(--shade);
   font-size: 13px;
-  background: #102f2c;
+  background: #1c2552;
   color: #fff;
   width: max-content;
   max-width: 90vw;

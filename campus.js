@@ -269,6 +269,7 @@ module.exports = function campus({
   function plannerView(doc) {
     return {
       entries: doc?.entries || [],
+      cards: doc?.cards || [],
       group: doc?.group || 0,
       saved: doc?.saved || [],
       seen: doc?.seen || null,
@@ -295,6 +296,22 @@ module.exports = function campus({
       {},
       true
     );
+  });
+  function readCard(body) {
+    return { front: clean(body.front, 1500, 1), back: clean(body.back, 1500, 1) };
+  }
+  route('post', '/cards', async (req, user) => {
+    const card = { _id: new ObjectId(), ...readCard(req.body) };
+    await planners().updateOne({ _id: user.id }, { $setOnInsert: { cards: [] } }, { upsert: true });
+    return changePlanner(user, { $push: { cards: card } }, { 'cards.249': { $exists: false } });
+  });
+  route('patch', '/cards/:id', (req, user) => {
+    const _id = objectId(req.params.id);
+    return changePlanner(user, { $set: { 'cards.$': { _id, ...readCard(req.body) } } }, { 'cards._id': _id });
+  });
+  route('delete', '/cards/:id', (req, user) => {
+    const _id = objectId(req.params.id);
+    return changePlanner(user, { $pull: { cards: { _id } } }, { 'cards._id': _id });
   });
   function readEntry(body) {
     const { type, date } = body;

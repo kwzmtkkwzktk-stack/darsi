@@ -108,7 +108,9 @@ function postDialog(p) {
     .map(
       (c) => `<div class="comment row">
     ${avatar(c.name, c.mine ? 'self' : '')}<div class="grow"><div class="row wrap"><b>${esc(c.name)}</b><small>${when(c.createdAt)}</small></div>
-    <p dir="auto">${esc(c.body)}</p></div>
+    <p dir="auto">${esc(c.body)}</p>
+    ${p.kind === 'question' ? `<button class="link make-card" data-act="replyCard" data-id="${c._id}">${icon('Layers', 15)} حفظ كبطاقة مراجعة</button>` : ''}
+    </div>
     ${c.mine ? smallBtn('removeReply', 'Trash2', 'حذف التعليق', c._id, 'danger', 16) : ''}
   </div>`
     )

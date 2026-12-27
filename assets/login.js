@@ -5,7 +5,10 @@ const linkedPost = /^#post\/[a-f0-9]{24}$/.test(location.hash) ? location.hash :
 const enter = () => location.replace('ibn_alhaytham_student_portal.html' + linkedPost);
 api('/auth/me')
   .then(enter)
-  .catch(() => {});
+  .catch((e) => {
+    if (e.status === 401) departmentFilm.welcome();
+  });
+$('introLink').onclick = departmentFilm.replay;
 function toggleMode(create) {
   signup = create;
   for (const id of ['nameField', 'typeField', 'confirmField']) $(id).hidden = !create;
@@ -21,9 +24,7 @@ function toggleMode(create) {
   $('password').autocomplete = create ? 'new-password' : 'current-password';
   $('password').placeholder = create ? '8 أحرف على الأقل' : 'أدخل كلمة المرور';
   $('heading').textContent = create ? 'انضم إلى مجتمع القسم' : 'أهلاً بعودتك';
-  $('subtitle').textContent = create
-    ? 'يظهر اسمك لزملائك عند المشاركة.'
-    : 'سجّل دخولك إلى بوابة قسم الكيمياء.';
+  $('subtitle').textContent = create ? 'يظهر اسمك لزملائك عند المشاركة.' : 'سجّل دخولك وتابع يومك الدراسي.';
   $('submitBtn').innerHTML = (create ? 'إنشاء الحساب' : 'دخول إلى المنصة') + icon('ArrowLeft', 19);
   notice($('notice'), '');
 }
@@ -98,3 +99,13 @@ async function configureGoogle() {
   document.head.append(script);
 }
 configureGoogle().catch(() => {});
+function appearanceIcon() {
+  const dark = document.documentElement.dataset.theme === 'dark';
+  $('appearance').innerHTML = icon(dark ? 'Sun' : 'Moon', 20);
+  $('appearance').setAttribute('aria-label', dark ? 'تفعيل المظهر الفاتح' : 'تفعيل المظهر الليلي');
+}
+$('appearance').onclick = () => {
+  setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+  appearanceIcon();
+};
+appearanceIcon();

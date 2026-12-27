@@ -54,22 +54,19 @@ function sectionTitle(title, symbol, label, route) {
 function hero() {
   const next = nextClass();
   const first = state.user.fullName.trim().split(' ')[0];
-  return `<div class="hero">
-    <div class="hero-text">
-     <div class="hero-date">${icon('CalendarDays', 16)} ${dateText(Date.now(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
-      ${window.previewApi ? '<button class="demo-label" data-act="preview">معاينة</button>' : ''}</div>
-     <h1>أهلاً، <bdi>${esc(first.length > 18 ? 'بك' : first)}</bdi> <svg class="star" width="31" height="31" viewBox="0 0 36 36" fill="#ffda72" aria-hidden="true"><path d="M15 3Q16 18 30 19Q16 20 15 35Q14 20 1 19Q14 18 15 3M29 0Q29 6 35 7Q29 8 29 14Q28 8 22 7Q28 6 29 0"/></svg></h1>
-     <p>محاضرتك القادمة <strong>${next.subject}</strong> <span class="upcoming">${next.relative} ${range(next)}</span></p>
-     <div class="hero-actions">
-      <button class="btn cream" data-act="nextClass">${icon('CalendarDays', 18)} عرض الجدول</button>
-      <button class="btn ghost" data-act="entry" aria-label="إضافة مهمة" title="إضافة مهمة" data-id="task">${icon('Plus', 19)} إضافة مهمة</button>
-     </div>
-    </div>
-   </div>`;
+  return `<section class="day-cover"><div class="day-copy">
+  <div class="day-date">${icon('CalendarDays', 16)} ${dateText(Date.now(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</div>
+  <h1>أهلًا، <bdi>${esc(first.length > 16 ? 'بك' : first)}</bdi><svg width="31" height="31" viewBox="0 0 36 36" fill="#ffd397" aria-hidden="true"><path d="M15 3Q16 18 30 19Q16 20 15 35Q14 20 1 19Q14 18 15 3M29 0Q29 6 35 7Q29 8 29 14Q28 8 22 7Q28 6 29 0"/></svg></h1>
+  <p>محاضرتك القادمة <strong>${esc(next.subject)}</strong> <span class="when-next">${next.relative} ${range(next)}</span></p>
+  <div class="day-actions">
+    <button class="btn" data-act="nextClass">${icon('CalendarDays', 17)} عرض الجدول</button>
+    <button class="btn" data-act="watchIntro">${icon('CirclePlay', 19)} فيلم القسم</button>
+  </div></div></section>`;
 }
 function homeScreen() {
   const day = !state.weekAhead && state.day === baghdad().day ? 'اليوم' : days[state.day];
   return `<section id="welcome">${hero()}</section>
+  ${studyTools()}
   <div class="split home-grid">
     <section class="stack home-social">
       ${sectionTitle('مجتمع القسم', 'MessagesSquare', 'عرض الكل', 'community')}
@@ -110,9 +107,14 @@ function moreScreen() {
     'saved',
     'assistant',
     'lab',
+    'practice',
+    'cards',
+    'timer',
+    'watchIntro',
     'profile',
   ];
   const other = {
+    ...studyLabels,
     news: ['الإعلانات', 'Megaphone'],
     saved: ['المنشورات المحفوظة', 'Bookmark'],
     assistant: ['مساعد الدراسة', 'Sparkles'],
@@ -303,6 +305,9 @@ async function searchNow(value) {
   if (q) {
     if (norm('الإعلانات اخبار').includes(q))
       matches.push(resultRow('news', '', 'الإعلانات', 'مجتمع القسم', 'Megaphone'));
+    for (const [name, [label, symbol]] of Object.entries(studyLabels)) {
+      if (norm(label).includes(q)) matches.push(resultRow(name, '', label, 'أدوات القسم', symbol, 'lilac'));
+    }
     if (norm('المساعد الدراسي').includes(q))
       matches.push(resultRow('assistant', '', 'مساعد الدراسة', 'أداة', 'Sparkles'));
     for (const [index, [name, symbol]] of courses.entries())
@@ -572,6 +577,8 @@ async function press(btn) {
       return refreshFeed(true);
     case 'retry':
       return startPortal();
+    default:
+      return studyAction(act, id);
   }
 }
 document.addEventListener('click', (event) => {
@@ -583,6 +590,7 @@ document.addEventListener('submit', (e) => {
   const form = e.target;
   const submit = {
     entry: entryForm,
+    editFlash: saveFlash,
     adminRequestForm: requestForm,
     compose: postForm,
     reply: replyForm,
@@ -619,7 +627,13 @@ document.addEventListener('change', async (e) => {
   }
 });
 document.addEventListener('keydown', (e) => {
-  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k' && state.user && !$('modal').open) {
+  if (
+    (e.ctrlKey || e.metaKey) &&
+    e.key.toLowerCase() === 'k' &&
+    state.user &&
+    !$('introPlayer') &&
+    !$('modal').open
+  ) {
     e.preventDefault();
     searchDialog();
   }
@@ -632,6 +646,8 @@ async function startPortal() {
     state.planner = planner;
     state.day = baghdad().day < 5 ? baghdad().day : 0;
     route();
+    startStudyClock();
+    departmentFilm.welcome();
     window.addEventListener('hashchange', route);
     if (state.page !== 'library') loadBooks();
     updateActivity();

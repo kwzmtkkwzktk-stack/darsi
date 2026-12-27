@@ -64,7 +64,7 @@ function setTheme(theme) {
   localSet('theme', document.documentElement.dataset.theme);
   document
     .querySelector('meta[name="theme-color"]')
-    ?.setAttribute('content', theme === 'dark' ? '#102320' : '#ffffff');
+    ?.setAttribute('content', theme === 'dark' ? '#141c36' : '#ffffff');
 }
 setTheme(localGet('theme'));
 function safeUrl(url) {

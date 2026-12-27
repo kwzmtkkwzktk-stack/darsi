@@ -1,5 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
- <rect width="48" height="48" rx="15" fill="#06756B"/>
- <path d="M8 17Q17 17 22.6 23V37Q15 31 8 31ZM40 17Q31 17 25.4 23V37Q33 31 40 31Z" fill="#f6ffef"/>
- <path d="M24 6Q25 13 32 14Q25 15 24 22Q23 15 16 14Q23 13 24 6" fill="#FFD16F"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56" fill="none">
+ <defs><linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#6a74ff"/><stop offset="1" stop-color="#3038b5"/></linearGradient></defs>
+ <rect width="56" height="56" rx="18" fill="url(#b)"/>
+ <path d="M10 21Q20 21 26.6 27V43Q19 37 10 37ZM46 21Q36 21 29.4 27V43Q37 37 46 37Z" fill="#fbfcff"/>
+ <path d="M28 7Q29 16 38 17Q29 18 28 27Q27 18 18 17Q27 16 28 7" fill="#ffce8d"/>
+ <circle cx="41" cy="12" r="2" fill="#9aefe9"/>
 </svg>

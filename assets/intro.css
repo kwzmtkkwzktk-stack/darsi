@@ -1,0 +1,171 @@
+#introPlayer {
+  background: radial-gradient(ellipse at top, #251f4c, #050917 64%);
+  color: white;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  overflow: hidden;
+  animation: none;
+  --film-top: max(14px, env(safe-area-inset-top, 0px));
+  --film-bottom: max(10px, env(safe-area-inset-bottom, 0px));
+}
+#introPlayer::backdrop {
+  background: #04091c;
+}
+.film-panel {
+  width: min(100%, max(56.25dvh, 450px));
+  height: 100%;
+  margin: auto;
+  position: relative;
+  display: grid;
+  place-items: center;
+  background: #060b20;
+  box-shadow: 0 0 150px #03133395;
+}
+#departmentFilm {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  object-fit: contain;
+  cursor: pointer;
+}
+.film-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+.film-head,
+.film-controls {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-inline: 17px;
+}
+.film-head {
+  top: 0;
+  padding-top: var(--film-top);
+  padding-bottom: 20px;
+  background: linear-gradient(#050c25cc, transparent);
+}
+.film-head span,
+.film-head button,
+#filmStart {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  font-size: 13px;
+  font-weight: 560;
+}
+.film-head span {
+  text-shadow: 0 1px 4px #090e26;
+}
+.film-head button {
+  border-radius: 40px;
+  background: #050c23ab;
+  border: 1px solid #ffffff6b;
+  min-height: 41px;
+  min-width: 96px;
+  backdrop-filter: blur(10px);
+}
+#introPlayer :focus-visible {
+  outline: 3px solid #91e8ff;
+}
+#filmPrompt {
+  position: absolute;
+  top: 46%;
+  transform: translateY(-50%);
+  width: 85%;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+}
+#filmMessage:not(:empty) {
+  font-size: 13px;
+  line-height: 1.8;
+  max-width: 272px;
+  padding: 10px 14px;
+  background: #080c25f0;
+  border-radius: 15px;
+  text-align: center;
+}
+#filmStart {
+  min-height: 52px;
+  border-radius: 30px;
+  background: white;
+  color: #10193f;
+  padding: 10px 22px;
+  box-shadow: 0 6px 30px #03092175;
+}
+.film-controls {
+  bottom: 0;
+  background: linear-gradient(transparent, #04091eee);
+  padding-bottom: var(--film-bottom);
+  padding-top: 10px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+#filmToggle {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #ffffff1f;
+  flex-shrink: 0;
+}
+#introPlayer #filmSeek {
+  --at: 0%;
+  cursor: pointer;
+  flex: 1;
+  height: 42px;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  appearance: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: linear-gradient(to right, #84f3e1 var(--at), #ffffff6e var(--at)) center/100% 4px no-repeat;
+  accent-color: #84f3e1;
+}
+#filmSeek::-webkit-slider-thumb {
+  appearance: none;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: white;
+}
+#filmSeek::-moz-range-thumb {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: white;
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .film-panel {
+    width: 100%;
+  }
+  .film-controls {
+    width: 35%;
+    padding: 5px 8px;
+    gap: 7px;
+    right: auto;
+  }
+  .film-head span {
+    visibility: hidden;
+  }
+}

@@ -92,113 +92,11 @@ main.container {
   font-size: 11px;
   padding: 16px 0 32px;
 }
-.hero {
-  display: flex;
-  align-items: center;
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  border-radius: 25px;
-  min-height: 245px;
-  color: white;
-  background:
-    radial-gradient(ellipse at 25% 90%, #117069, transparent 54%),
-    linear-gradient(112deg, #07443f, #075049 48%, #053b38);
-}
-.hero:before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: url(lab.svg) left 14px bottom / auto 98% no-repeat;
-}
-.hero:after {
-  content: '';
-  position: absolute;
-  z-index: -2;
-  inset: 0;
-  background: radial-gradient(#c4ffed 1px, transparent 1.3px) 0 0/18px 18px;
-  opacity: 0.18;
-  mask-image: linear-gradient(90deg, transparent 34%, #000 48%, transparent 66%, transparent 93%, #000);
-}
-.hero-text {
-  padding: 28px 40px 30px;
-  width: 60%;
-}
-.hero-date,
-.hero-actions {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  flex-wrap: wrap;
-}
-.hero-date {
-  font-size: 13px;
-  color: #c4e9df;
-}
-.demo-label {
-  padding: 1px 9px;
-  background: #ffffff12;
-  border: 1px solid #ffffff2b;
-  color: #d2ede6;
-  font-size: 10px;
-  border-radius: 7px;
-}
-.hero h1 {
-  font-weight: 710;
-  font-size: clamp(30px, 3vw, 38px);
-  margin: 7px 0 3px;
-  letter-spacing: -0.45px;
-}
-.hero h1 svg {
-  margin-right: 3px;
-}
-.hero p {
-  color: #d5e9e4;
-  font-size: 14px;
-  line-height: 2;
-}
-.hero p strong {
-  color: white;
-  font-weight: 610;
-  margin: 0 5px;
-}
-.hero p span {
-  white-space: nowrap;
-}
-.upcoming:before {
-  content: '·';
-  margin-left: 6px;
-}
 .lecture > .time:has(bdi) {
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
   font-size: 11.5px;
   width: 83px;
-}
-.hero-actions {
-  margin-top: 20px;
-  gap: 12px;
-}
-.hero-actions .btn {
-  padding: 10px 18px;
-  min-height: 43px;
-  font-size: 13px;
-}
-.btn.cream {
-  background: #ffdb86;
-  color: #283931;
-}
-.btn.cream:hover {
-  background: #ffebad;
-}
-.btn.ghost {
-  background: #ffffff0c;
-  color: white;
-  border: 1px solid #ffffff47;
-}
-.btn.ghost:hover {
-  background: #ffffff23;
 }
 .split {
   display: grid;
@@ -486,7 +384,7 @@ main.container {
   background: var(--brandBg);
 }
 .day-tabs button[aria-pressed='true'] {
-  background: #08766c;
+  background: #474fdb;
   color: #e4f9f1;
 }
 .day-tabs button[aria-pressed='true'] b {
@@ -718,8 +616,8 @@ progress::-webkit-progress-value {
 }
 .chip.on {
   color: #fff;
-  background: #08766c;
-  border-color: #08766c;
+  background: #474fdb;
+  border-color: #474fdb;
   font-weight: 510;
 }
 .book-tools {
@@ -784,23 +682,6 @@ progress::-webkit-progress-value {
   .navigation {
     gap: 2px;
   }
-  .hero:before {
-    background-size: 54% auto;
-    background-position: left -10px bottom;
-  }
-  .hero-text {
-    width: 57%;
-    padding: 29px;
-  }
-  .hero h1 {
-    font-size: 33px;
-  }
-  .hero {
-    min-height: 217px;
-  }
-  .hero p {
-    font-size: 13px;
-  }
   .split {
     grid-template-columns: minmax(0, 1.5fr) minmax(320px, 1fr);
     gap: 18px;
@@ -849,17 +730,6 @@ progress::-webkit-progress-value {
   }
   .compose-buttons button span {
     display: none;
-  }
-  .hero-text {
-    width: 60%;
-  }
-  .hero:before {
-    background-size: 53% auto;
-    background-position: left -24px bottom;
-  }
-  .hero-actions .btn {
-    font-size: 12px;
-    padding: 10px 14px;
   }
   .section-title h2 {
     font-size: 17px;
@@ -951,38 +821,6 @@ progress::-webkit-progress-value {
     grid-template-columns: minmax(0, 1fr);
     gap: 18px;
   }
-  .hero {
-    min-height: 195px;
-  }
-  .hero-text {
-    width: 64%;
-    padding: 21px 24px;
-  }
-  .hero:before {
-    background-size: 48% auto;
-    background-position: left -22px bottom;
-  }
-  .hero p strong {
-    margin: 0 2px;
-  }
-  .hero p {
-    font-size: 12px;
-  }
-  .hero-date {
-    font-size: 11px;
-  }
-  .hero h1 {
-    font-size: 27px;
-  }
-  .hero-actions {
-    gap: 8px;
-    margin-top: 12px;
-  }
-  .hero-actions .btn {
-    font-size: 11.5px;
-    min-height: 39px;
-    padding: 8px 11px;
-  }
   .home-grid {
     margin-top: 16px;
   }
@@ -1056,81 +894,6 @@ progress::-webkit-progress-value {
     width: 35px;
     height: 35px;
     font-size: 12px;
-  }
-  .hero {
-    border-radius: 20px;
-    min-height: 189px;
-    align-items: stretch;
-  }
-  .hero-text {
-    padding: 18px;
-    width: 68%;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-  }
-  .hero:before {
-    background-size: 66% auto;
-    background-position: left -39px center;
-  }
-  .upcoming:before {
-    display: none;
-  }
-  .hero-date {
-    font-size: 10.5px;
-    gap: 6px;
-    white-space: nowrap;
-    width: calc(100% + 90px);
-    flex-wrap: nowrap;
-  }
-  .hero-date svg {
-    width: 14px;
-  }
-  .hero h1 {
-    font-size: 25px;
-    margin: 7px 0 4px;
-  }
-  .hero .star {
-    width: 22px;
-    height: 22px;
-  }
-  .hero p {
-    font-size: 11.5px;
-    line-height: 1.8;
-    width: 90%;
-    max-width: 185px;
-  }
-  .hero p strong {
-    margin: 1px 0 0;
-    display: block;
-    font-size: 13px;
-  }
-  .hero p > span {
-    display: block;
-    font-size: 11px;
-  }
-  .hero-actions {
-    margin-top: 13px;
-  }
-  .hero-actions .btn {
-    font-size: 11px;
-    min-height: 36px;
-    padding: 7px 12px;
-    border-radius: 11px;
-    gap: 6px;
-  }
-  .hero-actions svg {
-    width: 16px;
-    height: 16px;
-  }
-  .hero-actions .ghost {
-    padding: 7px 8px;
-    min-width: 36px;
-    font-size: 0;
-    gap: 0;
-  }
-  .hero-actions {
-    flex-wrap: nowrap;
   }
   .composer {
     padding: 12px;
@@ -1265,21 +1028,6 @@ progress::-webkit-progress-value {
   .lecture > .time:has(bdi) {
     width: 70px;
     font-size: 10.6px;
-  }
-  .hero-text {
-    padding: 15px;
-  }
-  .hero:before {
-    background-position: left -32px center;
-  }
-  .hero-date {
-    font-size: 10px;
-  }
-  .hero h1 {
-    font-size: 23px;
-  }
-  .hero p {
-    font-size: 11px;
   }
   .compose-text span:not(.avatar) {
     font-size: 10.5px;

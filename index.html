@@ -5,11 +5,14 @@
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <meta name="theme-color" content="#fff" />
     <title>بوابة ابن الهيثم | جامعة بغداد</title>
+    <link rel="preload" as="image" href="assets/baghdad-lab.webp" />
     <link rel="icon" href="assets/mark.svg" />
     <link rel="stylesheet" href="assets/base.css" />
+    <link rel="stylesheet" href="assets/intro.css" />
     <link rel="stylesheet" href="assets/login.css" />
     <script src="assets/icons.js"></script>
     <script src="assets/shared.js"></script>
+    <script src="assets/intro.js"></script>
     <script defer src="assets/login.js"></script>
   </head>
   <body class="entry">
@@ -20,14 +23,18 @@
           <span class="shift">المرحلة الأولى · مسائي</span>
         </div>
         <div class="intro">
-          <h1>مجتمع الكيمياء<br />في <em>ابن الهيثم</em></h1>
-          <p>ناقش أسئلتك مع زملائك، وتابع جدول محاضراتك وملازمك في مكان واحد.</p>
+          <h1>كيمياء <em>ابن الهيثم</em></h1>
+          <p>من المحاضرة إلى المراجعة، ادرس مع زملائك وتابع تقدّمك.</p>
+          <button id="introLink" type="button"><span data-icon="CirclePlay"></span> شاهد فيلم القسم</button>
         </div>
       </div>
       <section class="entry-form">
-        <div class="compact-brand" data-brand></div>
+        <div class="form-top">
+          <div data-brand></div>
+          <button class="icon-btn" type="button" id="appearance" aria-label="تبديل المظهر"></button>
+        </div>
         <h2 id="heading">أهلاً بعودتك</h2>
-        <p class="muted" id="subtitle">سجّل دخولك إلى بوابة قسم الكيمياء.</p>
+        <p class="muted" id="subtitle">سجّل دخولك وتابع يومك الدراسي.</p>
         <div class="segment">
           <button id="loginTab" class="on" aria-pressed="true">تسجيل الدخول</button>
           <button id="signupTab" aria-pressed="false">إنشاء حساب</button>
