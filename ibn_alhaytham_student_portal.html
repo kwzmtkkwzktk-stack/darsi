@@ -1,193 +1,33 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#101d3b">
-<title>بوابة طالب ابن الهيثم | جامعة بغداد</title>
-<style>
-:root{--navy:#101d3b;--navy2:#182b52;--blue:#315bdc;--cyan:#22b8cf;--gold:#e5b85c;--bg:#f3f6fb;--ink:#17243b;--muted:#7b879b;--line:#e8edf5;--white:#fff;--green:#1ca678;--shadow:0 12px 35px rgba(24,43,82,.08)}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,Arial,sans-serif}button,input,textarea{font:inherit}button{cursor:pointer}
-.app{min-height:100vh;display:grid;grid-template-columns:260px minmax(0,1fr)}
-.sidebar{background:linear-gradient(180deg,var(--navy),#14284e);color:#fff;padding:24px 17px;position:sticky;top:0;height:100vh;overflow:auto}
-.brand{display:flex;align-items:center;gap:12px;padding:4px 8px 25px;border-bottom:1px solid #ffffff1c}
-.logo{width:48px;height:48px;border-radius:15px;background:linear-gradient(135deg,var(--gold),#fff0c7);display:grid;place-items:center;color:var(--navy);font-size:23px;font-weight:bold}
-.brand strong{display:block;font-size:15px}.brand small{color:#b9c7df;font-size:11px;display:block;margin-top:5px}
-.nav-title{font-size:10px;color:#90a2c4;margin:25px 10px 9px}
-.nav{display:grid;gap:5px}.nav button{width:100%;border:0;color:#cbd5e6;background:transparent;text-align:right;padding:12px 13px;border-radius:11px;display:flex;align-items:center;gap:12px;font-size:13px}
-.nav button:hover,.nav button.active{background:#ffffff17;color:#fff}.nav button.active{box-shadow:inset -3px 0 var(--gold)}
-.nav .ico{width:20px;text-align:center;font-size:16px}
-.sidebar-foot{margin-top:30px;padding:15px;border-radius:14px;background:#ffffff10;color:#c8d5e9;font-size:11px;line-height:1.9}
-.main{min-width:0}.topbar{height:76px;background:#ffffffd9;backdrop-filter:blur(12px);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 30px;position:sticky;top:0;z-index:5}
-.top-left{display:flex;align-items:center;gap:12px}.menu-btn{display:none;border:0;background:#eef2fb;border-radius:10px;padding:9px 12px}
-.search{width:min(340px,36vw);position:relative}.search input{width:100%;border:1px solid var(--line);border-radius:12px;padding:11px 40px 11px 12px;background:#f8faff;outline:none;font-size:12px}.search span{position:absolute;right:14px;top:10px;color:var(--muted)}
-.top-actions{display:flex;align-items:center;gap:13px}.icon-btn{width:38px;height:38px;border:1px solid var(--line);background:white;border-radius:12px;color:#596780;position:relative}.dot{position:absolute;width:7px;height:7px;border-radius:50%;background:#ef6464;top:7px;left:8px}.profile{display:flex;align-items:center;gap:9px}.avatar{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#e4ebff;color:var(--blue);font-weight:bold}.profile b{font-size:12px}.profile small{display:block;color:var(--muted);font-size:10px;margin-top:4px}
-.content{padding:27px 30px 45px;max-width:1500px;margin:auto}.welcome{display:flex;align-items:center;justify-content:space-between;gap:20px;background:linear-gradient(110deg,#15284f,#294b91);border-radius:20px;padding:25px 28px;color:white;position:relative;overflow:hidden;box-shadow:var(--shadow)}
-.welcome:after{content:"";position:absolute;width:250px;height:250px;border:1px solid #ffffff20;border-radius:50%;left:10%;top:-150px;box-shadow:0 0 0 35px #ffffff08,0 0 0 70px #ffffff06}
-.welcome h1{font-size:22px;margin:0 0 10px}.welcome p{color:#d4def0;font-size:12px;margin:0;line-height:1.8}.welcome .date{font-size:11px;color:#d5e0f5;margin-top:14px}.welcome .welcome-mark{font-size:55px;opacity:.9;z-index:1}
-.section-head{display:flex;align-items:center;justify-content:space-between;margin:27px 0 14px}.section-head h2{font-size:16px;margin:0}.section-head small{font-size:11px;color:var(--muted)}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.stat{background:white;border:1px solid var(--line);border-radius:16px;padding:17px;box-shadow:0 4px 18px #243b6508}.stat-top{display:flex;justify-content:space-between;align-items:center}.stat-icon{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:#edf2ff;color:var(--blue);font-size:18px}.stat small{font-size:11px;color:var(--muted)}.stat strong{font-size:23px;display:block;margin-top:13px}.stat em{font-size:10px;color:var(--green);font-style:normal}
-.grid-main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(270px,1fr);gap:16px;margin-top:18px}.card{background:white;border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 4px 18px #243b6508;min-width:0}.card-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}.card-title h3{font-size:14px;margin:0}.link-btn{border:0;background:transparent;color:var(--blue);font-size:11px}
-.schedule{display:grid;gap:10px}.class-row{display:grid;grid-template-columns:64px 4px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 7px;border-bottom:1px solid #f0f2f7}.class-row:last-child{border:0}.class-time{font-size:11px;color:var(--muted);line-height:1.8}.class-bar{height:38px;border-radius:8px;background:var(--blue)}.class-info b{font-size:12px}.class-info small{display:block;color:var(--muted);font-size:10px;margin-top:5px}.room{font-size:10px;color:#65748b;background:#f3f6fb;padding:7px 9px;border-radius:8px}
-.notice-list{display:grid;gap:13px}.notice-item{display:flex;gap:11px;align-items:flex-start}.notice-icon{width:34px;height:34px;flex:none;border-radius:10px;background:#fff6e5;color:#b7801d;display:grid;place-items:center}.notice-item b{font-size:11px}.notice-item p{font-size:10px;color:var(--muted);line-height:1.7;margin:5px 0 0}
-.ai-card{margin-top:17px;background:linear-gradient(120deg,#eef3ff,#f7f9ff);border:1px solid #dfe7ff;border-radius:17px;padding:18px;display:flex;align-items:center;justify-content:space-between;gap:15px}.ai-left{display:flex;align-items:center;gap:13px}.ai-logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#526ff1,#8a64e8);color:white;display:grid;place-items:center;font-size:22px}.ai-card b{font-size:13px}.ai-card p{font-size:10px;color:var(--muted);margin:5px 0 0;line-height:1.7}.primary{border:0;border-radius:10px;background:var(--blue);color:white;padding:11px 16px;font-size:11px;white-space:nowrap}
-.lower-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:17px}.progress-line{height:8px;border-radius:10px;background:#edf1f7;overflow:hidden;margin-top:10px}.progress-line i{display:block;height:100%;width:72%;background:linear-gradient(90deg,var(--blue),#5c9df4);border-radius:10px}.course{padding:12px 0;border-bottom:1px solid #f0f2f7}.course:last-child{border:0}.course-head{display:flex;justify-content:space-between;gap:10px}.course b{font-size:11px}.course small{font-size:10px;color:var(--muted)}
-.page{display:none}.page.active{display:block}.page-placeholder{background:#fff;border:1px solid var(--line);border-radius:17px;padding:28px;min-height:300px}.page-placeholder h2{margin-top:0;font-size:19px}.page-placeholder p{font-size:13px;color:var(--muted);line-height:2}
-.chat-fab{position:fixed;bottom:23px;left:24px;width:56px;height:56px;border:0;border-radius:18px;background:linear-gradient(135deg,#526ff1,#805ee8);color:white;font-size:24px;box-shadow:0 12px 30px #526ff155;z-index:8}
-.chatbox{display:none;position:fixed;left:24px;bottom:91px;width:min(360px,calc(100vw - 32px));height:470px;background:white;border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 60px #15284f30;z-index:9;overflow:hidden;flex-direction:column}.chatbox.open{display:flex}.chat-head{padding:15px;background:var(--navy2);color:white;display:flex;justify-content:space-between;align-items:center}.chat-head b{font-size:13px}.chat-head small{display:block;color:#bdcce5;font-size:10px;margin-top:4px}.chat-head button{background:transparent;border:0;color:white;font-size:19px}.chat-messages{padding:14px;overflow:auto;flex:1;background:#f7f9fd}.msg{max-width:88%;padding:10px 12px;border-radius:12px;font-size:11px;line-height:1.8;margin:8px 0}.msg.bot{background:white;border:1px solid var(--line);margin-left:auto}.msg.user{background:#e8edff;color:#273f9e;margin-right:auto}.chat-input{display:flex;gap:7px;padding:10px;border-top:1px solid var(--line)}.chat-input input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:11px;outline:none}.chat-input button{border:0;background:var(--blue);color:white;border-radius:10px;padding:0 13px}
-.toast{position:fixed;right:50%;transform:translateX(50%);bottom:20px;background:#17243b;color:white;padding:11px 17px;border-radius:10px;font-size:11px;display:none;z-index:20}
-@media(max-width:1050px){.app{grid-template-columns:225px minmax(0,1fr)}.stats{grid-template-columns:repeat(2,1fr)}.grid-main{grid-template-columns:1fr}.content{padding:22px}}
-@media(max-width:760px){.app{display:block}.sidebar{position:fixed;right:-270px;width:250px;z-index:15;transition:right .25s;box-shadow:-10px 0 30px #0002}.sidebar.open{right:0}.menu-btn{display:block}.topbar{height:64px;padding:0 13px}.search{width:min(43vw,230px)}.profile .who{display:none}.content{padding:16px 13px 35px}.welcome{padding:20px}.welcome h1{font-size:18px}.welcome .welcome-mark{font-size:40px}.stats{gap:9px}.stat{padding:13px}.stat strong{font-size:20px}.grid-main,.lower-grid{grid-template-columns:1fr}.ai-card{align-items:flex-start}.ai-card .primary{padding:10px}.room{display:none}}
-@media(max-width:390px){.top-actions{gap:6px}.search{width:39vw}.welcome .welcome-mark{display:none}.stats{grid-template-columns:1fr 1fr}}
-
-.timetable-wrap{overflow-x:auto;margin-top:12px}.timetable{width:100%;border-collapse:collapse;min-width:720px;font-size:11px}.timetable th,.timetable td{padding:11px 9px;border-bottom:1px solid #e9edf4;text-align:right;vertical-align:middle}.timetable th{background:#f1f5fc;color:#203b70;font-weight:800}.timetable tr:nth-child(even) td{background:#fbfcff}.group-pill{display:inline-block;background:#e9efff;color:#234b9b;border:1px solid #cfdbff;border-radius:7px;padding:4px 8px;margin:2px;font-weight:800;white-space:nowrap}.lab-note{margin-top:12px;padding:12px 14px;background:#fff8e8;border:1px solid #f2dfad;border-radius:12px;color:#785719;font-size:11px;line-height:1.9}.today-empty{padding:15px;background:#f7f9fd;border-radius:10px;color:#65748b;font-size:12px}
-
-</style>
-</head>
-<body><script>
-(async()=>{try{const r=await fetch('/api/auth/me',{credentials:'same-origin'});if(!r.ok){location.replace('index.html');return;}const d=await r.json();window.__portalUser=d.user;const who=document.querySelector('.profile b');const avatar=document.querySelector('.avatar');if(who)who.textContent=d.user.fullName;if(avatar)avatar.textContent=d.user.fullName.trim().charAt(0);}catch(e){location.replace('index.html');}})();
-</script>
-<div class="app">
-<aside class="sidebar" id="sidebar">
-  <div class="brand"><div class="logo">هـ</div><div><strong>بوابة ابن الهيثم</strong><small>جامعة بغداد · بوابة الطالب</small></div></div>
-  <div class="nav-title">القائمة الرئيسية</div>
-  <nav class="nav" id="nav">
-    <button class="active" data-page="dashboard"><span class="ico">⌂</span>الرئيسية</button>
-    <button data-page="courses"><span class="ico">▤</span>المواد الدراسية</button>
-    <button data-page="schedule"><span class="ico">▦</span>الجدول الدراسي</button>
-    <button data-page="exams"><span class="ico">✎</span>الامتحانات</button>
-    <button data-page="grades"><span class="ico">▥</span>الدرجات والنتائج</button>
-    <button data-page="attendance"><span class="ico">◷</span>الحضور والغياب</button>
-    <button data-page="booklets"><span class="ico">📚</span>الملازم</button>
-    <button data-page="library"><span class="ico">▣</span>المكتبة الإلكترونية</button>
-    <div class="nav-title">الخدمات</div>
-    <button data-page="requests"><span class="ico">▧</span>الطلبات الإدارية</button>
-    <button data-page="announcements"><span class="ico">◉</span>الإعلانات والأخبار</button>
-    <button data-page="assistant"><span class="ico">✧</span>المساعد الذكي</button>
-    <button data-page="settings"><span class="ico">⚙</span>الإعدادات</button>
-  </nav>
-  <div class="sidebar-foot">✦ مساعد ابن الهيثم الذكي<br>اسأل عن المواد والجدول والامتحانات. يلزم ربط النظام بمصادر الجامعة لتقديم معلومات رسمية محدثة.</div>
-</aside>
-
-<main class="main">
-<header class="topbar">
- <div class="top-left"><button class="menu-btn" id="menuBtn">☰</button><div class="search"><span>⌕</span><input id="search" placeholder="ابحث في البوابة..."></div></div>
- <div class="top-actions"><button class="icon-btn" id="logoutBtn" title="تسجيل الخروج">↪</button><button class="icon-btn" id="bell" title="الإشعارات">♧<i class="dot"></i></button><div class="profile"><div class="avatar">ط</div><div class="who"><b>الطالب</b><small>كلية التربية ابن الهيثم</small></div></div></div>
-</header>
-
-<div class="content">
-<section class="page active" id="dashboard">
- <div class="welcome"><div><h1>أهلاً بك في بوابتك الجامعية 👋</h1><p>تابع دراستك، محاضراتك، ونتائجك من مكان واحد.<br>نتمنى لك فصلاً دراسياً مليئاً بالنجاح والإنجاز.</p><div class="date" id="today"></div></div><div class="welcome-mark">🎓</div></div>
- <div class="section-head"><h2>ملخصك الدراسي</h2><small>نظرة عامة على بيانات الطالب</small></div>
- <div class="stats">
-  <div class="stat"><div class="stat-top"><small>المواد المسجلة</small><span class="stat-icon">▤</span></div><strong>6</strong><em>مواد هذا الفصل</em></div>
-  <div class="stat"><div class="stat-top"><small>معدل الحضور</small><span class="stat-icon">◷</span></div><strong>92%</strong><em>بيانات تجريبية</em></div>
-  <div class="stat"><div class="stat-top"><small>الواجبات القادمة</small><span class="stat-icon">✎</span></div><strong>3</strong><em>تحتاج إلى متابعة</em></div>
-  <div class="stat"><div class="stat-top"><small>المعدل التراكمي</small><span class="stat-icon">▥</span></div><strong>—</strong><em>بانتظار ربط النتائج</em></div>
- </div>
- <div class="grid-main">
-  <div class="card"><div class="card-title"><h3>جدول محاضرات اليوم</h3><button class="link-btn" data-goto="schedule">عرض الجدول كاملاً ←</button></div>
-   <div id="todaySchedule" class="schedule"><div class="today-empty">جارٍ تحميل محاضرات اليوم...</div></div>
-  </div>
-  <div class="card"><div class="card-title"><h3>آخر الإعلانات</h3><button class="link-btn" data-goto="announcements">المزيد ←</button></div>
-   <div class="notice-list">
-    <div class="notice-item"><div class="notice-icon">📢</div><div><b>إعلان مهم للطلبة</b><p>ستظهر هنا إعلانات الكلية بعد ربط البوابة بمصدر الأخبار الرسمي.</p></div></div>
-    <div class="notice-item"><div class="notice-icon" style="background:#eaf7f3;color:#15956c">📅</div><div><b>مواعيد الامتحانات</b><p>يمكن متابعة جدول الامتحانات والتعليمات من قسم الامتحانات.</p></div></div>
-    <div class="notice-item"><div class="notice-icon" style="background:#f0edff;color:#7554cf">📚</div><div><b>المكتبة الإلكترونية</b><p>مساحة للوصول إلى المحاضرات والملفات الدراسية.</p></div></div>
-   </div>
-  </div>
- </div>
- <div class="card" style="margin-top:18px"><div class="card-title"><h3>الجدول الأسبوعي الكامل — كيمياء / المرحلة الأولى / مسائي</h3></div><div class="timetable-wrap"><table class="timetable"><thead><tr><th>اليوم</th><th>الساعة</th><th>المادة</th><th>المجموعة</th><th>القاعة</th><th>الأستاذ</th></tr></thead><tbody><tr><td>الأحد</td><td>1:30</td><td>عضوية</td><td>—</td><td>8</td><td>د. هدى</td></tr><tr><td>الأحد</td><td>2:30</td><td>عضوية</td><td>—</td><td>8</td><td>د. هدى</td></tr><tr><td>الأحد</td><td>3:30</td><td>علوم الحياة</td><td>—</td><td>11</td><td>د. سوزان</td></tr><tr><td>الأحد</td><td>4:30</td><td>علم نفس النمو والتربوي</td><td>—</td><td>10</td><td>—</td></tr><tr><td>الأحد</td><td>5:30</td><td>علم نفس النمو والتربوي</td><td>—</td><td>10</td><td>—</td></tr><tr><td>الاثنين</td><td>1:30</td><td>لاعضوية</td><td>—</td><td>11</td><td>د. رياض</td></tr><tr><td>الاثنين</td><td>2:30</td><td>لاعضوية</td><td>—</td><td>11</td><td>د. رياض</td></tr><tr><td>الاثنين</td><td>12:30–5:30</td><td>مختبرات: تحليلية / عضوية / علوم الحياة</td><td><span class="group-pill">تحليلية ب₁</span><span class="group-pill">عضوية ب₂</span><span class="group-pill">علوم الحياة ب₃</span></td><td>—</td><td>—</td></tr><tr><td>الاثنين</td><td>5:30</td><td>الديمقراطية وحقوق الإنسان</td><td>—</td><td>10</td><td>أستاذ مصطفى</td></tr><tr><td>الثلاثاء</td><td>1:30</td><td>أصول التربية والتعليم</td><td>—</td><td>—</td><td>د. فهد / د. سهاد</td></tr><tr><td>الثلاثاء</td><td>12:30–3:30</td><td>مختبرات: تحليلية / عضوية / علوم الحياة</td><td><span class="group-pill">تحليلية ب₂</span><span class="group-pill">عضوية ب₃</span><span class="group-pill">علوم الحياة ب₁</span></td><td>—</td><td>—</td></tr><tr><td>الثلاثاء</td><td>4:30</td><td>اللغة العربية</td><td>—</td><td>11</td><td>م.م. رنين</td></tr><tr><td>الأربعاء</td><td>1:30–2:30</td><td>التربية الفنية / التربية الرياضية</td><td>—</td><td>—</td><td>وحدة النشاط الرياضي</td></tr><tr><td>الأربعاء</td><td>3:30</td><td>اللغة الإنكليزية</td><td>—</td><td>7</td><td>د. ميادة</td></tr><tr><td>الأربعاء</td><td>4:30</td><td>السلامة والأمن الكيميائي</td><td>—</td><td>11</td><td>أستاذ حيدر</td></tr><tr><td>الأربعاء</td><td>5:30</td><td>حاسوب 1</td><td>—</td><td>10</td><td>م. سوسن</td></tr><tr><td>الخميس</td><td>12:30–2:30</td><td>مختبرات: تحليلية / عضوية / علوم الحياة</td><td><span class="group-pill">تحليلية ب₃</span><span class="group-pill">عضوية ب₁</span><span class="group-pill">علوم الحياة ب₂</span></td><td>—</td><td>—</td></tr><tr><td>الخميس</td><td>3:30</td><td>تحليلية</td><td>—</td><td>7</td><td>د. جاسم</td></tr><tr><td>الخميس</td><td>4:30</td><td>تحليلية</td><td>—</td><td>7</td><td>د. جاسم</td></tr><tr><td>الخميس</td><td>5:30</td><td>الرياضيات والإحصاء</td><td>—</td><td>7</td><td>م.م. إيمان</td></tr></tbody></table></div><div class="lab-note"><b>ملاحظة مهمة:</b> جميع المختبرات تبدأ الساعة <b>12:30 ظهراً</b>، ما عدا مختبر التحليلية فيبدأ الساعة <b>2:30</b>. تم إظهار المجاميع ب₁ وب₂ وب₃ بشكل مستقل.</div></div>
- <div class="ai-card"><div class="ai-left"><div class="ai-logo">✧</div><div><b>مساعد ابن الهيثم الذكي</b><p>اسأله عن شرح موضوع، تلخيص محاضرة، تنظيم وقت الدراسة أو إعداد أسئلة للمراجعة.</p></div></div><button class="primary" id="openAI">ابدأ المحادثة</button></div>
- <div class="lower-grid">
-  <div class="card"><div class="card-title"><h3>تقدمك الدراسي</h3><small>عرض توضيحي</small></div><b style="font-size:12px">إنجاز الخطة الدراسية</b><div class="progress-line"><i></i></div><p style="font-size:10px;color:var(--muted)">يمكن تخصيص هذا المؤشر حسب المواد والوحدات المنجزة.</p></div>
-  <div class="card"><div class="card-title"><h3>المهام القادمة</h3><button class="link-btn" data-goto="exams">التفاصيل ←</button></div><div class="course"><div class="course-head"><b>موعد امتحان / اختبار</b><small>يُضاف من لوحة الإدارة</small></div></div><div class="course"><div class="course-head"><b>تسليم واجب دراسي</b><small>يُضاف من لوحة الإدارة</small></div></div></div>
- </div>
-</section>
-
-<section class="page" id="courses"><div class="page-placeholder"><h2>المواد الدراسية</h2><p>قسم المواد يتضمن المواد المسجلة، وصف كل مادة، اسم التدريسي، المحاضرات، الملازم، الواجبات والروابط التعليمية. ستُعرض البيانات الفعلية بعد إضافتها من لوحة الإدارة.</p><div class="course"><b>المواد المسجلة</b><small> · لا توجد بيانات جامعية مرتبطة حالياً</small></div></div></section>
-<section class="page" id="schedule"><div class="page-placeholder"><h2>الجدول الدراسي</h2><p>قسم الكيمياء — المرحلة الأولى — الدراسة المسائية</p><div class="timetable-wrap"><table class="timetable"><thead><tr><th>اليوم</th><th>الساعة</th><th>المادة</th><th>المجموعة</th><th>القاعة</th><th>الأستاذ</th></tr></thead><tbody><tr><td>الأحد</td><td>1:30</td><td>عضوية</td><td>—</td><td>8</td><td>د. هدى</td></tr><tr><td>الأحد</td><td>2:30</td><td>عضوية</td><td>—</td><td>8</td><td>د. هدى</td></tr><tr><td>الأحد</td><td>3:30</td><td>علوم الحياة</td><td>—</td><td>11</td><td>د. سوزان</td></tr><tr><td>الأحد</td><td>4:30</td><td>علم نفس النمو والتربوي</td><td>—</td><td>10</td><td>—</td></tr><tr><td>الأحد</td><td>5:30</td><td>علم نفس النمو والتربوي</td><td>—</td><td>10</td><td>—</td></tr><tr><td>الاثنين</td><td>1:30</td><td>لاعضوية</td><td>—</td><td>11</td><td>د. رياض</td></tr><tr><td>الاثنين</td><td>2:30</td><td>لاعضوية</td><td>—</td><td>11</td><td>د. رياض</td></tr><tr><td>الاثنين</td><td>12:30–5:30</td><td>مختبرات: تحليلية / عضوية / علوم الحياة</td><td><span class="group-pill">تحليلية ب₁</span><span class="group-pill">عضوية ب₂</span><span class="group-pill">علوم الحياة ب₃</span></td><td>—</td><td>—</td></tr><tr><td>الاثنين</td><td>5:30</td><td>الديمقراطية وحقوق الإنسان</td><td>—</td><td>10</td><td>أستاذ مصطفى</td></tr><tr><td>الثلاثاء</td><td>1:30</td><td>أصول التربية والتعليم</td><td>—</td><td>—</td><td>د. فهد / د. سهاد</td></tr><tr><td>الثلاثاء</td><td>12:30–3:30</td><td>مختبرات: تحليلية / عضوية / علوم الحياة</td><td><span class="group-pill">تحليلية ب₂</span><span class="group-pill">عضوية ب₃</span><span class="group-pill">علوم الحياة ب₁</span></td><td>—</td><td>—</td></tr><tr><td>الثلاثاء</td><td>4:30</td><td>اللغة العربية</td><td>—</td><td>11</td><td>م.م. رنين</td></tr><tr><td>الأربعاء</td><td>1:30–2:30</td><td>التربية الفنية / التربية الرياضية</td><td>—</td><td>—</td><td>وحدة النشاط الرياضي</td></tr><tr><td>الأربعاء</td><td>3:30</td><td>اللغة الإنكليزية</td><td>—</td><td>7</td><td>د. ميادة</td></tr><tr><td>الأربعاء</td><td>4:30</td><td>السلامة والأمن الكيميائي</td><td>—</td><td>11</td><td>أستاذ حيدر</td></tr><tr><td>الأربعاء</td><td>5:30</td><td>حاسوب 1</td><td>—</td><td>10</td><td>م. سوسن</td></tr><tr><td>الخميس</td><td>12:30–2:30</td><td>مختبرات: تحليلية / عضوية / علوم الحياة</td><td><span class="group-pill">تحليلية ب₃</span><span class="group-pill">عضوية ب₁</span><span class="group-pill">علوم الحياة ب₂</span></td><td>—</td><td>—</td></tr><tr><td>الخميس</td><td>3:30</td><td>تحليلية</td><td>—</td><td>7</td><td>د. جاسم</td></tr><tr><td>الخميس</td><td>4:30</td><td>تحليلية</td><td>—</td><td>7</td><td>د. جاسم</td></tr><tr><td>الخميس</td><td>5:30</td><td>الرياضيات والإحصاء</td><td>—</td><td>7</td><td>م.م. إيمان</td></tr></tbody></table></div><div class="lab-note"><b>ملاحظة مهمة:</b> جميع المختبرات تبدأ الساعة <b>12:30 ظهراً</b>، ما عدا مختبر التحليلية فيبدأ الساعة <b>2:30</b>. تم إظهار المجاميع ب₁ وب₂ وب₃ بشكل مستقل.</div></div></section>
-<section class="page" id="exams"><div class="page-placeholder"><h2>الامتحانات والواجبات</h2><p>جدول الامتحانات، مواعيد الاختبارات، الواجبات، التنبيهات، وتعليمات الامتحان. لا توجد مواعيد رسمية معروضة في هذه النسخة التجريبية.</p></div></section>
-<section class="page" id="grades"><div class="page-placeholder"><h2>الدرجات والنتائج</h2><p>عرض درجات السعي والامتحانات والنتائج النهائية والمعدل، مع حماية بيانات الطالب وتسجيل الدخول الموثق. لا تعرض هذه النسخة درجات حقيقية.</p></div></section>
-<section class="page" id="attendance"><div class="page-placeholder"><h2>الحضور والغياب</h2><p>سجل الحضور لكل مادة، عدد الغيابات، ونسبة الالتزام. يحتاج هذا القسم إلى تكامل مع نظام تسجيل الحضور المعتمد في الكلية.</p></div></section>
-<section class="page" id="booklets">
- <div class="welcome" style="margin-bottom:18px"><div><h1>📚 مكتبة الملازم</h1><p>كل الملازم والملفات الدراسية التي توفرها الإدارة في مكان واحد.</p></div><div class="welcome-mark">📖</div></div>
- <div class="card"><div class="card-title"><h3>الملازم المتاحة</h3><small>تُحدّث تلقائياً عند إضافة ملازم جديدة</small></div><div id="studentBooklets" class="schedule"><div class="today-empty">جارٍ تحميل الملازم...</div></div></div>
-</section>
-<section class="page" id="library"><div class="page-placeholder"><h2>المكتبة الإلكترونية</h2><p>مكتبة منظمة حسب القسم والمرحلة والمادة، لرفع وتنزيل المحاضرات والملازم والكتب والملفات المسموح بمشاركتها.</p></div></section>
-<section class="page" id="requests"><div class="page-placeholder" style="min-height:0"><h2>الطلبات الإدارية</h2><p>قدّم طلبك إلى إدارة الكلية وتابع حالته من هنا.</p>
-<div class="card" style="margin:16px 0;padding:18px"><h3 style="margin-top:0">تقديم طلب إداري جديد</h3><form id="adminRequestForm" style="display:grid;gap:12px"><label>نوع الطلب<select id="requestCategory" required style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px"><option>طلب تأييد</option><option>طلب وثيقة</option><option>طلب هوية جامعية</option><option>اعتراض</option><option>طلب تأجيل أو استفسار</option><option>طلب آخر</option></select></label><label>عنوان الطلب<input id="requestTitle" required minlength="4" maxlength="140" placeholder="مثال: طلب تأييد استمرارية" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px"></label><label>تفاصيل الطلب<textarea id="requestDetails" required minlength="10" maxlength="5000" rows="5" placeholder="اكتب تفاصيل طلبك بوضوح..." style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;resize:vertical"></textarea></label><button class="primary" type="submit" id="sendAdminRequest">إرسال الطلب إلى الإدارة</button><div id="requestFormMessage" aria-live="polite"></div></form></div>
-<div class="card" style="padding:18px;margin-bottom:16px"><h3 style="margin-top:0">طلباتي السابقة</h3><div id="myAdminRequests">جارٍ تحميل طلباتك...</div></div>
-</div></section>
-<section class="page" id="announcements"><div class="page-placeholder"><h2>الإعلانات والأخبار</h2><p>آخر أخبار الكلية، التبليغات، العطل، التعليمات، ومواعيد التسجيل والامتحانات. يجب ربط القسم بمصدر رسمي قبل نشر أي إعلان باعتباره خبراً مؤكداً.</p></div></section>
-<section class="page" id="assistant"><div class="page-placeholder"><h2>المساعد الذكي</h2><p>افتح نافذة المساعد من الزر أسفل الشاشة. يمكن تفعيل شرح المحاضرات والتلخيص وتوليد أسئلة المراجعة وربط المساعد بملفات الطالب. الذكاء الاصطناعي الحقيقي يحتاج إلى API وخادم آمن، ولا يوضع مفتاح API داخل ملفات الواجهة.</p><button class="primary" id="openAI2">فتح المساعد الذكي</button></div></section>
-<section class="page" id="settings"><div class="page-placeholder"><h2>الإعدادات</h2><p>إعداد الملف الشخصي، تغيير كلمة المرور، إعدادات الإشعارات، اللغة، الخصوصية، وتسجيل الخروج. تتطلب هذه الخيارات نظام حسابات آمن.</p></div></section>
-</div>
-</main>
-</div>
-
-<button class="chat-fab" id="chatFab" aria-label="فتح المساعد الذكي">✧</button>
-<div class="chatbox" id="chatbox">
- <div class="chat-head"><div><b>مساعد ابن الهيثم الذكي ✧</b><small>مساعد دراسي تجريبي</small></div><button id="closeChat">×</button></div>
- <div class="chat-messages" id="messages"><div class="msg bot">مرحباً! أنا مساعدك الدراسي. أستطيع مساعدتك في تنظيم الدراسة أو شرح موضوع ترسله لي. هذه نسخة تجريبية وليست متصلة حالياً بخدمة ذكاء اصطناعي.</div></div>
- <form class="chat-input" id="chatForm"><input id="chatText" placeholder="اكتب سؤالك هنا..." autocomplete="off"><button type="submit">إرسال</button></form>
-</div>
-<div class="toast" id="toast"></div>
-<script>
-const pages=[...document.querySelectorAll('.page')],navButtons=[...document.querySelectorAll('#nav button[data-page]')];
-function go(id){pages.forEach(p=>p.classList.toggle('active',p.id===id));navButtons.forEach(b=>b.classList.toggle('active',b.dataset.page===id));document.getElementById('sidebar').classList.remove('open');window.scrollTo({top:0,behavior:'smooth'});}
-navButtons.forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));
-document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.goto)));
-document.getElementById('menuBtn').onclick=()=>document.getElementById('sidebar').classList.toggle('open');
-const chat=document.getElementById('chatbox');
-function openChat(){chat.classList.add('open');document.getElementById('chatText').focus()}
-document.getElementById('chatFab').onclick=openChat;document.getElementById('openAI').onclick=openChat;document.getElementById('openAI2').onclick=openChat;document.getElementById('closeChat').onclick=()=>chat.classList.remove('open');
-function toast(t){const el=document.getElementById('toast');el.textContent=t;el.style.display='block';setTimeout(()=>el.style.display='none',2600)}
-document.getElementById('bell').onclick=()=>toast('لا توجد إشعارات جديدة في النسخة التجريبية.');
-document.getElementById('logoutBtn').onclick=async()=>{try{await fetch('/api/auth/logout',{method:'POST',credentials:'same-origin'});}finally{location.href='index.html';}};
-document.getElementById('today').textContent=new Intl.DateTimeFormat('ar-IQ',{weekday:'long',year:'numeric',month:'long',day:'numeric'}).format(new Date());
-document.getElementById('search').addEventListener('keydown',e=>{if(e.key==='Enter'){const q=e.target.value.trim();if(q)toast('ابحث عن: '+q+' — يلزم ربط البحث ببيانات البوابة.')}});
-document.getElementById('chatForm').addEventListener('submit',e=>{
- e.preventDefault();const input=document.getElementById('chatText'),q=input.value.trim();if(!q)return;
- const messages=document.getElementById('messages');
- const user=document.createElement('div');user.className='msg user';user.textContent=q;messages.appendChild(user);
- const answer=document.createElement('div');answer.className='msg bot';
- answer.textContent='وصل سؤالك. هذه الواجهة حالياً نموذج تجريبي؛ لتوليد إجابة ذكية فعلية يجب ربط المساعد بخدمة AI عبر خادم آمن. أستطيع ضمن النسخة المربوطة شرح ملفات المحاضرات وتلخيصها وإنشاء أسئلة مراجعة.';
- messages.appendChild(answer);input.value='';messages.scrollTop=messages.scrollHeight;
-});
-
-
-async function apiJson(url, options={}) {
- const response=await fetch(url,{credentials:'same-origin',headers:{'Content-Type':'application/json',...(options.headers||{})},...options});
- const data=await response.json().catch(()=>({message:'استجابة غير مفهومة من السيرفر.'}));
- if(!response.ok) throw new Error(data.message||'حدث خطأ.'); return data;
-}
-function safeText(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function renderRequestCard(r, admin=false){
- const date=r.createdAt?new Date(r.createdAt).toLocaleString('ar-IQ'):'—';
- return `<article style="border:1px solid var(--line);border-radius:12px;padding:13px;margin:10px 0;background:#fff"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>${safeText(r.title)}</b><strong style="color:#3156a5">${safeText(r.status)}</strong></div><small style="color:var(--muted)">${safeText(r.category)} · ${safeText(date)}</small>${admin?`<p style="margin:8px 0">مقدم الطلب: ${safeText(r.requesterName)} · ${safeText(r.requesterEmail)}</p>`:''}<p style="white-space:pre-wrap;line-height:1.8">${safeText(r.details)}</p>${r.adminReply?`<div style="background:#f1f5fc;padding:10px;border-radius:9px">رد الإدارة: ${safeText(r.adminReply)}</div>`:''}${admin?`<div style="display:grid;gap:8px;margin-top:10px"><select data-status style="padding:10px;border:1px solid var(--line);border-radius:8px"><option ${r.status==='قيد المراجعة'?'selected':''}>قيد المراجعة</option><option ${r.status==='قيد الإنجاز'?'selected':''}>قيد الإنجاز</option><option ${r.status==='مكتمل'?'selected':''}>مكتمل</option><option ${r.status==='مرفوض'?'selected':''}>مرفوض</option></select><textarea data-reply rows="2" placeholder="رد الإدارة (اختياري)" style="padding:10px;border:1px solid var(--line);border-radius:8px">${safeText(r.adminReply||'')}</textarea><button class="primary" data-update-request="${safeText(r._id)}">حفظ تحديث الطلب</button></div>`:''}</article>`;
-}
-async function loadMyAdminRequests(){const box=document.getElementById('myAdminRequests');try{const d=await apiJson('/api/admin-requests/mine');box.innerHTML=d.requests.length?d.requests.map(r=>renderRequestCard(r)).join(''):'<p>لم ترسل أي طلب إداري حتى الآن.</p>';}catch(e){box.textContent=e.message;}}
-document.getElementById('adminRequestForm').addEventListener('submit',async e=>{e.preventDefault();const btn=document.getElementById('sendAdminRequest'),msg=document.getElementById('requestFormMessage');btn.disabled=true;msg.textContent='جارٍ إرسال الطلب...';try{const d=await apiJson('/api/admin-requests',{method:'POST',body:JSON.stringify({category:document.getElementById('requestCategory').value,title:document.getElementById('requestTitle').value,details:document.getElementById('requestDetails').value})});msg.textContent=d.message; e.target.reset();await loadMyAdminRequests();}catch(err){msg.textContent=err.message;}finally{btn.disabled=false;}});
-
-async function loadStudentBooklets(){
- const box=document.getElementById('studentBooklets'); if(!box)return;
- try{const d=await apiJson('/api/booklets');
-  box.innerHTML=d.booklets.length?d.booklets.map(b=>`<article style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;border:1px solid var(--line);border-radius:13px;padding:14px;margin:8px 0"><div style="display:flex;align-items:center;gap:12px;min-width:0"><div style="width:44px;height:44px;flex:none;border-radius:13px;background:#edf2ff;display:grid;place-items:center;font-size:22px">📘</div><div><b style="font-size:13px">${safeText(b.title)}</b><small style="display:block;color:var(--muted);margin-top:6px">${safeText(b.subject||'عام')} · ${safeText(b.stage||'جميع المراحل')}</small>${b.description?`<p style="font-size:11px;color:var(--muted);margin:6px 0 0">${safeText(b.description)}</p>`:''}</div></div><a class="primary" href="${safeText(b.url)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none">${b.fileName?'فتح الملف 📄':'فتح الملزمة ↗'}</a></article>`).join(''):'<div class="today-empty">لا توجد ملازم مضافة حالياً.</div>';
- }catch(e){box.textContent=e.message;}
-}
-const originalGo=go;
-go=function(id){originalGo(id);if(id==='requests'){loadMyAdminRequests();}if(id==='booklets'){loadStudentBooklets();}};
-
-const weeklyLectures = [('الأحد', '1:30', 'عضوية', '8', 'د. هدى', '—'), ('الأحد', '2:30', 'عضوية', '8', 'د. هدى', '—'), ('الأحد', '3:30', 'علوم الحياة', '11', 'د. سوزان', '—'), ('الأحد', '4:30', 'علم نفس النمو والتربوي', '10', '—', '—'), ('الأحد', '5:30', 'علم نفس النمو والتربوي', '10', '—', '—'), ('الاثنين', '1:30', 'لاعضوية', '11', 'د. رياض', '—'), ('الاثنين', '2:30', 'لاعضوية', '11', 'د. رياض', '—'), ('الاثنين', '12:30–5:30', 'مختبرات: تحليلية / عضوية / علوم الحياة', '—', '—', 'تحليلية ب₁، عضوية ب₂، علوم الحياة ب₃'), ('الاثنين', '5:30', 'الديمقراطية وحقوق الإنسان', '10', 'أستاذ مصطفى', '—'), ('الثلاثاء', '1:30', 'أصول التربية والتعليم', '—', 'د. فهد / د. سهاد', '—'), ('الثلاثاء', '12:30–3:30', 'مختبرات: تحليلية / عضوية / علوم الحياة', '—', '—', 'تحليلية ب₂، عضوية ب₃، علوم الحياة ب₁'), ('الثلاثاء', '4:30', 'اللغة العربية', '11', 'م.م. رنين', '—'), ('الأربعاء', '1:30–2:30', 'التربية الفنية / التربية الرياضية', '—', 'وحدة النشاط الرياضي', '—'), ('الأربعاء', '3:30', 'اللغة الإنكليزية', '7', 'د. ميادة', '—'), ('الأربعاء', '4:30', 'السلامة والأمن الكيميائي', '11', 'أستاذ حيدر', '—'), ('الأربعاء', '5:30', 'حاسوب 1', '10', 'م. سوسن', '—'), ('الخميس', '12:30–2:30', 'مختبرات: تحليلية / عضوية / علوم الحياة', '—', '—', 'تحليلية ب₃، عضوية ب₁، علوم الحياة ب₂'), ('الخميس', '3:30', 'تحليلية', '7', 'د. جاسم', '—'), ('الخميس', '4:30', 'تحليلية', '7', 'د. جاسم', '—'), ('الخميس', '5:30', 'الرياضيات والإحصاء', '7', 'م.م. إيمان', '—')];
-const dayNames = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
-const todayName = dayNames[new Date().getDay()];
-const todayBox = document.getElementById('todaySchedule');
-if(todayBox){
- const todayRows=weeklyLectures.filter(r=>r[0]===todayName);
- if(todayRows.length){todayBox.innerHTML=todayRows.map(r=>{const group=r[5]==='—'?'':`<small>المجاميع: ${r[5]}</small>`;return `<div class="class-row"><div class="class-time">${r[1]}</div><div class="class-bar"></div><div class="class-info"><b>${r[2]}</b><small>القاعة: ${r[3]} · الأستاذ: ${r[4]}</small>${group}</div></div>`}).join('')}
- else todayBox.innerHTML='<div class="today-empty">لا توجد محاضرات مدرجة لهذا اليوم.</div>';
-}
-</script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#ffffff" />
+    <title>بوابة ابن الهيثم | قسم الكيمياء</title>
+    <link rel="icon" href="assets/mark.svg" />
+    <link rel="stylesheet" href="assets/base.css" />
+    <link rel="stylesheet" href="assets/portal.css" />
+    <script src="assets/icons.js"></script>
+    <script src="assets/shared.js"></script>
+  </head>
+  <body>
+    <header class="top">
+      <div class="container top-inner">
+        <button data-act="go" data-id="home" data-brand aria-label="بوابة ابن الهيثم، الرئيسية"></button>
+        <nav class="navigation" id="nav" aria-label="أقسام المنصة"></nav>
+        <div class="utilities" id="tools"></div>
+      </div>
+    </header>
+    <main id="main" class="container"><div class="loading">جارٍ فتح البوابة…</div></main>
+    <footer class="container foot" id="foot">
+      جامعة بغداد · كلية التربية للعلوم الصرفة ابن الهيثم · قسم الكيمياء
+    </footer>
+    <dialog id="modal" aria-labelledby="modalTitle"></dialog>
+    <div id="toast" role="status" hidden></div>
+    <script src="assets/schedule.js"></script>
+    <script src="assets/study.js"></script>
+    <script src="assets/community.js"></script>
+    <script src="assets/portal.js"></script>
+  </body>
 </html>

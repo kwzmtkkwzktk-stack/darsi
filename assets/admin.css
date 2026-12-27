@@ -1,0 +1,146 @@
+header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+.admin-wrap {
+  width: min(1110px, calc(100% - 44px));
+  margin: auto;
+}
+header .admin-wrap {
+  min-height: 79px;
+}
+main {
+  padding: 28px 0 60px;
+}
+#loginBox {
+  max-width: 430px;
+  padding: 30px;
+  margin: 7vh auto;
+}
+#loginBox h1 {
+  margin: 14px 0 5px;
+  font-size: 24px;
+}
+#loginForm {
+  margin-top: 22px;
+}
+nav {
+  display: flex;
+  gap: 9px;
+  flex-wrap: wrap;
+  margin-bottom: 26px;
+}
+nav .btn {
+  flex: 0 1 auto;
+}
+.manage-grid {
+  display: grid;
+  gap: 25px;
+  grid-template-columns: minmax(300px, 0.85fr) minmax(0, 1.25fr);
+  margin-top: 24px;
+  align-items: start;
+}
+body[data-panel='requests'] .manage-grid {
+  display: block;
+}
+body[data-panel='requests'] #items {
+  grid-template-columns: repeat(auto-fit, minmax(min(430px, 100%), 1fr));
+  align-items: start;
+}
+#filter {
+  width: auto;
+  max-width: 57%;
+  min-height: 40px;
+  padding: 8px 11px;
+  font-size: 12px;
+}
+.sub-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+p {
+  white-space: pre-wrap;
+  font-size: 13px;
+  line-height: 2;
+}
+details {
+  padding: 12px;
+  background: var(--soft);
+  border-radius: 12px;
+}
+summary {
+  cursor: pointer;
+  font-weight: 550;
+  font-size: 13px;
+}
+.comment {
+  padding: 12px 0;
+  font-size: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.comment:last-child {
+  border-bottom: 0;
+}
+#file {
+  padding: 8px 12px;
+}
+#file::file-selector-button {
+  border: none;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: var(--brandBg);
+  color: var(--brand);
+  margin-inline-end: 8px;
+  font: inherit;
+}
+.field small {
+  font-weight: 400;
+}
+@media (max-width: 760px) {
+  .admin-wrap {
+    width: calc(100% - 28px);
+  }
+  header .admin-wrap {
+    min-height: 65px;
+  }
+  main {
+    padding-top: 16px;
+  }
+  #loginBox {
+    padding: 22px;
+  }
+  .manage-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  nav {
+    gap: 6px;
+    justify-content: space-between;
+  }
+  nav .btn {
+    font-size: 11.5px;
+    padding: 9px 10px;
+    gap: 6px;
+    flex: auto;
+  }
+  nav .btn svg {
+    width: 16px;
+  }
+  h1 {
+    font-size: 20px;
+  }
+  h2 {
+    font-size: 15px;
+  }
+  #items .card {
+    gap: 12px;
+  }
+}
+@media (max-width: 370px) {
+  nav .btn svg {
+    display: none;
+  }
+  .sub-fields {
+    grid-template-columns: 1fr;
+  }
+}

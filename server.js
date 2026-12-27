@@ -11,12 +11,34 @@ const { GridFSBucket, ObjectId } = require('mongodb');
 const app = express();
 app.disable('x-powered-by');
 app.use(express.json({ limit: '30kb' }));
-const bookletUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 30 * 1024 * 1024, files: 1 }, fileFilter: (req, file, cb) => {
-  const allowed = ['application/pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'application/msword'];
-  if (!allowed.includes(file.mimetype)) return cb(new Error('يسمح فقط بملفات PDF أو Word.'));
-  cb(null, true);
-} });
-app.use(express.static(__dirname, { extensions: ['html'] }));
+const bookletUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 30 * 1024 * 1024, files: 1 },
+  fileFilter: (req, file, cb) => {
+    const allowed = [
+      'application/pdf',
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      'application/msword',
+    ];
+    if (!allowed.includes(file.mimetype)) return cb(new Error('يسمح فقط بملفات PDF أو Word.'));
+    cb(null, true);
+  },
+});
+// Only expose client assets and the portal's named entry points.
+app.use('/assets', express.static(path.join(__dirname, 'assets'), { index: false }));
+for (const page of [
+  'index',
+  'ibn_alhaytham_student_portal',
+  'admin-booklets',
+  'admin-requests',
+  'admin-community',
+]) {
+  app.get(['/' + page, '/' + page + '.html'], (req, res) => {
+    noCache(res);
+    res.sendFile(path.join(__dirname, page + '.html'));
+  });
+}
+app.get('/admin', (_, res) => res.redirect('/admin-community.html'));
 
 const PORT = process.env.PORT || 10000;
 const MONGODB_URI = process.env.MONGODB_URI;
@@ -42,14 +64,17 @@ function publicUser(u) {
     accountType: u.accountType || 'student',
     status: 'approved',
     provider: u.provider || 'manual',
-    picture: u.picture || ''
+    picture: u.picture || '',
   };
 }
 function setSession(res, payload) {
   const token = jwt.sign(payload, JWT_SECRET, { expiresIn: '30d' });
   res.cookie('ibn_session', token, {
-    httpOnly: true, secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax', maxAge: 30 * 24 * 60 * 60 * 1000, path: '/'
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax',
+    maxAge: 30 * 24 * 60 * 60 * 1000,
+    path: '/',
   });
 }
 function getToken(req) {
@@ -75,26 +100,52 @@ function auth(req, res, next) {
 
 function adminPanelAuth(req, res, next) {
   try {
-    const raw = String(req.headers.cookie || '').split(';').map(x => x.trim()).find(x => x.startsWith('admin_panel='));
+    const raw = String(req.headers.cookie || '')
+      .split(';')
+      .map((x) => x.trim())
+      .find((x) => x.startsWith('admin_panel='));
     if (!raw) return sendError(res, 401, 'أدخل رمز لوحة الإدارة أولاً.');
     const token = decodeURIComponent(raw.slice('admin_panel='.length));
     const payload = jwt.verify(token, JWT_SECRET);
     if (payload.scope !== 'admin-panel') return sendError(res, 403, 'جلسة لوحة الإدارة غير صالحة.');
     next();
-  } catch { return sendError(res, 401, 'انتهت جلسة لوحة الإدارة. أدخل الرمز مجدداً.'); }
+  } catch {
+    return sendError(res, 401, 'انتهت جلسة لوحة الإدارة. أدخل الرمز مجدداً.');
+  }
 }
 
 app.post('/api/admin/panel-login', (req, res) => {
   const supplied = String(req.body?.code || '');
   if (!ADMIN_PANEL_CODE) return sendError(res, 503, 'رمز لوحة الإدارة غير مضبوط في إعدادات Render.');
-  const a = Buffer.from(supplied); const b = Buffer.from(ADMIN_PANEL_CODE);
-  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return sendError(res, 401, 'رمز الدخول غير صحيح.');
+  const a = Buffer.from(supplied);
+  const b = Buffer.from(ADMIN_PANEL_CODE);
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b))
+    return sendError(res, 401, 'رمز الدخول غير صحيح.');
   const token = jwt.sign({ scope: 'admin-panel' }, JWT_SECRET, { expiresIn: '8h' });
-  res.cookie('admin_panel', token, { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'strict', maxAge: 8 * 60 * 60 * 1000, path: '/' });
-  noCache(res); res.json({ ok: true, message: 'تم فتح لوحة الإدارة.' });
+  res.cookie('admin_panel', token, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'strict',
+    maxAge: 8 * 60 * 60 * 1000,
+    path: '/',
+  });
+  noCache(res);
+  res.json({ ok: true, message: 'تم فتح لوحة الإدارة.' });
 });
-app.post('/api/admin/panel-logout', (req, res) => { res.clearCookie('admin_panel', { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'strict', path: '/' }); noCache(res); res.json({ ok: true }); });
-app.get('/api/admin/panel-session', adminPanelAuth, (req, res) => { noCache(res); res.json({ ok: true }); });
+app.post('/api/admin/panel-logout', (req, res) => {
+  res.clearCookie('admin_panel', {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'strict',
+    path: '/',
+  });
+  noCache(res);
+  res.json({ ok: true });
+});
+app.get('/api/admin/panel-session', adminPanelAuth, (req, res) => {
+  noCache(res);
+  res.json({ ok: true });
+});
 
 app.get('/api/health', async (req, res) => {
   try {
@@ -110,27 +161,47 @@ app.get('/api/health', async (req, res) => {
 // Manual email/password registration. Existing Darsi collections are retained.
 app.post('/api/auth/register', async (req, res) => {
   try {
-    const fullName = String(req.body?.fullName || '').trim().replace(/\s+/g, ' ');
-    const email = String(req.body?.email || '').trim().toLowerCase();
+    const fullName = String(req.body?.fullName || '')
+      .trim()
+      .replace(/\s+/g, ' ');
+    const email = String(req.body?.email || '')
+      .trim()
+      .toLowerCase();
     const password = req.body?.password;
-    const accountType = ['student', 'teacher'].includes(req.body?.accountType) ? req.body.accountType : 'student';
-    if (fullName.length < 3) return sendError(res, 400, 'يرجى كتابة الاسم الكامل.');
+    const accountType = ['student', 'teacher'].includes(req.body?.accountType)
+      ? req.body.accountType
+      : 'student';
+    if (fullName.length < 3 || fullName.length > 120) return sendError(res, 400, 'يرجى كتابة الاسم الكامل.');
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return sendError(res, 400, 'البريد الإلكتروني غير صحيح.');
-    if (typeof password !== 'string' || password.length < 8) return sendError(res, 400, 'كلمة المرور يجب أن تكون 8 أحرف على الأقل.');
+    if (typeof password !== 'string' || password.length < 8)
+      return sendError(res, 400, 'كلمة المرور يجب أن تكون 8 أحرف على الأقل.');
     const col = db.collection('manual_accounts');
     const existing = await col.findOne({ email });
     if (existing) return sendError(res, 409, 'هذا البريد مسجل مسبقاً. جرّب تسجيل الدخول.');
     const passwordHash = await bcrypt.hash(password, 12);
     const now = new Date();
     const account = {
-      name: fullName, fullName, email, passwordHash, accountType,
-      provider: 'manual', status: 'approved', createdAt: now, updatedAt: now
+      name: fullName,
+      fullName,
+      email,
+      passwordHash,
+      accountType,
+      provider: 'manual',
+      status: 'approved',
+      createdAt: now,
+      updatedAt: now,
     };
     const result = await col.insertOne(account);
     setSession(res, { sub: String(result.insertedId), provider: 'manual' });
     noCache(res);
-    res.status(201).json({ message: 'تم إنشاء الحساب وتفعيله بنجاح.', user: publicUser({ ...account, _id: result.insertedId }) });
+    res
+      .status(201)
+      .json({
+        message: 'تم إنشاء الحساب وتفعيله بنجاح.',
+        user: publicUser({ ...account, _id: result.insertedId }),
+      });
   } catch (e) {
+    if (e.code === 11000) return sendError(res, 409, 'هذا البريد مسجل مسبقاً. جرّب تسجيل الدخول.');
     console.error('Manual registration failed:', e.message);
     sendError(res, 500, 'تعذر إنشاء الحساب. تحقق من اتصال قاعدة البيانات.');
   }
@@ -138,7 +209,9 @@ app.post('/api/auth/register', async (req, res) => {
 
 app.post('/api/auth/login', async (req, res) => {
   try {
-    const email = String(req.body?.email || '').trim().toLowerCase();
+    const email = String(req.body?.email || '')
+      .trim()
+      .toLowerCase();
     const password = String(req.body?.password || '');
     if (!email || !password) return sendError(res, 400, 'أدخل البريد الإلكتروني وكلمة المرور.');
     const account = await db.collection('manual_accounts').findOne({ email });
@@ -160,7 +233,8 @@ app.get('/api/auth/google/config', (req, res) => {
 });
 app.post('/api/auth/google', async (req, res) => {
   try {
-    if (!GOOGLE_CLIENT_ID) return sendError(res, 503, 'تسجيل Google غير مفعّل بعد. أضف GOOGLE_CLIENT_ID في Render.');
+    if (!GOOGLE_CLIENT_ID)
+      return sendError(res, 503, 'تسجيل Google غير مفعّل بعد. أضف GOOGLE_CLIENT_ID في Render.');
     const credential = String(req.body?.credential || '');
     if (!credential || credential.length > 12000) return sendError(res, 400, 'تعذر استلام بيانات Google.');
     const ticket = await googleClient.verifyIdToken({ idToken: credential, audience: GOOGLE_CLIENT_ID });
@@ -168,17 +242,23 @@ app.post('/api/auth/google', async (req, res) => {
     if (!g?.sub || !g?.email || !g.email_verified) return sendError(res, 401, 'تعذر التحقق من حساب Google.');
     const now = new Date();
     const account = {
-      googleId: String(g.sub), email: String(g.email).toLowerCase(),
+      googleId: String(g.sub),
+      email: String(g.email).toLowerCase(),
       name: String(g.name || g.given_name || 'طالب').slice(0, 120),
       fullName: String(g.name || g.given_name || 'طالب').slice(0, 120),
       picture: String(g.picture || '').slice(0, 1000),
-      provider: 'google', accountType: 'student', status: 'approved', updatedAt: now
+      provider: 'google',
+      accountType: 'student',
+      status: 'approved',
+      updatedAt: now,
     };
-    await db.collection('google_accounts').updateOne(
-      { googleId: account.googleId },
-      { $set: account, $setOnInsert: { createdAt: now } },
-      { upsert: true }
-    );
+    await db
+      .collection('google_accounts')
+      .updateOne(
+        { googleId: account.googleId },
+        { $set: account, $setOnInsert: { createdAt: now } },
+        { upsert: true }
+      );
     setSession(res, { sub: account.googleId, provider: 'google' });
     noCache(res);
     res.json({ message: 'تم تسجيل الدخول بواسطة Google.', user: publicUser(account) });
@@ -212,7 +292,8 @@ app.get('/api/auth/me', async (req, res) => {
 
 // Administrative requests: submitted by signed-in users and visible only to the configured administrator.
 async function currentAccount(session) {
-  if (session.provider === 'google') return db.collection('google_accounts').findOne({ googleId: session.sub });
+  if (session.provider === 'google')
+    return db.collection('google_accounts').findOne({ googleId: session.sub });
   const { ObjectId } = require('mongodb');
   if (!ObjectId.isValid(session.sub)) return null;
   return db.collection('manual_accounts').findOne({ _id: new ObjectId(session.sub) });
@@ -220,143 +301,334 @@ async function currentAccount(session) {
 async function requireAdmin(req, res, next) {
   try {
     const account = await currentAccount(req.session);
-    const adminEmail = String(process.env.ADMIN_EMAIL || '').trim().toLowerCase();
+    const adminEmail = String(process.env.ADMIN_EMAIL || '')
+      .trim()
+      .toLowerCase();
     if (!adminEmail) return sendError(res, 503, 'لوحة الإدارة غير مهيأة. يجب ضبط ADMIN_EMAIL في Render.');
-    if (!account || String(account.email || '').toLowerCase() !== adminEmail) return sendError(res, 403, 'هذه اللوحة مخصصة للإدارة فقط.');
+    if (!account || String(account.email || '').toLowerCase() !== adminEmail)
+      return sendError(res, 403, 'هذه اللوحة مخصصة للإدارة فقط.');
     req.adminAccount = account;
     next();
-  } catch (e) { console.error('Admin authorization failed:', e.message); sendError(res, 500, 'تعذر التحقق من صلاحيات الإدارة.'); }
+  } catch (e) {
+    console.error('Admin authorization failed:', e.message);
+    sendError(res, 500, 'تعذر التحقق من صلاحيات الإدارة.');
+  }
 }
 app.post('/api/admin-requests', auth, async (req, res) => {
   try {
-    const title = String(req.body?.title || '').trim().slice(0, 140);
-    const category = String(req.body?.category || 'طلب آخر').trim().slice(0, 80);
-    const details = String(req.body?.details || '').trim().slice(0, 5000);
-    if (title.length < 4 || details.length < 10) return sendError(res, 400, 'اكتب عنوان الطلب وتفاصيل واضحة (10 أحرف على الأقل).');
+    const title = String(req.body?.title || '')
+      .trim()
+      .slice(0, 140);
+    const category = String(req.body?.category || 'طلب آخر')
+      .trim()
+      .slice(0, 80);
+    const details = String(req.body?.details || '')
+      .trim()
+      .slice(0, 5000);
+    if (title.length < 4 || details.length < 10)
+      return sendError(res, 400, 'اكتب عنوان الطلب وتفاصيل واضحة (10 أحرف على الأقل).');
     const account = await currentAccount(req.session);
     if (!account) return sendError(res, 401, 'تعذر تحديد حسابك. سجل الدخول مجدداً.');
     const now = new Date();
-    const doc = { title, category, details, requesterId: String(account._id || account.googleId), requesterName: String(account.fullName || account.name || 'مستخدم'), requesterEmail: String(account.email || ''), status: 'قيد المراجعة', adminReply: '', createdAt: now, updatedAt: now };
+    const doc = {
+      title,
+      category,
+      details,
+      requesterId: String(account._id || account.googleId),
+      requesterName: String(account.fullName || account.name || 'مستخدم'),
+      requesterEmail: String(account.email || ''),
+      status: 'قيد المراجعة',
+      adminReply: '',
+      createdAt: now,
+      updatedAt: now,
+    };
     const result = await db.collection('administrative_requests').insertOne(doc);
-    noCache(res); res.status(201).json({ message: 'تم إرسال طلبك إلى الإدارة بنجاح.', request: { ...doc, _id: result.insertedId } });
-  } catch (e) { console.error('Administrative request submission failed:', e.message); sendError(res, 500, 'تعذر إرسال الطلب حالياً.'); }
+    noCache(res);
+    res
+      .status(201)
+      .json({ message: 'تم إرسال طلبك إلى الإدارة بنجاح.', request: { ...doc, _id: result.insertedId } });
+  } catch (e) {
+    console.error('Administrative request submission failed:', e.message);
+    sendError(res, 500, 'تعذر إرسال الطلب حالياً.');
+  }
 });
 app.get('/api/admin-requests/mine', auth, async (req, res) => {
   try {
     const account = await currentAccount(req.session);
     if (!account) return sendError(res, 401, 'الحساب غير موجود.');
     const id = String(account._id || account.googleId);
-    const requests = await db.collection('administrative_requests').find({ requesterId: id }).sort({ createdAt: -1 }).limit(100).toArray();
-    noCache(res); res.json({ requests });
-  } catch (e) { console.error(e); sendError(res, 500, 'تعذر تحميل طلباتك.'); }
+    const requests = await db
+      .collection('administrative_requests')
+      .find({ requesterId: id })
+      .sort({ createdAt: -1 })
+      .limit(100)
+      .toArray();
+    noCache(res);
+    res.json({ requests });
+  } catch (e) {
+    console.error(e);
+    sendError(res, 500, 'تعذر تحميل طلباتك.');
+  }
 });
+// Some multipart clients encode filenames in UTF-8 while parsers read Latin-1.
+function bookletName(filename) {
+  const raw = String(filename || 'booklet');
+  if (/[^\u0000-\u00ff]/.test(raw)) return raw;
+  const decoded = Buffer.from(raw, 'latin1').toString('utf8');
+  return decoded.includes('\ufffd') ? raw : decoded;
+}
 // Booklets: students can view published records; only the separate admin panel can manage them.
 app.get('/api/booklets', auth, async (req, res) => {
   try {
-    const booklets = await db.collection('study_booklets').find({}).sort({ createdAt: -1 }).limit(500).toArray();
-    noCache(res); res.json({ booklets });
-  } catch (e) { console.error('Load booklets failed:', e.message); sendError(res, 500, 'تعذر تحميل الملازم حالياً.'); }
+    const booklets = await db
+      .collection('study_booklets')
+      .find({})
+      .sort({ createdAt: -1 })
+      .limit(500)
+      .toArray();
+    noCache(res);
+    res.json({
+      booklets: booklets.map((b) => (b.fileName ? { ...b, fileName: bookletName(b.fileName) } : b)),
+    });
+  } catch (e) {
+    console.error('Load booklets failed:', e.message);
+    sendError(res, 500, 'تعذر تحميل الملازم حالياً.');
+  }
 });
 app.get('/api/admin/booklets', adminPanelAuth, async (req, res) => {
   try {
-    const booklets = await db.collection('study_booklets').find({}).sort({ createdAt: -1 }).limit(500).toArray();
-    noCache(res); res.json({ booklets });
-  } catch (e) { console.error('Admin load booklets failed:', e.message); sendError(res, 500, 'تعذر تحميل الملازم.'); }
-});
-app.post('/api/admin/booklets', adminPanelAuth, (req, res, next) => {
-  bookletUpload.single('file')(req, res, err => {
-    if (err) return sendError(res, err.code === 'LIMIT_FILE_SIZE' ? 413 : 400, err.message || 'تعذر قراءة الملف.');
-    next();
-  });
-}, async (req, res) => {
-  let uploadedId = null;
-  try {
-    const title = String(req.body?.title || '').trim().slice(0, 180);
-    const subject = String(req.body?.subject || '').trim().slice(0, 120);
-    const stage = String(req.body?.stage || '').trim().slice(0, 120);
-    const description = String(req.body?.description || '').trim().slice(0, 1000);
-    const externalUrl = String(req.body?.url || '').trim().slice(0, 2000);
-    if (title.length < 2) return sendError(res, 400, 'اكتب اسم الملزمة.');
-    if (!req.file && !externalUrl) return sendError(res, 400, 'ارفع ملف الملزمة أو أدخل رابطاً.');
-    let url = externalUrl;
-    if (req.file) {
-      const bucket = new GridFSBucket(db, { bucketName: 'study_booklet_files' });
-      uploadedId = new ObjectId();
-      await new Promise((resolve, reject) => {
-        const stream = bucket.openUploadStreamWithId(uploadedId, req.file.originalname, {
-          contentType: req.file.mimetype,
-          metadata: { title, uploadedAt: new Date() }
-        });
-        stream.on('error', reject);
-        stream.on('finish', resolve);
-        stream.end(req.file.buffer);
-      });
-      url = `/api/booklets/file/${uploadedId.toString()}`;
-    } else {
-      let parsed; try { parsed = new URL(externalUrl); } catch { return sendError(res, 400, 'أدخل رابطاً صحيحاً للملزمة.'); }
-      if (!['http:', 'https:'].includes(parsed.protocol)) return sendError(res, 400, 'الرابط يجب أن يبدأ بـ https أو http.');
-      url = parsed.toString();
-    }
-    const doc = { title, subject, stage, description, url, fileId: uploadedId ? uploadedId.toString() : null, fileName: req.file?.originalname || null, fileType: req.file?.mimetype || null, createdAt: new Date() };
-    const result = await db.collection('study_booklets').insertOne(doc);
-    noCache(res); res.status(201).json({ message: 'تمت إضافة الملزمة بنجاح.', booklet: { ...doc, _id: result.insertedId } });
+    const booklets = await db
+      .collection('study_booklets')
+      .find({})
+      .sort({ createdAt: -1 })
+      .limit(500)
+      .toArray();
+    noCache(res);
+    res.json({
+      booklets: booklets.map((b) => (b.fileName ? { ...b, fileName: bookletName(b.fileName) } : b)),
+    });
   } catch (e) {
-    if (uploadedId) { try { await new GridFSBucket(db, { bucketName: 'study_booklet_files' }).delete(uploadedId); } catch {} }
-    console.error('Add booklet failed:', e.message); sendError(res, 500, 'تعذرت إضافة الملزمة.');
+    console.error('Admin load booklets failed:', e.message);
+    sendError(res, 500, 'تعذر تحميل الملازم.');
   }
 });
-app.get('/api/booklets/file/:id', auth, async (req, res) => {
-  try {
-    if (!ObjectId.isValid(req.params.id)) return sendError(res, 400, 'معرّف الملف غير صحيح.');
-    const bucket = new GridFSBucket(db, { bucketName: 'study_booklet_files' });
-    const file = await db.collection('study_booklet_files.files').findOne({ _id: new ObjectId(req.params.id) });
-    if (!file) return sendError(res, 404, 'الملف غير موجود.');
-    noCache(res);
-    res.set('Content-Type', file.contentType || 'application/octet-stream');
-    res.set('Content-Disposition', `inline; filename*=UTF-8''${encodeURIComponent(file.filename || 'booklet')}`);
-    bucket.openDownloadStream(file._id).on('error', err => { if (!res.headersSent) sendError(res, 500, 'تعذر فتح الملف.'); else res.destroy(err); }).pipe(res);
-  } catch (e) { console.error('Booklet file read failed:', e.message); sendError(res, 500, 'تعذر فتح الملف.'); }
-});
+app.post(
+  '/api/admin/booklets',
+  adminPanelAuth,
+  (req, res, next) => {
+    bookletUpload.single('file')(req, res, (err) => {
+      if (err)
+        return sendError(res, err.code === 'LIMIT_FILE_SIZE' ? 413 : 400, err.message || 'تعذر قراءة الملف.');
+      next();
+    });
+  },
+  async (req, res) => {
+    let uploadedId = null;
+    try {
+      const title = String(req.body?.title || '')
+        .trim()
+        .slice(0, 180);
+      const subject = String(req.body?.subject || '')
+        .trim()
+        .slice(0, 120);
+      const stage = String(req.body?.stage || '')
+        .trim()
+        .slice(0, 120);
+      const description = String(req.body?.description || '')
+        .trim()
+        .slice(0, 1000);
+      const externalUrl = String(req.body?.url || '')
+        .trim()
+        .slice(0, 2000);
+      if (title.length < 2) return sendError(res, 400, 'اكتب اسم الملزمة.');
+      if (!req.file && !externalUrl) return sendError(res, 400, 'ارفع ملف الملزمة أو أدخل رابطاً.');
+      let url = externalUrl;
+      if (req.file) {
+        req.file.originalname = bookletName(req.file.originalname);
+        const bucket = new GridFSBucket(db, { bucketName: 'study_booklet_files' });
+        uploadedId = new ObjectId();
+        await new Promise((resolve, reject) => {
+          const stream = bucket.openUploadStreamWithId(uploadedId, req.file.originalname, {
+            contentType: req.file.mimetype,
+            metadata: { title, uploadedAt: new Date() },
+          });
+          stream.on('error', reject);
+          stream.on('finish', resolve);
+          stream.end(req.file.buffer);
+        });
+        url = `/api/booklets/file/${uploadedId.toString()}`;
+      } else {
+        let parsed;
+        try {
+          parsed = new URL(externalUrl);
+        } catch {
+          return sendError(res, 400, 'أدخل رابطاً صحيحاً للملزمة.');
+        }
+        if (!['http:', 'https:'].includes(parsed.protocol))
+          return sendError(res, 400, 'الرابط يجب أن يبدأ بـ https أو http.');
+        url = parsed.toString();
+      }
+      const doc = {
+        title,
+        subject,
+        stage,
+        description,
+        url,
+        fileId: uploadedId ? uploadedId.toString() : null,
+        fileName: req.file?.originalname || null,
+        fileType: req.file?.mimetype || null,
+        createdAt: new Date(),
+      };
+      const result = await db.collection('study_booklets').insertOne(doc);
+      noCache(res);
+      res
+        .status(201)
+        .json({ message: 'تمت إضافة الملزمة بنجاح.', booklet: { ...doc, _id: result.insertedId } });
+    } catch (e) {
+      if (uploadedId) {
+        try {
+          await new GridFSBucket(db, { bucketName: 'study_booklet_files' }).delete(uploadedId);
+        } catch {}
+      }
+      console.error('Add booklet failed:', e.message);
+      sendError(res, 500, 'تعذرت إضافة الملزمة.');
+    }
+  }
+);
+app.get(
+  '/api/booklets/file/:id',
+  (req, res, next) => {
+    if (req.headers.cookie?.split(';').some((c) => c.trim().startsWith('admin_panel=')) && !getToken(req))
+      return adminPanelAuth(req, res, next);
+    return auth(req, res, next);
+  },
+  async (req, res) => {
+    try {
+      if (!ObjectId.isValid(req.params.id)) return sendError(res, 400, 'معرّف الملف غير صحيح.');
+      const bucket = new GridFSBucket(db, { bucketName: 'study_booklet_files' });
+      const file = await db
+        .collection('study_booklet_files.files')
+        .findOne({ _id: new ObjectId(req.params.id) });
+      if (!file) return sendError(res, 404, 'الملف غير موجود.');
+      noCache(res);
+      res.set('Content-Type', file.contentType || 'application/octet-stream');
+      res.set('X-Content-Type-Options', 'nosniff');
+      res.set('Content-Length', String(file.length));
+      const disposition = req.query.download === '1' ? 'attachment' : 'inline';
+      res.set(
+        'Content-Disposition',
+        `${disposition}; filename*=UTF-8''${encodeURIComponent(bookletName(file.filename))}`
+      );
+      bucket
+        .openDownloadStream(file._id)
+        .on('error', (err) => {
+          if (!res.headersSent) sendError(res, 500, 'تعذر فتح الملف.');
+          else res.destroy(err);
+        })
+        .pipe(res);
+    } catch (e) {
+      console.error('Booklet file read failed:', e.message);
+      sendError(res, 500, 'تعذر فتح الملف.');
+    }
+  }
+);
 app.delete('/api/admin/booklets/:id', adminPanelAuth, async (req, res) => {
   try {
     if (!ObjectId.isValid(req.params.id)) return sendError(res, 400, 'معرّف الملزمة غير صحيح.');
-    const result = await db.collection('study_booklets').findOneAndDelete({ _id: new ObjectId(req.params.id) });
+    const result = await db
+      .collection('study_booklets')
+      .findOneAndDelete({ _id: new ObjectId(req.params.id) });
     const deleted = result?.value || result;
     if (!deleted) return sendError(res, 404, 'الملزمة غير موجودة.');
     if (deleted.fileId && ObjectId.isValid(deleted.fileId)) {
-      try { await new GridFSBucket(db, { bucketName: 'study_booklet_files' }).delete(new ObjectId(deleted.fileId)); } catch (e) { console.error('Booklet file delete failed:', e.message); }
+      try {
+        await new GridFSBucket(db, { bucketName: 'study_booklet_files' }).delete(
+          new ObjectId(deleted.fileId)
+        );
+      } catch (e) {
+        console.error('Booklet file delete failed:', e.message);
+      }
     }
-    noCache(res); res.json({ message: 'تم حذف الملزمة.' });
-  } catch (e) { console.error('Delete booklet failed:', e.message); sendError(res, 500, 'تعذر حذف الملزمة.'); }
+    noCache(res);
+    res.json({ message: 'تم حذف الملزمة.' });
+  } catch (e) {
+    console.error('Delete booklet failed:', e.message);
+    sendError(res, 500, 'تعذر حذف الملزمة.');
+  }
 });
 
 app.get('/api/admin/requests', adminPanelAuth, async (req, res) => {
-  try { const requests = await db.collection('administrative_requests').find({}).sort({ createdAt: -1 }).limit(500).toArray(); noCache(res); res.json({ requests }); }
-  catch (e) { console.error(e); sendError(res, 500, 'تعذر تحميل الطلبات الإدارية.'); }
+  try {
+    const requests = await db
+      .collection('administrative_requests')
+      .find({})
+      .sort({ createdAt: -1 })
+      .limit(500)
+      .toArray();
+    noCache(res);
+    res.json({ requests });
+  } catch (e) {
+    console.error(e);
+    sendError(res, 500, 'تعذر تحميل الطلبات الإدارية.');
+  }
 });
 app.patch('/api/admin/requests/:id', adminPanelAuth, async (req, res) => {
   try {
     const { ObjectId } = require('mongodb');
     if (!ObjectId.isValid(req.params.id)) return sendError(res, 400, 'رقم الطلب غير صحيح.');
     const status = String(req.body?.status || '');
-    const adminReply = String(req.body?.adminReply || '').trim().slice(0, 3000);
-    if (!['قيد المراجعة', 'قيد الإنجاز', 'مكتمل', 'مرفوض'].includes(status)) return sendError(res, 400, 'حالة الطلب غير صحيحة.');
-    const result = await db.collection('administrative_requests').findOneAndUpdate({ _id: new ObjectId(req.params.id) }, { $set: { status, adminReply, updatedAt: new Date() } }, { returnDocument: 'after' });
+    const adminReply = String(req.body?.adminReply || '')
+      .trim()
+      .slice(0, 3000);
+    if (!['قيد المراجعة', 'قيد الإنجاز', 'مكتمل', 'مرفوض'].includes(status))
+      return sendError(res, 400, 'حالة الطلب غير صحيحة.');
+    const result = await db
+      .collection('administrative_requests')
+      .findOneAndUpdate(
+        { _id: new ObjectId(req.params.id) },
+        { $set: { status, adminReply, updatedAt: new Date() } },
+        { returnDocument: 'after' }
+      );
     if (!result) return sendError(res, 404, 'الطلب غير موجود.');
-    noCache(res); res.json({ request: result });
-  } catch (e) { console.error(e); sendError(res, 500, 'تعذر تحديث الطلب.'); }
+    noCache(res);
+    res.json({ request: result });
+  } catch (e) {
+    console.error(e);
+    sendError(res, 500, 'تعذر تحديث الطلب.');
+  }
 });
 
 app.post('/api/auth/logout', (req, res) => {
   res.clearCookie('ibn_session', {
-    httpOnly: true, secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax', path: '/'
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax',
+    path: '/',
   });
   noCache(res);
   res.json({ message: 'تم تسجيل الخروج.' });
 });
 
-app.get('*', (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
+const campus = require('./campus')({
+  app,
+  auth,
+  adminPanelAuth,
+  currentAccount,
+  publicUser,
+  noCache,
+  sendError,
+  database: () => db,
+});
+app.use('/api', (req, res) => sendError(res, 404, 'الخدمة غير موجودة.'));
+app.get('/', (req, res) => {
+  noCache(res);
+  res.sendFile(path.join(__dirname, 'index.html'));
+});
+app.use((err, req, res, next) => {
+  if (res.headersSent) return next(err);
+  if (err.type === 'entity.too.large') return sendError(res, 413, 'حجم الطلب كبير جداً.');
+  sendError(res, 400, 'تعذرت قراءة الطلب.');
+});
 
 async function start() {
   if (!MONGODB_URI) throw new Error('Missing MONGODB_URI environment variable');
@@ -369,6 +641,10 @@ async function start() {
   // Indexes are limited to the new login fields; existing student collections are untouched.
   await db.collection('manual_accounts').createIndex({ email: 1 }, { unique: true, sparse: true });
   await db.collection('google_accounts').createIndex({ googleId: 1 }, { unique: true, sparse: true });
+  await campus.indexes();
   app.listen(PORT, '0.0.0.0', () => console.log(`Server listening on ${PORT}`));
 }
-start().catch(e => { console.error('Startup failed:', e); process.exit(1); });
+start().catch((e) => {
+  console.error('Startup failed:', e);
+  process.exit(1);
+});
