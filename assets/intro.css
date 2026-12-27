@@ -1,5 +1,5 @@
 #introPlayer {
-  background: radial-gradient(ellipse at top, #251f4c, #050917 64%);
+  background: radial-gradient(ellipse at top, #19323a, #030710 64%);
   color: white;
   width: 100vw;
   height: 100vh;
@@ -25,7 +25,7 @@
   position: relative;
   display: grid;
   place-items: center;
-  background: #060b20;
+  background: #030911;
   box-shadow: 0 0 150px #03133395;
 }
 #departmentFilm {
@@ -75,7 +75,7 @@
 }
 .film-head button {
   border-radius: 40px;
-  background: #050c23ab;
+  background: #080d13bb;
   border: 1px solid #ffffff6b;
   min-height: 41px;
   min-width: 96px;
@@ -112,7 +112,7 @@
 }
 .film-controls {
   bottom: 0;
-  background: linear-gradient(transparent, #04091eee);
+  background: linear-gradient(transparent, #030911ee);
   padding-bottom: var(--film-bottom);
   padding-top: 10px;
   font-size: 12px;
@@ -139,7 +139,8 @@
   border: 0;
   border-radius: 0;
   box-shadow: none;
-  background: linear-gradient(to right, #84f3e1 var(--at), #ffffff6e var(--at)) center/100% 4px no-repeat;
+  background: linear-gradient(to right, #ffc981 0, #7ce2df var(--at), #ffffff6e var(--at)) center/100% 4px
+    no-repeat;
   accent-color: #84f3e1;
 }
 #filmSeek::-webkit-slider-thumb {
@@ -167,5 +168,57 @@
   }
   .film-head span {
     visibility: hidden;
+  }
+}
+.film-label {
+  font-weight: 640;
+  color: #ffdda2;
+  border-radius: 999px;
+  padding: 7px 12px;
+  background: rgba(4, 10, 17, 0.46);
+}
+#filmPrompt:has(#scenePicker:not([hidden])) {
+  background: rgba(5, 14, 22, 0.76);
+  border: 1px solid #ffffff27;
+  border-radius: 24px;
+  backdrop-filter: blur(15px);
+  padding: 20px;
+  gap: 16px;
+  max-width: 262px;
+}
+#filmMessage:empty {
+  display: none;
+}
+#filmStart {
+  background: linear-gradient(105deg, #ffdaa4, #fff3d9);
+  color: #1e1b21;
+  min-height: 46px;
+}
+#scenePicker {
+  display: grid;
+  gap: 6px;
+  text-align: center;
+  color: #e0e8f1;
+  font-size: 12px;
+  width: 100%;
+}
+#scenePicker select {
+  font-size: 13px;
+  min-height: 42px;
+  color: #fff;
+  padding: 7px 10px;
+  background: #162634;
+  border-color: #536b7a;
+  color-scheme: dark;
+}
+#introPlayer #filmSeek {
+  border-radius: 4px;
+}
+@media (orientation: landscape) and (max-height: 440px) {
+  #filmPrompt {
+    top: 50%;
+  }
+  #filmPrompt:has(#scenePicker:not([hidden])) {
+    padding: 12px;
   }
 }

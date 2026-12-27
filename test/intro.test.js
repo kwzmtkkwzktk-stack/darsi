@@ -28,7 +28,7 @@ test('intro is a fast-start MP4 with one video track and no audio', () => {
   assert.deepEqual(handlers, ['vide']);
   const header = inside(movie, 'mvhd');
   assert.equal(header[0], 0);
-  assert.equal(header.readUInt32BE(16) / header.readUInt32BE(12), 24);
+  assert.equal(header.readUInt32BE(16) / header.readUInt32BE(12), 45);
 });
 test('the public and authenticated pages include the player and replay controls', () => {
   for (const [page, script] of [
