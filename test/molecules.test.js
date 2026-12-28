@@ -74,7 +74,12 @@ test('the film, guest entry and student portal share one lab and load dependenci
 
 test('complete structures have valid formulas, coordinates, valence, labels, unique links and questions', () => {
   const valences = { C: 4, H: 1, N: 3, O: 2, F: 1, S: 2, Cl: 1 };
-  assert.ok(molecules.length >= 48);
+  assert.ok(molecules.length >= 64);
+  assert.equal(molecules.filter((m) => m.shape === 'حمض أميني').length, 20);
+  assert.deepEqual(
+    find('C6H12O6').map((m) => m.id).sort(),
+    ['fructose', 'galactose', 'glucose'],
+  );
   assert.equal(new Set(molecules.map((m) => m.id)).size, molecules.length);
   for (const m of molecules) {
     assert.match(m.id, /^[a-z0-9]+$/);
