@@ -475,3 +475,25 @@
     padding: 6px 3px;
   }
 }
+
+.day-copy .day-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 345px;
+}
+.day-copy .day-actions .btn {
+  font-size: clamp(11px, 2.8vw, 12.5px);
+  padding: 7px 5px;
+  min-height: 41px;
+  flex-direction: row;
+}
+.day-copy .day-actions [data-act='biology'] {
+  background: #104740ed;
+  color: #dbffe9;
+  border-color: #a3fabe90;
+}
+@media (max-width: 355px) {
+  .day-copy .day-actions .btn {
+    font-size: 10px;
+  }
+}

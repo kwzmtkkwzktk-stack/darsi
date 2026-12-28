@@ -62,6 +62,7 @@ function hero() {
     <button class="btn" data-act="nextClass">${icon('CalendarDays', 17)} عرض الجدول</button>
     <button class="btn" data-act="watchIntro">${icon('CirclePlay', 19)} فيلم القسم</button>
     <button class="btn" data-act="molecules">${icon('Atom', 19)} مختبر الجزيئات</button>
+    <button class="btn" data-act="biology">${icon('Microscope', 19)} مختبر الأحياء</button>
   </div></div></section>`;
 }
 function homeScreen() {
@@ -112,6 +113,7 @@ function moreScreen() {
     'cards',
     'timer',
     'molecules',
+    'biology',
     'watchIntro',
     'profile',
   ];
@@ -308,7 +310,8 @@ async function searchNow(value) {
     if (norm('الإعلانات اخبار').includes(q))
       matches.push(resultRow('news', '', 'الإعلانات', 'مجتمع القسم', 'Megaphone'));
     for (const [name, [label, symbol]] of Object.entries(studyLabels)) {
-      if (norm(label).includes(q)) matches.push(resultRow(name, '', label, 'أدوات القسم', symbol, 'lilac'));
+      const words = name === 'biology' ? ' الخلية خلايا النباتية الحيوانية البصل البلاستيدة الميتوكوندريا' : '';
+      if (norm(label + words).includes(q)) matches.push(resultRow(name, '', label, 'أدوات القسم', symbol, 'lilac'));
     }
     if (norm('المساعد الدراسي').includes(q))
       matches.push(resultRow('assistant', '', 'مساعد الدراسة', 'أداة', 'Sparkles'));

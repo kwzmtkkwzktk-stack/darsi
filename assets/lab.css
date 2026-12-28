@@ -661,3 +661,245 @@
     font-size: 10px;
   }
 }
+
+.ml-side {
+  min-width: 0;
+  padding: 19px;
+}
+.ml-search,
+.ml-search label,
+.ml-page,
+.ml-facts,
+#mlRuler > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ml-search {
+  margin: 10px 0;
+}
+.ml-search label,
+.ml-search select {
+  border-radius: 12px;
+  background: #15283e;
+  border: 1px solid #a4e9f23d;
+  color: var(--sub);
+  padding: 0 9px;
+  min-height: 40px;
+  font-size: 12px;
+}
+.ml-search label {
+  min-width: 0;
+  flex: 1;
+}
+.ml-search label:focus-within {
+  border-color: var(--ice);
+}
+.ml-search input {
+  border: 0;
+  outline: none !important;
+  width: 100%;
+  background: none;
+  color: white;
+  padding: 6px 0;
+  font-size: 12px;
+}
+.ml-search input::placeholder {
+  color: #a4bbc8;
+}
+.ml-search select {
+  cursor: pointer;
+  width: auto;
+  min-width: 80px;
+}
+#mlSearch {
+  min-width: 0;
+  min-height: 37px;
+  box-shadow: none;
+  text-align: right;
+}
+.ml-page {
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--sub);
+  margin-top: 5px;
+}
+.ml-page button {
+  width: 42px;
+  height: 33px;
+  border-radius: 9px;
+  background: #162941;
+  border: 1px solid var(--edge);
+  color: var(--ice);
+}
+.ml-page button:disabled {
+  opacity: 0.4;
+}
+.ml-facts {
+  color: #bed5e7;
+  font-size: 11px;
+  flex-wrap: wrap;
+  margin-block: 7px;
+}
+.ml-facts span,
+.ml-facts bdi {
+  background: #162c42;
+  border-radius: 6px;
+  padding: 2px 7px;
+}
+.ml-title {
+  max-width: 91%;
+  gap: 8px;
+}
+#mlName {
+  font-size: clamp(14px, 3.7vw, 22px);
+}
+#mlFormula {
+  font-size: clamp(13px, 3.5vw, 19px);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.ml-tabs {
+  margin-block: 4px 12px;
+}
+.ml-kind {
+  flex-wrap: wrap;
+  gap: 2px 10px;
+}
+.ml-kind b {
+  font-size: 14px;
+}
+.ml-kind span {
+  font-size: 12px;
+}
+.ml-list {
+  margin-top: 6px;
+  gap: 7px;
+}
+#moleculeLab .ml-list button {
+  flex-direction: column;
+  font-size: 12px;
+  gap: 2px;
+  padding: 4px;
+  min-height: 73px;
+  max-width: 100%;
+}
+.ml-list canvas {
+  width: 32px;
+  height: 27px;
+}
+.ml-list button span {
+  min-width: 0;
+  max-width: 100%;
+}
+.ml-list button small {
+  font-size: 10px;
+  color: var(--sub);
+  display: block;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  margin-top: 2px;
+  line-height: 1.65;
+}
+.ml-list button bdi {
+  white-space: nowrap;
+  font-family: Arial, sans-serif;
+  font-size: 13.5px;
+}
+#mlRuler {
+  padding: 0 18px 15px;
+  text-align: center;
+  color: var(--sub);
+  font-size: 11px;
+}
+#mlRuler > div {
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px;
+  margin-top: 7px;
+}
+#mlRuler button {
+  min-width: 41px;
+  min-height: 34px;
+  padding: 0 8px;
+  background: #142b42;
+  border-radius: 8px;
+  border: 1px solid var(--edge);
+  font-size: 12px;
+}
+#mlRuler button[aria-pressed='true'] {
+  background: #ffdc96;
+  color: #112435;
+}
+@media (max-width: 754px), (max-height: 580px) {
+  #moleculeLab .ml-tools button {
+    flex-direction: column;
+    line-height: 1.1;
+    gap: 4px;
+    font-size: 10.5px;
+  }
+  .ml-tools button svg {
+    width: 15px;
+  }
+  .ml-side {
+    padding: 12px 13px calc(env(safe-area-inset-bottom, 0px) + 18px);
+  }
+  .ml-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+  }
+  #moleculeLab .ml-list button {
+    flex-direction: row;
+    gap: 3px;
+    border-radius: 11px;
+    min-height: 49px;
+  }
+  .ml-list button bdi {
+    font-size: clamp(11px, 3vw, 13px);
+  }
+  .ml-list canvas {
+    width: 26px;
+    height: 22px;
+  }
+  #mlHint {
+    font-size: 10.5px;
+  }
+  .ml-search {
+    margin-block: 6px;
+  }
+  .ml-tools {
+    margin-bottom: 9px;
+  }
+  .ml-view:has(#mlRuler:not([hidden])) .ml-stage {
+    min-height: 285px;
+  }
+  .ml-view:has(#mlRuler:not([hidden])) #mlCanvas {
+    height: calc(100% - 80px);
+  }
+  .ml-view:has(#mlRuler:not([hidden])) #mlHint {
+    bottom: 9px;
+  }
+}
+@media (max-width: 369px), (orientation: landscape) and (max-height: 580px) {
+  .ml-list canvas {
+    display: none;
+  }
+  #mlFormula {
+    padding-right: 5px;
+  }
+  #mlName {
+    font-size: 14px;
+  }
+}
+@media (orientation: landscape) and (max-height: 580px) and (min-width: 636px) {
+  .ml-view {
+    overflow: auto;
+  }
+  .ml-stage {
+    min-height: 200px;
+  }
+  .ml-view:has(#mlRuler:not([hidden])) .ml-stage {
+    min-height: 200px;
+  }
+}

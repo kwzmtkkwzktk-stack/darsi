@@ -12,6 +12,7 @@ window.moleculeLab = (() => {
     ['labels', 'Eye', 'الرموز'],
     ['solid', 'Layers', 'التراصّ'],
     ['measure', 'ChartPie', 'الزاوية'],
+    ['ruler', 'Target', 'قياس'],
   ];
   function open(id = 'h2o', onExit) {
     if ($('moleculeLab')) return;
@@ -41,10 +42,15 @@ window.moleculeLab = (() => {
             <div id="mlHint" aria-live="polite"></div>
           </div>
           <div class="ml-tools">${tools.map(([mode, ico, label]) => `<button type="button" data-view="${mode}" aria-pressed="false">${icon(ico, 17)}${label}</button>`).join('')}</div>
+          <div id="mlRuler" hidden></div>
         </div>
         <aside class="ml-side">
           <div class="ml-line"><h3>اختر جزيئاً</h3><span id="mlScore"></span></div>
-          <div class="ml-list">${molecules.map((m) => `<button type="button" data-model="${m.id}" aria-label="${m.name} ${m.formula}" title="${m.name}"><canvas width="84" height="70" aria-hidden="true"></canvas><bdi dir="ltr">${m.formula}</bdi><i hidden>${icon('Check', 11)}</i></button>`).join('')}</div>
+          <div class="ml-search"><label>${icon('Search', 17)}<input type="search" id="mlSearch" dir="auto" enterkeyhint="search" placeholder="ابحث بالاسم أو الصيغة" aria-label="ابحث باسم الجزيء أو صيغته" autocomplete="off" /></label>
+          <select id="mlGroup" aria-label="فئة الجزيئات"><option value="">الكل</option><option>أساسية</option><option>عضوية</option><option>حيوية</option><option>صغيرة</option></select></div>
+          <div class="ml-list">${molecules.map((m) => `<button type="button" data-model="${m.id}" aria-label="${m.name} ${m.formula}" title="${m.name}"><canvas width="84" height="70" aria-hidden="true"></canvas><span><bdi dir="ltr">${m.formula}</bdi><small>${m.name}</small></span><i hidden>${icon('Check', 11)}</i></button>`).join('')}</div>
+          <div class="ml-page"><button id="mlPrevPage" type="button" aria-label="الجزيئات السابقة">${icon('ChevronRight', 16)}</button>
+          <span role="status" id="mlPage"></span><button id="mlNextPage" type="button" aria-label="الجزيئات التالية">${icon('ChevronLeft', 16)}</button></div>
           <div class="ml-tabs"><button type="button" id="mlInfo">${icon('BookOpen', 17)} استكشف</button><button type="button" id="mlTest">${icon('BrainCircuit', 18)} اختبر نفسك</button></div>
           <div id="mlContent"></div>
         </aside>
@@ -61,6 +67,62 @@ window.moleculeLab = (() => {
       statusTimer,
       picked = -1;
     const info = $('mlContent');
+    let page = 0,
+      results = molecules;
+    const batch = 6;
+    function list(reveal = false) {
+      if (reveal) {
+        if (!results.includes(model)) {
+          $('mlSearch').value = '';
+          $('mlGroup').value = '';
+          results = molecules;
+        }
+        page = Math.floor(results.indexOf(model) / batch);
+      }
+      const start = page * batch,
+        rows = results.slice(start, start + batch);
+      modelButtons.forEach((el, i) => {
+        const rank = rows.indexOf(molecules[i]);
+        el.hidden = rank < 0;
+        el.style.order = rank;
+      });
+      $('mlPrevPage').disabled = !page;
+      $('mlNextPage').disabled = start + batch >= results.length;
+      $('mlPage').textContent = rows.length
+        ? `${start + 1} – ${start + rows.length} من ${results.length}`
+        : 'لا توجد نتائج';
+    }
+    function filter() {
+      results = moleculeData.find($('mlSearch').value.trim(), $('mlGroup').value);
+      page = 0;
+      list();
+    }
+    $('mlSearch').oninput = filter;
+    $('mlGroup').onchange = filter;
+    $('mlSearch').onkeydown = (e) => {
+      if (e.key === 'Enter' && results.length) {
+        e.preventDefault();
+        e.target.blur();
+        choose(results[0]);
+      }
+      if (e.key === 'Escape' && e.target.value) {
+        e.preventDefault();
+        e.target.value = '';
+        filter();
+      }
+    };
+    $('mlPrevPage').onclick = () => {
+      if (page > 0) {
+        page--;
+        list();
+      }
+    };
+    $('mlNextPage').onclick = () => {
+      if ((page + 1) * batch < results.length) {
+        page++;
+        list();
+      }
+    };
     function refreshScore() {
       $('mlScore').innerHTML = `${icon('Award', 16)} أتقنت ${solved.size} من ${molecules.length}`;
       for (const el of modelButtons) el.querySelector('i').hidden = !solved.has(el.dataset.model);
@@ -72,18 +134,37 @@ window.moleculeLab = (() => {
           el.innerHTML = icon(pose.spin ? 'Pause' : 'Play', 17) + 'الدوران';
         el.setAttribute('aria-pressed', pose[k]);
       }
-      dialog.querySelector('[data-view="in"]').disabled = pose.zoom >= 1.58;
+      dialog.querySelector('[data-view="in"]').disabled = pose.zoom >= 2.75;
       dialog.querySelector('[data-view="out"]').disabled = pose.zoom <= 0.65;
       picked = pose.selected;
       const symbol = model.atoms[picked]?.[0];
-      const text = symbol
-        ? `${elements[symbol].name} · ${symbol} · العدد الذرّي ${elements[symbol].number}`
-        : pose.measure
-          ? 'الزاوية بين الرابطتين عند الذرّة المركزية'
-          : pose.solid
-            ? 'تمثيل تقريبي لتراصّ الذرّات'
-            : 'اسحب للتدوير أو اضغط على ذرّة';
+      const sequence = pose.points.map((i) => model.atoms[i][0] + (i + 1)).join(' – ');
+      const reading = moleculeData.measure(model, pose.points);
+      const text = pose.ruler
+        ? reading
+          ? 'تقريباً  ⁦' +
+            sequence +
+            '   ' +
+            reading +
+            '⁩' +
+            (pose.points.length === 2 && model.atoms.length > 2 ? ' · أضف ثالثة للزاوية' : '')
+          : pose.points.length
+            ? 'اختر الذرّة الثانية'
+            : 'اختر ذرّتين للمسافة أو ثلاثاً للزاوية'
+        : symbol
+          ? `${elements[symbol].name} · ${symbol} · العدد الذرّي ${elements[symbol].number}`
+          : pose.measure
+            ? 'الزاوية بين الرابطتين عند الذرّة المركزية'
+            : pose.solid
+              ? 'تمثيل تقريبي لتراصّ الذرّات'
+              : 'اسحب للتدوير أو اضغط على ذرّة';
       if ($('mlHint').textContent !== text) $('mlHint').textContent = text;
+      const controls = $('mlRuler');
+      if (controls) {
+        controls.hidden = !pose.ruler;
+        for (const el of controls.querySelectorAll('[data-point]'))
+          el.setAttribute('aria-pressed', pose.points.includes(Number(el.dataset.point)));
+      }
       for (const el of info.querySelectorAll('[data-atom]'))
         el.setAttribute('aria-pressed', el.dataset.atom === symbol);
     }
@@ -92,7 +173,8 @@ window.moleculeLab = (() => {
       $('mlTest').setAttribute('aria-pressed', testing);
       if (!testing) {
         const symbols = [...new Set(model.atoms.map((a) => a[0]))];
-        info.innerHTML = `<div class="ml-line ml-kind"><b>${model.shape}</b><span dir="ltr">${model.angle ? model.angle + '°' : ['', 'أحادية', 'رابطة مزدوجة', 'رابطة ثلاثية'][model.bonds[0][2]]}</span></div>
+        info.innerHTML = `<div class="ml-line ml-kind"><b>${model.shape}</b><span dir="ltr">${model.angle ? model.angle + '°' : model.atoms.length === 2 ? ['', 'رابطة أحادية', 'رابطة مزدوجة', 'رابطة ثلاثية'][model.bonds[0][2]] : model.english}</span></div>
+        <div class="ml-facts"><span>الذرّات · ${model.atoms.length}</span><span>أزواج مرتبطة · ${model.bonds.length}</span><bdi dir="ltr" title="الكتلة المولية التقريبية">${model.mass} g/mol</bdi></div>
          <p>${model.note}</p><div class="ml-legend">${symbols.map((s) => `<button type="button" data-atom="${s}" aria-pressed="${s === model.atoms[picked]?.[0]}"><i style="background:${elements[s].color}"></i>${elements[s].name} <bdi>${s} × ${model.atoms.filter((a) => a[0] === s).length}</bdi></button>`).join('')}</div>`;
         return;
       }
@@ -101,7 +183,7 @@ window.moleculeLab = (() => {
       const complete = solved.size === molecules.length;
       info.innerHTML = `<h3 class="ml-question">${model.question}</h3>
       <div class="ml-answers">${model.answers.map((value, i) => `<button type="button" data-answer="${i}" ${answered ? 'disabled' : ''} class="${answered && i === model.correct ? 'ml-yes' : i === choice ? 'ml-no' : ''}"><bdi>${value}</bdi></button>`).join('')}</div>
-      <div role="status">${answered ? `<p class="ml-reason"><b>${correct ? (complete ? 'أتممت الجزيئات الستة!' : 'إجابة صحيحة!') : 'الصحيح ' + model.answers[model.correct] + '.'}</b> ${model.why}</p>` : ''}</div>
+      <div role="status">${answered ? `<p class="ml-reason"><b>${correct ? (complete ? 'أتممت كلّ الجزيئات!' : 'إجابة صحيحة!') : 'الصحيح ' + model.answers[model.correct] + '.'}</b> ${model.why}</p>` : ''}</div>
       ${
         answered
           ? `<div class="ml-follow"><button id="mlNext" type="button">${!correct ? 'جرّب مرّة أخرى' : complete ? 'ابدأ جولة جديدة' : 'السؤال التالي'} ${icon(!correct || complete ? 'RotateCcw' : 'ArrowLeft', 16)}</button>
@@ -111,6 +193,9 @@ window.moleculeLab = (() => {
     }
     function choose(next, keepQuiz = false) {
       model = next;
+      list(true);
+      $('mlRuler').innerHTML =
+        `<p>اختر الذرّات بالترتيب. الذرّة الثانية هي رأس الزاوية.</p><div dir="ltr">${model.atoms.map(([s], i) => `<button type="button" data-point="${i}">${s}${i + 1}</button>`).join('')}</div>`;
       choice = -1;
       testing = keepQuiz;
       for (const el of modelButtons) el.setAttribute('aria-pressed', el.dataset.model === model.id);
@@ -166,6 +251,7 @@ window.moleculeLab = (() => {
       if (!el || el.disabled) return;
       const { view: action, model: code, atom, answer } = el.dataset;
       if (action) return view.toggle(action);
+      if (el.dataset.point !== undefined) return view.select(Number(el.dataset.point));
       if (code)
         return choose(
           molecules.find((m) => m.id === code),

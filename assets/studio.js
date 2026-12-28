@@ -5,6 +5,7 @@ const studyLabels = {
   timer: ['مؤقّت التركيز', 'Timer'],
   watchIntro: ['فيلم القسم', 'CirclePlay'],
   molecules: ['مختبر الجزيئات', 'Atom'],
+  biology: ['مختبر الأحياء', 'Microscope'],
 };
 function studyTools() {
   const open = tasks().filter((row) => !row.done).length;
@@ -192,6 +193,9 @@ function showClock() {
 }
 async function studyAction(act, id) {
   switch (act) {
+    case 'biology':
+      closeModal();
+      return location.assign('biology');
     case 'molecules':
       if (!window.moleculeLab) throw Error('تعذّر تحميل المختبر. حدّث الصفحة للمحاولة مجدداً.');
       closeModal();

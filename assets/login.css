@@ -277,7 +277,7 @@ footer,
 .entry-cinema #introLink {
   margin: 0;
 }
-#labLink {
+:is(#labLink, #bioLink) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -291,17 +291,17 @@ footer,
   border-radius: 24px;
   backdrop-filter: blur(10px);
 }
-#labLink:hover {
+:is(#labLink, #bioLink):hover {
   background: #0c5863;
 }
-#labLink svg {
+:is(#labLink, #bioLink) svg {
   color: #94f6df;
 }
 @media (max-width: 960px) {
   .entry-cinema {
     gap: 7px;
   }
-  #labLink,
+  :is(#labLink, #bioLink),
   .entry-cinema #introLink {
     padding: 7px 10px;
     min-height: 39px;
@@ -310,9 +310,45 @@ footer,
   }
 }
 @media (max-width: 355px) {
-  #labLink,
+  :is(#labLink, #bioLink),
   .entry-cinema #introLink {
     font-size: 10.5px;
     padding-inline: 9px;
+  }
+}
+
+#bioLink {
+  color: #ecffe8;
+  background: #114846ef;
+  border-color: #98f6bda6;
+}
+#bioLink svg {
+  color: #a5f5b7;
+}
+#bioLink:hover {
+  background: #1d694e;
+}
+@media (max-width: 440px), (min-width: 761px) and (max-width: 1100px) {
+  .entry-cinema {
+    gap: 5px;
+  }
+  .entry-cinema :is(#introLink, #labLink, #bioLink) {
+    font-size: clamp(10px, 2.95vw, 11.5px);
+    padding: 7px 6px;
+    gap: 4px;
+    flex: 1 0 auto;
+    justify-content: center;
+    min-height: 41px;
+  }
+  .entry-cinema svg {
+    width: 16px;
+  }
+}
+@media (max-width: 345px) {
+  .entry-art {
+    padding-inline: 12px;
+  }
+  .entry-cinema :is(#introLink, #labLink, #bioLink) {
+    padding-inline: 4px;
   }
 }

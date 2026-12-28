@@ -26,13 +26,15 @@ const bookletUpload = multer({
 });
 // Only expose client assets and the portal's named entry points.
 const publicFilmFiles = new Set(['department-mobile.mp4', 'department-lite.webm']);
+const biologyFilmDir = path.join(__dirname, 'assets', 'bio');
 app.use(
   '/assets',
   express.static(path.join(__dirname, 'assets'), {
     index: false,
     setHeaders(res, file) {
-      // The branded domain can fetch a public, silent film directly from the Render origin.
-      if (publicFilmFiles.has(path.basename(file))) {
+      // Public teaching media can also be fetched directly if the branded proxy drops ranges.
+      if (publicFilmFiles.has(path.basename(file)) ||
+          (path.dirname(file) === biologyFilmDir && file.endsWith('.mp4'))) {
         res.setHeader('Access-Control-Allow-Origin', '*');
         res.setHeader('Cache-Control', 'public, max-age=86400, no-transform');
       }
@@ -41,6 +43,7 @@ app.use(
 );
 for (const page of [
   'index',
+  'biology',
   'ibn_alhaytham_student_portal',
   'admin-booklets',
   'admin-requests',
