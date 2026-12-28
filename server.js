@@ -25,7 +25,20 @@ const bookletUpload = multer({
   },
 });
 // Only expose client assets and the portal's named entry points.
-app.use('/assets', express.static(path.join(__dirname, 'assets'), { index: false }));
+const publicFilmFiles = new Set(['department-mobile.mp4', 'department-lite.webm']);
+app.use(
+  '/assets',
+  express.static(path.join(__dirname, 'assets'), {
+    index: false,
+    setHeaders(res, file) {
+      // The branded domain can fetch a public, silent film directly from the Render origin.
+      if (publicFilmFiles.has(path.basename(file))) {
+        res.setHeader('Access-Control-Allow-Origin', '*');
+        res.setHeader('Cache-Control', 'public, max-age=86400, no-transform');
+      }
+    },
+  })
+);
 for (const page of [
   'index',
   'ibn_alhaytham_student_portal',
