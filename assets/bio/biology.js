@@ -3,8 +3,8 @@
   initUI();
   document.querySelector('meta[name=theme-color]').content = '#071923';
   const { movies, models, parts, points, chapters } = bioData;
+  let canvas = $('cellCanvas');
   const space = $('space'),
-    canvas = $('cellCanvas'),
     still = $('staticModel'),
     panel = $('cinema');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -53,7 +53,7 @@
       const dt = time ? Math.min(80, now - time) : 0;
       time = now;
       phase += dt * 0.00048;
-      pose.y = pose.origin + 0.45 * Math.sin(phase);
+      pose.y = pose.origin + (view.flat ? phase * 2.4 : 0.45 * Math.sin(phase));
       draw();
     }
     schedule();
@@ -61,7 +61,7 @@
   function draw() {
     let location;
     const key = pose.selected;
-    if (view) {
+    if (view && (!view.flat || view.ready)) {
       view.draw(pose);
       if (key) location = view.anchor(key);
     } else {
@@ -121,7 +121,7 @@
       )
       .join('');
     view?.load(id);
-    spin(!reduced.matches && !!view);
+    spin(!reduced.matches && !!view && !view.flat);
     draw();
     describe();
   }
@@ -146,58 +146,164 @@
   $('reset').onclick = () => choose(id);
   $('up').onclick = () => choose(lastCell);
   $('openFilm').onclick = () => play(id);
-  function fallback() {
-    view = null;
+  function showPreview() {
     spin(false);
     still.hidden = false;
     canvas.hidden = true;
     $('spin').hidden = true;
     $('dimension').textContent = '2D';
-    $('moveHelp').textContent = 'عرض ثابت على هذا الجهاز. اختر جزءاً من القائمة لتحديده.';
+    $('moveHelp').textContent = 'اختر جزءًا من القائمة لتحديده على النموذج';
     draw();
   }
-  canvas.onkeydown = (e) => {
-    const move = { ArrowLeft: [-0.2, 0], ArrowRight: [0.2, 0], ArrowUp: [0, -0.2], ArrowDown: [0, 0.2] }[
-      e.key
-    ];
-    if (move) rotate(...move);
-    else if (['-', '+', '='].includes(e.key)) zoom(e.key === '-' ? 1 / 1.16 : 1.16);
-    else if (e.key === ' ') $('spin').click();
-    else return;
-    e.preventDefault();
-  };
+
+  // 36 projections of the same scene, laid out in six rows. Load only the active model.
+  function turntable(ctx) {
+    let sheet,
+      anchors,
+      key,
+      request = 0,
+      index = 0,
+      scale = 1,
+      locations;
+    async function load(model) {
+      if (sheet && key === model) return;
+      const token = ++request;
+      sheet = null;
+      showPreview();
+      const img = new Image();
+      img.src = `assets/bio/turn-${model}.webp`;
+      locations ||= fetch('assets/bio/angles.json')
+        .then((res) => res.json())
+        .catch(() => null);
+      try {
+        const [, map] = await Promise.all([img.decode(), locations]);
+        if (token !== request) return;
+        if (!map) locations = null;
+        if (map?.[model]?.length !== 36 || img.naturalWidth !== 2304 || img.naturalHeight !== 2016) return;
+        sheet = img;
+        key = model;
+        anchors = map[key];
+        canvas.hidden = false;
+        still.hidden = true;
+        $('spin').hidden = false;
+        $('dimension').textContent = '360°';
+        $('moveHelp').textContent = 'اسحب أفقيًا للتدوير واستخدم إصبعين للتكبير';
+        size();
+      } catch {
+        // Keep the selectable still image available on slow or interrupted connections.
+        if (token === request) {
+          sheet = null;
+          showPreview();
+        }
+      }
+    }
+    function anchor(part) {
+      return anchors[index][part]?.map((n) => 0.5 + (n - 0.5) * scale);
+    }
+    return {
+      flat: true,
+      get ready() {
+        return !!sheet;
+      },
+      load,
+      anchor,
+      resize(w, h) {
+        canvas.width = w;
+        canvas.height = h;
+      },
+      draw({ zoom, y }) {
+        scale = zoom / 0.94;
+        index = ((Math.round(((y + 0.37) * 18) / Math.PI) % 36) + 36) % 36;
+        const { width: w, height: h } = canvas;
+        ctx.clearRect(0, 0, w, h);
+        ctx.drawImage(
+          sheet,
+          (index % 6) * 384,
+          Math.floor(index / 6) * 336,
+          384,
+          336,
+          (w * (1 - scale)) / 2,
+          (h * (1 - scale)) / 2,
+          w * scale,
+          h * scale
+        );
+      },
+      pick(x, y) {
+        if (!sheet) return;
+        let result,
+          best = 0.15;
+        for (const part in anchors[index]) {
+          const [a, b] = anchor(part);
+          const dist = Math.hypot(x - a, y - b);
+          if (dist < best) {
+            best = dist;
+            result = part;
+          }
+        }
+        return result;
+      },
+    };
+  }
+  function fallback() {
+    if (view?.flat) return;
+    view = null;
+    fingers.clear();
+    showPreview();
+    // A canvas that previously held a WebGL context can't switch to 2D.
+    const replacement = canvas.cloneNode(false);
+    canvas.replaceWith(replacement);
+    canvas = replacement;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    bindControls();
+    view = turntable(ctx);
+    view.load(id);
+  }
   const fingers = new Map();
-  let origin,
-    moved = false;
-  const distance = () => {
-    const [a, b] = fingers.values();
-    return Math.hypot(a.x - b.x, a.y - b.y);
-  };
-  canvas.onpointerdown = (e) => {
-    if (e.button !== 0 || fingers.size === 2) return;
-    canvas.setPointerCapture(e.pointerId);
-    const p = { x: e.clientX, y: e.clientY };
-    if (!fingers.size) {
-      origin = p;
+  function bindControls() {
+    canvas.onkeydown = (e) => {
+      const move = { ArrowLeft: [-0.2, 0], ArrowRight: [0.2, 0], ArrowUp: [0, -0.2], ArrowDown: [0, 0.2] }[
+        e.key
+      ];
+      if (move) rotate(...move);
+      else if (['-', '+', '='].includes(e.key)) zoom(e.key === '-' ? 1 / 1.16 : 1.16);
+      else if (e.key === ' ') $('spin').click();
+      else return;
+      e.preventDefault();
+    };
+    let origin,
       moved = false;
-    } else moved = true;
-    fingers.set(e.pointerId, p);
-  };
-  canvas.onpointermove = (e) => {
-    const old = fingers.get(e.pointerId);
-    if (!old) return;
-    const sep = fingers.size === 2 ? distance() : 0;
-    fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (sep) return zoom(distance() / sep);
-    moved ||= Math.hypot(origin.x - e.clientX, origin.y - e.clientY) > 5;
-    if (moved) rotate((e.clientX - old.x) * 0.012, (e.clientY - old.y) * 0.012);
-  };
-  canvas.onpointerup = (e) => {
-    if (!fingers.delete(e.pointerId) || moved || fingers.size || !view) return;
-    const r = canvas.getBoundingClientRect();
-    select(view.pick((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height));
-  };
-  canvas.onpointercancel = canvas.onlostpointercapture = (e) => fingers.delete(e.pointerId);
+    const distance = () => {
+      const [a, b] = fingers.values();
+      return Math.hypot(a.x - b.x, a.y - b.y);
+    };
+    canvas.onpointerdown = (e) => {
+      if (e.button !== 0 || fingers.size === 2) return;
+      canvas.setPointerCapture(e.pointerId);
+      const p = { x: e.clientX, y: e.clientY };
+      if (!fingers.size) {
+        origin = p;
+        moved = false;
+      } else moved = true;
+      fingers.set(e.pointerId, p);
+    };
+    canvas.onpointermove = (e) => {
+      const old = fingers.get(e.pointerId);
+      if (!old) return;
+      const sep = fingers.size === 2 ? distance() : 0;
+      fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (sep) return zoom(distance() / sep);
+      moved ||= Math.hypot(origin.x - e.clientX, origin.y - e.clientY) > 5;
+      if (moved) rotate((e.clientX - old.x) * 0.012, (e.clientY - old.y) * 0.012);
+    };
+    canvas.onpointerup = (e) => {
+      if (!fingers.delete(e.pointerId) || moved || fingers.size || !view) return;
+      const r = canvas.getBoundingClientRect();
+      select(view.pick((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height));
+    };
+    canvas.onpointercancel = canvas.onlostpointercapture = (e) => fingers.delete(e.pointerId);
+  }
+  bindControls();
   canvas.addEventListener('webglcontextlost', fallback);
   still.onclick = (e) => {
     const r = still.getBoundingClientRect(),

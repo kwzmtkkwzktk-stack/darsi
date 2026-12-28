@@ -35,3 +35,17 @@ test('biology is public and present in the guest and student navigation', () => 
   assert.match(read('server.js').toString(), /'biology'/);
   assert.match(read('biology.html').toString(), /id="cellCanvas"/);
 });
+test('all 36 projected angles have a matching hotspot per part on devices without WebGL', () => {
+  const map = JSON.parse(read('assets/bio/angles.json'));
+  for (const [key, model] of Object.entries(models)) {
+    const sheet = read('assets/bio/turn-' + key + '.webp');
+    assert.equal(sheet.toString('ascii', 8, 12), 'WEBP');
+    assert.equal(map[key].length, 36);
+    for (const angle of map[key]) {
+      for (const name of model[3].split(' ')) {
+        assert.equal(angle[name].length, 2);
+        assert.ok(angle[name].every((n) => Number.isFinite(n) && n > 0 && n < 1));
+      }
+    }
+  }
+});
