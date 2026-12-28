@@ -1,0 +1,663 @@
+/* Molecular viewer. One surface surrounds the model, controls and study notes. */
+#moleculeLab {
+  --ice: #99f2e1;
+  --light: #f5fcff;
+  --sub: #afc5d7;
+  --edge: #b2d6fc26;
+  margin: auto;
+  padding: 0;
+  border-radius: 26px;
+  border: 1px solid var(--edge);
+  background: #0a1626;
+  color: var(--light);
+  width: min(1040px, 95vw);
+  max-height: 95vh;
+  max-height: 95dvh;
+  text-align: right;
+  color-scheme: dark;
+  overscroll-behavior: contain;
+  box-shadow: 0 32px 100px #0008;
+}
+#moleculeLab::backdrop {
+  background: #010813df;
+  backdrop-filter: blur(12px);
+}
+#moleculeLab :focus-visible {
+  outline: 2px solid #ffe19e;
+  outline-offset: -2px;
+}
+#moleculeLab button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-weight: 520;
+}
+#moleculeLab h2,
+#moleculeLab h3 {
+  margin: 0;
+  color: inherit;
+}
+.ml-head,
+.ml-head h2,
+.ml-head > div,
+.ml-line,
+.ml-line > span,
+.ml-title,
+.ml-legend,
+.ml-answers,
+.ml-follow,
+.ml-tabs,
+.ml-tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ml-head,
+.ml-line {
+  justify-content: space-between;
+}
+.ml-head {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: #0a1626;
+  border-bottom: 1px solid var(--edge);
+  padding: 17px 26px;
+}
+.ml-head h2 {
+  font-size: 19px;
+}
+.ml-head h2 svg {
+  color: var(--ice);
+}
+.ml-head h2 bdi {
+  font: 600 12px/1.6 Arial;
+  letter-spacing: 0.06em;
+  padding: 1px 6px;
+  border-radius: 6px;
+  color: var(--ice);
+  border: 1px solid #7aedcf50;
+}
+.ml-head button,
+.ml-scale button {
+  border: 1px solid var(--edge);
+  background: #ffffff08;
+  min-height: 39px;
+  min-width: 39px;
+  border-radius: 12px;
+  font-size: 12px;
+  padding-inline: 10px;
+}
+#mlClose {
+  border-radius: 30px;
+}
+.ml-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(352px, 1fr);
+}
+.ml-view {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: #091b2d;
+  background-image: radial-gradient(ellipse at 49% 40%, #144059 1%, #0c273e 44%, transparent 78%);
+}
+.ml-stage {
+  position: relative;
+  isolation: isolate;
+  flex: 1;
+  min-height: clamp(335px, 55vh, 485px);
+  overflow: hidden;
+}
+.ml-grid,
+.ml-orbit,
+.ml-orbit:before,
+.ml-orbit:after {
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+}
+.ml-grid {
+  inset: 0;
+  background: radial-gradient(circle, #a0eeff40 0.82px, transparent 1.1px) center/23px 23px;
+  mask-image: radial-gradient(ellipse at 50% 50%, #0007, #000 63%, transparent 94%);
+}
+.ml-orbit {
+  width: min(62%, 45vh);
+  aspect-ratio: 1;
+  top: 51%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  border: 1px solid #86e2ff1a;
+  border-radius: 50%;
+  box-shadow:
+    0 0 70px #46adfb0a,
+    inset 0 0 50px #2ac1e609;
+}
+.ml-orbit:before,
+.ml-orbit:after {
+  content: '';
+  border: 1px solid #9bdfff1c;
+  inset: -10%;
+  border-radius: 50%;
+}
+.ml-orbit:before {
+  border-style: dashed;
+  transform: rotate(-27deg) scale(1.23, 0.41);
+}
+.ml-orbit:after {
+  inset: 12%;
+  border-color: #90e8ec14;
+}
+.ml-title {
+  position: absolute;
+  top: 26px;
+  right: 6%;
+  gap: 12px;
+  pointer-events: none;
+}
+.ml-title h3 {
+  font-size: clamp(19px, 2.1vw, 27px);
+  font-weight: 650;
+}
+#mlFormula {
+  font:
+    540 21px/1.1 Alexandria,
+    Arial;
+  color: var(--ice);
+  direction: ltr;
+  border-right: 1px solid #eaf7ff55;
+  padding: 0 12px 0 0;
+}
+.ml-scale {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 3.8%;
+  transform: translateY(-50%);
+  display: grid;
+  gap: 7px;
+}
+.ml-scale button {
+  background: #0412226b;
+  backdrop-filter: blur(6px);
+}
+#mlCanvas {
+  width: 82%;
+  height: calc(100% - 106px);
+  position: absolute;
+  top: 59px;
+  right: 6%;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  border-radius: 22px;
+}
+#mlCanvas:active {
+  cursor: grabbing;
+}
+#mlHint {
+  position: absolute;
+  bottom: 15px;
+  inset-inline: 0;
+  padding-inline: 5px;
+  text-align: center;
+  color: #cde1ef;
+  font-size: 12px;
+  pointer-events: none;
+}
+.ml-tools {
+  margin: 0 22px 22px;
+  padding: 5px;
+  background: #050f1ec7;
+  border: 1px solid var(--edge);
+  border-radius: 17px;
+  gap: 4px;
+}
+.ml-tools button {
+  font-size: 12.5px;
+  color: var(--sub);
+  border-radius: 12px;
+  min-height: 44px;
+  flex: 1;
+}
+.ml-tools button[aria-pressed='true'] {
+  color: var(--ice);
+  background: #76f2d31a;
+}
+.ml-side {
+  background: #0d1a2b;
+  padding: 26px;
+  border-inline-start: 1px solid var(--edge);
+}
+.ml-line h3 {
+  font-size: 15.5px;
+}
+#mlScore {
+  font-size: 11.5px;
+  color: #ffe1a7;
+  gap: 5px;
+}
+.ml-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+  margin-top: 16px;
+}
+.ml-list button {
+  position: relative;
+  min-height: 66px;
+  background: #13253a;
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  color: #d7e5f0;
+  font:
+    600 15px/1.3 Alexandria,
+    Arial;
+}
+.ml-list button[aria-pressed='true'] {
+  background: #12363f;
+  color: var(--ice);
+  border-color: #83dfcd;
+  box-shadow: inset 0 0 19px #63e6bb09;
+}
+.ml-list canvas {
+  width: 38px;
+  height: 32px;
+  display: block;
+}
+.ml-list i {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  background: #8bf3d2;
+  color: #071722;
+  top: -3px;
+  left: -3px;
+  border-radius: 20px;
+}
+.ml-tabs {
+  margin: 21px 0 16px;
+  gap: 0;
+  border-bottom: 1px solid var(--edge);
+}
+.ml-tabs button {
+  width: 50%;
+  font-size: 13px;
+  color: var(--sub);
+  border-bottom: 2px solid transparent;
+  min-height: 44px;
+}
+.ml-tabs button[aria-pressed='true'] {
+  color: var(--ice);
+  border-color: currentColor;
+}
+.ml-kind {
+  font-size: 15px;
+}
+.ml-kind span {
+  font-size: 13px;
+  color: var(--ice);
+}
+#mlContent p {
+  font-size: 13px;
+  line-height: 1.95;
+  color: #c7dbea;
+  margin-top: 8px;
+}
+.ml-legend {
+  margin-top: 16px;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.ml-legend button {
+  min-height: 38px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  border: 1px solid var(--edge);
+  background: #ffffff05;
+  font-size: 11.5px;
+  color: #e4effd;
+}
+.ml-legend button[aria-pressed='true'] {
+  border-color: var(--ice);
+}
+.ml-legend i {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  box-shadow: inset 0 2px 3px #fff7;
+}
+.ml-legend bdi {
+  color: var(--sub);
+  font: 600 13px Arial;
+  direction: ltr;
+}
+#mlContent .ml-question {
+  font-size: 14px;
+  line-height: 1.9;
+}
+.ml-answers,
+.ml-follow {
+  gap: 6px;
+  margin-top: 12px;
+}
+.ml-answers button,
+.ml-follow button {
+  min-height: 42px;
+  font-size: 12px;
+  border: 1px solid var(--edge);
+  flex: 1;
+  border-radius: 12px;
+  padding: 5px;
+  color: #e3eefd;
+  background: #162a40;
+}
+.ml-answers button:disabled {
+  opacity: 0.8;
+}
+.ml-answers .ml-yes,
+.ml-answers .ml-no {
+  opacity: 1;
+  border-color: currentColor;
+}
+.ml-answers .ml-yes,
+.ml-reason b {
+  color: var(--ice);
+}
+.ml-answers .ml-no {
+  color: #ffafa8;
+}
+#mlNext {
+  background: var(--ice);
+  color: #073734;
+  flex: 1.2;
+}
+#mlStatus {
+  position: fixed;
+  bottom: max(22px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  display: grid;
+  gap: 5px;
+  width: max-content;
+  max-width: 90%;
+  background: #eff6ff;
+  color: #061c31;
+  border-radius: 15px;
+  text-align: center;
+  padding: 11px 16px;
+  box-shadow: 0 4px 30px #0007;
+  z-index: 3;
+  font-size: 13px;
+}
+#mlStatus input {
+  width: min(330px, 76vw);
+  color: #122338;
+  background: #fff;
+  font-size: 12px;
+}
+@media (hover: hover) {
+  #moleculeLab button:hover:not(:disabled) {
+    box-shadow: inset 0 0 0 1px #9dfae580;
+    filter: brightness(1.17);
+  }
+}
+@media (max-width: 900px) {
+  .ml-side {
+    padding: 19px;
+  }
+  .ml-tools {
+    margin: 0 12px 13px;
+  }
+  .ml-tools button {
+    font-size: 11px;
+    flex-direction: column;
+    line-height: 1.3;
+    min-height: 53px;
+  }
+  .ml-title {
+    top: 18px;
+  }
+  .ml-scale {
+    left: 2%;
+  }
+  #mlCanvas {
+    width: 83%;
+    right: 5%;
+  }
+}
+@media (max-width: 754px) and (orientation: portrait), (max-width: 635px) {
+  #moleculeLab {
+    width: 100%;
+    max-height: 100vh;
+    max-height: 100dvh;
+    height: 100vh;
+    height: 100dvh;
+    margin: 0;
+    border-radius: 0;
+    border: 0;
+  }
+  .ml-shell {
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+  .ml-head {
+    padding: calc(10px + env(safe-area-inset-top, 0px)) 15px 10px;
+    gap: 3px;
+  }
+  .ml-head h2 {
+    font-size: 15px;
+    gap: 7px;
+  }
+  .ml-head h2 svg {
+    width: 22px;
+  }
+  .ml-head > div {
+    gap: 6px;
+  }
+  .ml-head .ml-copy span {
+    display: none;
+  }
+  .ml-head button {
+    min-height: 38px;
+    min-width: 38px;
+  }
+  .ml-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+  .ml-stage {
+    min-height: clamp(224px, 37vh, 420px);
+    min-height: clamp(224px, 37dvh, 420px);
+  }
+  .ml-title {
+    top: 12px;
+    gap: 9px;
+  }
+  .ml-title h3 {
+    font-size: 18px;
+  }
+  #mlFormula {
+    font-size: 16px;
+    padding-right: 9px;
+  }
+  #mlCanvas {
+    top: 36px;
+    height: calc(100% - 63px);
+    width: 83%;
+  }
+  #mlHint {
+    font-size: 11px;
+    bottom: 6px;
+  }
+  .ml-orbit {
+    width: min(62vw, 32vh);
+  }
+  .ml-tools {
+    margin: 0 13px 11px;
+    padding: 4px;
+    gap: 2px;
+  }
+  #moleculeLab .ml-tools button {
+    flex-direction: row;
+    gap: 4px;
+    min-height: 40px;
+    font-size: 11px;
+  }
+  .ml-tools svg {
+    width: 15px;
+  }
+  .ml-scale {
+    gap: 4px;
+    left: 10px;
+  }
+  .ml-scale button {
+    min-height: 34px;
+    min-width: 34px;
+    padding: 6px;
+  }
+  .ml-side {
+    border: 0;
+    border-top: 1px solid var(--edge);
+    flex: 1;
+    padding: 15px max(16px, calc((100% - 480px) / 2)) calc(20px + env(safe-area-inset-bottom, 0px));
+  }
+  .ml-list {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 5px;
+    margin-top: 10px;
+  }
+  #moleculeLab .ml-list button {
+    flex-direction: column;
+    min-height: 64px;
+    font-size: 12px;
+    gap: 3px;
+    border-radius: 12px;
+  }
+  .ml-list canvas {
+    width: 33px;
+    height: 28px;
+  }
+  .ml-tabs {
+    margin: 10px 0 12px;
+  }
+  .ml-legend {
+    margin-top: 11px;
+  }
+  .ml-legend button {
+    padding-inline: 8px;
+  }
+  #mlContent p {
+    font-size: 12.5px;
+    line-height: 1.8;
+  }
+}
+@media (max-width: 370px) {
+  .ml-head h2 bdi {
+    display: none;
+  }
+  #moleculeLab .ml-tools button {
+    font-size: 10px;
+    gap: 2px;
+  }
+  .ml-legend button {
+    font-size: 10px;
+  }
+}
+@media (max-width: 635px) and (max-height: 735px) {
+  .ml-stage {
+    min-height: clamp(203px, calc(100dvh - 466px), 245px);
+  }
+  .ml-body:has(.ml-follow) .ml-stage {
+    min-height: clamp(178px, calc(100dvh - 519px), 214px);
+  }
+  .ml-side {
+    padding-top: 10px;
+    padding-bottom: calc(13px + env(safe-area-inset-bottom, 0px));
+  }
+  .ml-tabs {
+    margin: 5px 0 8px;
+  }
+  .ml-answers,
+  .ml-follow {
+    margin-top: 8px;
+  }
+  .ml-tools {
+    margin-bottom: 8px;
+  }
+}
+@media (orientation: landscape) and (max-height: 580px) and (min-width: 636px) {
+  #moleculeLab {
+    margin: 0;
+    width: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    border-radius: 0;
+  }
+  .ml-head {
+    padding: 6px 16px;
+  }
+  .ml-head h2 {
+    font-size: 15px;
+  }
+  .ml-body {
+    grid-template-columns: 1fr 1fr;
+    height: calc(100dvh - 53px);
+  }
+  .ml-stage {
+    min-height: 0;
+  }
+  .ml-side {
+    overflow: auto;
+    padding: 12px 16px;
+  }
+  .ml-title {
+    top: 6px;
+  }
+  .ml-title h3,
+  #mlFormula {
+    font-size: 16px;
+  }
+  #mlCanvas {
+    top: 28px;
+    height: calc(100% - 55px);
+  }
+  #mlHint {
+    bottom: 4px;
+    font-size: 10px;
+  }
+  .ml-tools {
+    margin: 0 10px 6px;
+  }
+  .ml-tools button {
+    min-height: 40px;
+    flex-direction: row;
+  }
+  .ml-list {
+    margin-top: 7px;
+    gap: 5px;
+  }
+  .ml-list button {
+    min-height: 41px;
+    font-size: 13px;
+  }
+  .ml-list canvas {
+    width: 30px;
+    height: 26px;
+  }
+  .ml-tabs {
+    margin: 6px 0;
+  }
+  .ml-legend {
+    margin-top: 5px;
+  }
+  .ml-legend button {
+    font-size: 10px;
+  }
+}

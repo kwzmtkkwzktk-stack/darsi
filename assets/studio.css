@@ -427,3 +427,51 @@
     padding: 9px 0;
   }
 }
+
+.day-copy .day-actions {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.day-actions .btn {
+  padding-inline: 14px;
+  font-size: 12.5px;
+}
+.day-actions [data-act='molecules'] {
+  border-color: #8ff9d984;
+  color: #b7ffef;
+  background: #073349bb;
+}
+@media (min-width: 521px) and (max-width: 1030px) {
+  .day-copy {
+    width: 76%;
+  }
+  .day-copy .day-actions .btn {
+    padding-inline: 9px;
+    font-size: 11.5px;
+  }
+}
+@media (max-width: 520px) {
+  .day-copy .day-actions {
+    gap: 6px;
+    flex-wrap: nowrap;
+  }
+  .day-copy .day-actions .btn {
+    padding: 8px 6px;
+    gap: 4px;
+    font-size: clamp(9.3px, 2.7vw, 11.7px);
+    flex: 1;
+  }
+  .day-copy .day-actions .btn svg {
+    width: 16px;
+  }
+  .day-actions .btn[data-act='molecules'] {
+    flex: 1.23;
+    background: #073349e6;
+  }
+}
+@media (max-width: 355px) {
+  .day-copy .day-actions .btn {
+    flex-direction: column;
+    padding: 6px 3px;
+  }
+}

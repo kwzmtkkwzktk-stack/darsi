@@ -4,6 +4,7 @@ const studyLabels = {
   cards: ['بطاقات المراجعة', 'Layers'],
   timer: ['مؤقّت التركيز', 'Timer'],
   watchIntro: ['فيلم القسم', 'CirclePlay'],
+  molecules: ['مختبر الجزيئات', 'Atom'],
 };
 function studyTools() {
   const open = tasks().filter((row) => !row.done).length;
@@ -191,6 +192,10 @@ function showClock() {
 }
 async function studyAction(act, id) {
   switch (act) {
+    case 'molecules':
+      if (!window.moleculeLab) throw Error('تعذّر تحميل المختبر. حدّث الصفحة للمحاولة مجدداً.');
+      closeModal();
+      return moleculeLab.open();
     case 'watchIntro':
       closeModal();
       return departmentFilm.replay();

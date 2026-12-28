@@ -61,6 +61,7 @@ function hero() {
   <div class="day-actions">
     <button class="btn" data-act="nextClass">${icon('CalendarDays', 17)} عرض الجدول</button>
     <button class="btn" data-act="watchIntro">${icon('CirclePlay', 19)} فيلم القسم</button>
+    <button class="btn" data-act="molecules">${icon('Atom', 19)} مختبر الجزيئات</button>
   </div></div></section>`;
 }
 function homeScreen() {
@@ -110,6 +111,7 @@ function moreScreen() {
     'practice',
     'cards',
     'timer',
+    'molecules',
     'watchIntro',
     'profile',
   ];
@@ -632,6 +634,7 @@ document.addEventListener('keydown', (e) => {
     e.key.toLowerCase() === 'k' &&
     state.user &&
     !$('introPlayer') &&
+    !$('moleculeLab') &&
     !$('modal').open
   ) {
     e.preventDefault();
@@ -647,7 +650,17 @@ async function startPortal() {
     state.day = baghdad().day < 5 ? baghdad().day : 0;
     route();
     startStudyClock();
-    departmentFilm.welcome();
+    window.moleculeLab?.connect({
+      id: state.user.id,
+      async save(card) {
+        if (state.planner.cards?.some((c) => c.front === card.front && c.back === card.back))
+          return 'البطاقة موجودة في بطاقاتك';
+        state.planner = await call('/campus/cards', 'POST', card);
+        return 'أُضيفت إلى بطاقاتك';
+      },
+    });
+    if (window.moleculeLab?.linkId()) moleculeLab.open(moleculeLab.linkId());
+    else departmentFilm.welcome();
     window.addEventListener('hashchange', route);
     if (state.page !== 'library') loadBooks();
     updateActivity();

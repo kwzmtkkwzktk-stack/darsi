@@ -2,13 +2,20 @@
 initUI();
 let signup = false;
 const linkedPost = /^#post\/[a-f0-9]{24}$/.test(location.hash) ? location.hash : '';
-const enter = () => location.replace('ibn_alhaytham_student_portal.html' + linkedPost);
+const enter = () =>
+  location.replace(
+    'ibn_alhaytham_student_portal.html' +
+      (window.moleculeLab?.linkId() ? '?lab=' + moleculeLab.linkId() : linkedPost)
+  );
 api('/auth/me')
   .then(enter)
   .catch((e) => {
-    if (e.status === 401) departmentFilm.welcome();
+    if (window.moleculeLab?.linkId()) moleculeLab.open(moleculeLab.linkId());
+    else if (e.status === 401 && !$('moleculeLab')) departmentFilm.welcome();
   });
 $('introLink').onclick = departmentFilm.replay;
+if (window.moleculeLab) $('labLink').onclick = () => moleculeLab.open();
+else $('labLink').hidden = true;
 function toggleMode(create) {
   signup = create;
   for (const id of ['nameField', 'typeField', 'confirmField']) $(id).hidden = !create;
