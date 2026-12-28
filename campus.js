@@ -1,5 +1,8 @@
 'use strict';
 const { ObjectId } = require('mongodb');
+const { readUpload, prepareImage } = require('./community-image');
+// Only request binary data when a member actually opens an image.
+const postFields = { 'image.full': 0, 'image.thumb': 0 };
 
 module.exports = function campus({
   app,
@@ -39,8 +42,8 @@ module.exports = function campus({
           if (!record) return sendError(res, 401, 'سجّل الدخول مجدداً.');
           user = publicUser(record);
         }
-        const result = await fn(req, user, admin);
-        res.json(result || { ok: true });
+        const result = await fn(req, user, admin, res);
+        if (!res.headersSent) res.json(result || { ok: true });
       } catch (err) {
         if (err.clientStatus) return sendError(res, err.clientStatus, err.message);
         console.error('Campus API', method, suffix, err.message);
@@ -63,6 +66,7 @@ module.exports = function campus({
       createdAt,
       options,
       totals,
+      ...(doc.image ? { image: { width: doc.image.width, height: doc.image.height } } : {}),
       mine: !!user && myId === doc.owner,
       liked: likes.includes(myId),
       likeCount: likes.length,
@@ -96,12 +100,13 @@ module.exports = function campus({
       const term = clean(req.query.q, 80, 1).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       filter.$or = ['body', 'subject', 'name'].map((field) => ({ [field]: { $regex: term, $options: 'i' } }));
     }
-    const rows = await posts().find(filter).sort({ _id: -1 }).limit(16).toArray();
+    const rows = await posts().find(filter, { projection: postFields }).sort({ _id: -1 }).limit(16).toArray();
     return { posts: rows.slice(0, 15).map((p) => present(p, user)), more: rows.length > 15 };
   }
-  async function create(req, user, admin) {
-    const kind = admin ? 'news' : req.body.kind;
-    if (!['question', 'discussion', 'poll', 'news'].includes(kind)) reject('اختر نوع المنشور.');
+  async function create(req, user, admin, res) {
+    if (!admin) await readUpload(req, res);
+    const kind = admin ? 'news' : req.body?.kind;
+    if (!admin && !['question', 'discussion', 'poll'].includes(kind)) reject('اختر نوع المنشور.');
     const options = [];
     if (kind === 'poll') {
       const raw = req.body.options;
@@ -111,7 +116,7 @@ module.exports = function campus({
     }
     const doc = {
       kind,
-      body: clean(req.body.body, 1500, 3),
+      body: clean(req.body.body, 1500, req.file && kind !== 'poll' ? 0 : 3),
       subject: clean(req.body.subject, 100),
       name: admin ? 'إدارة المنصة' : user.fullName.slice(0, 120),
       owner: admin ? null : user.id,
@@ -122,12 +127,34 @@ module.exports = function campus({
       reports: [],
       createdAt: new Date(),
     };
+    if (req.file) doc.image = await prepareImage(req.file);
     await posts().insertOne(doc);
     return { post: present(doc, user) };
+  }
+  async function photo(req, user, admin, res) {
+    const doc = await posts().findOne(
+      { _id: objectId(req.params.id) },
+      {
+        projection: {
+          _id: 0,
+          data: req.query.size === 'thumb' ? { $ifNull: ['$image.thumb', '$image.full'] } : '$image.full',
+        },
+        promoteBuffers: true,
+      }
+    );
+    if (!doc?.data) reject('الصورة غير متاحة أو حُذف المنشور.', 404);
+    res.set({
+      'Content-Type': 'image/webp',
+      'Content-Disposition': 'inline; filename="post.webp"',
+      'X-Content-Type-Options': 'nosniff',
+      'Cross-Origin-Resource-Policy': 'same-origin',
+    });
+    res.send(doc.data);
   }
   async function update(req, user, change, match = {}) {
     const doc = await posts().findOneAndUpdate({ _id: objectId(req.params.id), ...match }, change, {
       returnDocument: 'after',
+      projection: postFields,
     });
     return { post: present(doc, user) };
   }
@@ -145,11 +172,12 @@ module.exports = function campus({
   for (const admin of [false, true]) {
     route('get', '/posts', list, admin);
     route('post', '/posts', create, admin);
+    route('get', '/posts/:id/image', photo, admin);
     route('delete', '/posts/:id', remove, admin);
     route('delete', '/posts/:id/comments/:commentId', removeComment, admin);
   }
   route('get', '/posts/:id', async (req, user) => ({
-    post: present(await posts().findOne({ _id: objectId(req.params.id) }), user),
+    post: present(await posts().findOne({ _id: objectId(req.params.id) }, { projection: postFields }), user),
   }));
   route('post', '/posts/:id/comments', async (req, user) => {
     const c = {
@@ -162,7 +190,7 @@ module.exports = function campus({
     const doc = await posts().findOneAndUpdate(
       { _id: objectId(req.params.id), 'comments.199': { $exists: false } },
       { $push: { comments: c } },
-      { returnDocument: 'after' }
+      { returnDocument: 'after', projection: postFields }
     );
     if (!doc) reject('تم حذف المنشور أو وصل إلى 200 تعليق.', 409);
     return { post: present(doc, user) };
@@ -197,6 +225,7 @@ module.exports = function campus({
       posts()
         .aggregate([
           { $match: { owner: user.id, 'comments.0': { $exists: true } } },
+          { $project: { image: 0 } },
           { $unwind: '$comments' },
           { $match: { 'comments.owner': { $ne: user.id } } },
           { $sort: { 'comments.createdAt': -1 } },
@@ -237,7 +266,7 @@ module.exports = function campus({
         type: 'post',
         id: p._id,
         title: 'ردّ ' + p.name + ' على منشورك',
-        text: p.body,
+        text: p.body || 'منشور بصورة',
       })),
       ...news.map((p) => ({
         at: p.createdAt,

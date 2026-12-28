@@ -17,10 +17,10 @@ const filters = {
 function composer() {
   return `<div class="card composer">
    <button class="compose-text" data-act="compose" data-id="discussion">${avatar(state.user.fullName, 'self')}<span>شارك فكرة أو سؤالاً مع زملائك…</span></button>
-   <div class="compose-buttons">${['question', 'poll'].map((k) => `<button data-act="compose" data-id="${k}" aria-label="إنشاء ${kinds[k][0]}">${icon(kinds[k][1], 19)}<span>${kinds[k][0]}</span></button>`).join('')}</div>
+   <div class="compose-buttons"><button type="button" data-act="photo" aria-label="نشر صورة" title="نشر صورة">${postPhotos.picture}<span>صورة</span></button>${['question', 'poll'].map((k) => `<button data-act="compose" data-id="${k}" aria-label="إنشاء ${kinds[k][0]}">${icon(kinds[k][1], 19)}<span>${kinds[k][0]}</span></button>`).join('')}</div>
   </div>`;
 }
-function composeDialog(type = 'discussion', subject = '') {
+function composeDialog(type = 'discussion', subject = '', pickImage = false) {
   const tab = (k) =>
     `<button type="button" data-act="kind" data-id="${k}">${icon(kinds[k][1], 17)} ${kinds[k][0]}</button>`;
   modal(
@@ -30,12 +30,14 @@ function composeDialog(type = 'discussion', subject = '') {
    <div class="segment" id="postKinds">${['discussion', 'question', 'poll'].map(tab).join('')}</div>
    <input type="hidden" name="kind">
    <label class="field"><span class="sr">نص المنشور</span><textarea name="body" autofocus required minlength="3" maxlength="1500" rows="4"></textarea></label>
+   ${postPhotos.chooser}
    <div id="options" class="stack">${[1, 2, 3, 4].map((i) => `<input type="text" name="option" maxlength="100" aria-label="الخيار ${i}" placeholder="الخيار ${i}${i > 2 ? ' (اختياري)' : ''}">`).join('')}</div>
    <label class="field">المادة<select name="subject"><option value="">عام</option>${courses.map(([c]) => `<option ${c === subject ? 'selected' : ''}>${c}</option>`).join('')}</select></label>
    <button class="btn" type="submit">${icon('Send', 18)} نشر في المجتمع</button></form>`,
     true
   );
   selectKind(type);
+  postPhotos.prepare($('compose'), pickImage);
 }
 function selectKind(type) {
   const form = $('compose');
@@ -50,6 +52,7 @@ function selectKind(type) {
     btn.classList.toggle('on', type === btn.dataset.id);
     btn.setAttribute('aria-pressed', type === btn.dataset.id);
   });
+  postPhotos.update(form);
   $('options').hidden = type !== 'poll';
   form.querySelectorAll('[name=option]').forEach((input, i) => {
     input.required = i < 2 && type === 'poll';
@@ -91,8 +94,9 @@ function postCard(p, detail = false) {
     <span class="tag ${tone}">${icon(symbol, 14)} ${label}</span>
     ${smallBtn('postMenu', 'Ellipsis', 'خيارات المنشور', p._id)}
    </div>
-   <p class="post-body ${detail ? '' : 'limit'}" dir="auto">${esc(p.body)}</p>
+   ${p.body ? `<p class="post-body ${detail ? '' : 'limit'}" dir="auto">${esc(p.body)}</p>` : ''}
    ${!detail && (p.body.length > 210 || p.body.split('\n').length > 4) ? `<button class="link" data-act="post" data-id="${p._id}">قراءة المزيد</button>` : ''}
+   ${postPhotos.thumbnail(p)}
    ${p.kind === 'poll' ? pollView(p) : ''}
    <div class="post-foot">
     <button class="react ${p.liked ? 'liked' : ''}" aria-pressed="${p.liked}" data-act="like" data-id="${p._id}">${icon('Heart', 19, p.liked)} <span>${p.likeCount || ''} إعجاب</span></button>
@@ -190,7 +194,7 @@ function feedHtml(home = false) {
   );
 }
 function feedScreen() {
-  return `${pageHead('مجتمع القسم', 'اطرح سؤالاً أو شارك زملاءك فكرة أو استطلاعاً.', smallBtn('reloadFeed', 'RefreshCw', 'تحديث المنشورات'))}
+  return `${pageHead('مجتمع القسم', 'اطرح سؤالًا أو شارك صورة أو استطلاعًا مع زملائك.', smallBtn('reloadFeed', 'RefreshCw', 'تحديث المنشورات'))}
    <div class="split">
     <section class="stack">
       ${composer()}
@@ -236,11 +240,31 @@ async function postForm(form) {
     .getAll('option')
     .map((v) => v.trim())
     .filter(Boolean);
-  if (body.length < 3) throw Error('اكتب ثلاثة أحرف على الأقل.');
+  const image = postPhotos.read(form);
+  if (body.length < 3 && (!image || fd.get('kind') === 'poll')) throw Error('اكتب ثلاثة أحرف على الأقل.');
   if (fd.get('kind') === 'poll' && (options.length < 2 || new Set(options).size !== options.length))
     throw Error('أضف خيارين مختلفين على الأقل من دون تكرار.');
-  await call('/campus/posts', 'POST', { body, kind: fd.get('kind'), subject: fd.get('subject'), options });
-  closeModal();
+  const payload = { body, kind: fd.get('kind'), subject: fd.get('subject'), options };
+  if (image) {
+    const data = new FormData();
+    data.set('kind', payload.kind);
+    data.set('body', body);
+    data.set('subject', payload.subject);
+    for (const option of options) data.append('options', option);
+    data.set('image', image, 'post.' + image.type.split('/')[1]);
+    const submit = form.querySelector('[type=submit]'),
+      caption = submit.innerHTML;
+    submit.textContent = 'جارٍ رفع الصورة…';
+    const fields = [...form.elements].filter((el) => !el.disabled);
+    fields.forEach((el) => (el.disabled = true));
+    try {
+      await call('/campus/posts', 'POST', data);
+    } finally {
+      fields.forEach((el) => (el.disabled = false));
+      submit.innerHTML = caption;
+    }
+  } else await call('/campus/posts', 'POST', payload);
+  if (form.isConnected) closeModal();
   state.filter = 'all';
   if (state.page === 'home' || state.page === 'community') await refreshFeed();
   else go('community');

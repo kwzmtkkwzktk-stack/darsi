@@ -339,7 +339,7 @@ async function searchNow(value) {
           resultRow(
             'post',
             p._id,
-            p.body.slice(0, 85),
+            p.body.slice(0, 85) || 'منشور بصورة',
             kinds[p.kind][0] + ' · ' + p.name,
             'MessagesSquare',
             'jade'
@@ -523,6 +523,8 @@ async function press(btn) {
       else location.hash = 'library';
       return;
     }
+    case 'photo':
+      return composeDialog('discussion','',true);
     case 'compose':
       return composeDialog(id);
     case 'askCourse':

@@ -88,7 +88,8 @@ function communityCard(p) {
     <div class="between wrap"><b>${esc(p.name)}</b>
      ${p.reportCount ? `<span class="tag rose">${icon('Flag', 13)} عدد البلاغات ${p.reportCount}</span>` : ''}
      <small>${when(p.createdAt)}</small></div>
-    <p>${esc(p.body)}</p>
+    ${p.body ? `<p>${esc(p.body)}</p>` : ''}
+    ${postPhotos.thumbnail(p, true)}
     ${p.options.map((s, i) => `<div class="between"><span>${esc(s)}</span><span class="tag">${p.totals[i]}</span></div>`).join('')}
     ${
       p.comments.length
