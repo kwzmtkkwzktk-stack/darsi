@@ -416,6 +416,44 @@ aside {
   font-size: 15px;
   margin-bottom: 3px;
 }
+#movies [data-movie='microscope'] {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  align-items: center;
+  background: linear-gradient(105deg, #0a2030, #124451);
+  border-color: #72dfca50;
+}
+#movies [data-movie='microscope'] > div {
+  flex: 0 0 40%;
+  background: linear-gradient(90deg, #0f303e, #061628 30%, #061628 70%, #0f303e);
+}
+#movies [data-movie='microscope'] img {
+  padding: 0;
+  mask-image: linear-gradient(90deg, transparent, black 22%, black 78%, transparent);
+}
+#movies em {
+  color: var(--mint);
+  font-size: 11px;
+  font-weight: 600;
+  font-style: normal;
+}
+#movies em + strong {
+  font-size: clamp(14px, 2.3vw, 22px);
+  margin-top: 3px;
+}
+#downloadFilm {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 12px;
+  background: var(--mint);
+  color: #0d333b;
+  font-size: 13px;
+  font-weight: 620;
+  min-height: 42px;
+}
 footer {
   padding: 27px 0 40px;
   flex-wrap: wrap;
@@ -650,6 +688,19 @@ video {
   }
   #movies small {
     font-size: 10.5px;
+  }
+  #movies [data-movie='microscope'] > div {
+    flex-basis: 42%;
+    height: auto;
+    align-self: stretch;
+  }
+  #movies [data-movie='microscope'] img {
+    height: 128px;
+  }
+  #downloadFilm,
+  .film-bottom button {
+    font-size: 12px;
+    padding-inline: 9px;
   }
   #cinema {
     margin: auto;

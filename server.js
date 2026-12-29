@@ -27,6 +27,9 @@ const bookletUpload = multer({
 // Only expose client assets and the portal's named entry points.
 const publicFilmFiles = new Set(['department-mobile.mp4', 'department-lite.webm']);
 const biologyFilmDir = path.join(__dirname, 'assets', 'bio');
+app.get('/download/microscope.mp4', (_req, res) => {
+  res.download(path.join(biologyFilmDir, 'microscope.mp4'), 'Microscope-Arabic-720p.mp4');
+});
 app.use(
   '/assets',
   express.static(path.join(__dirname, 'assets'), {

@@ -7,11 +7,11 @@
     <title>مختبر الأحياء | ابن الهيثم</title>
     <link rel="icon" href="assets/mark.svg" />
     <link rel="stylesheet" href="assets/base.css" />
-    <link rel="stylesheet" href="assets/bio/lab.css" />
+    <link rel="stylesheet" href="assets/bio/lab.css?v=3" />
     <script src="assets/icons.js"></script>
     <script src="assets/shared.js"></script>
-    <script defer src="assets/bio/content.js"></script>
-    <script defer src="assets/bio/biology.js?v=2"></script>
+    <script defer src="assets/bio/content.js?v=3"></script>
+    <script defer src="assets/bio/biology.js?v=3"></script>
     <script defer src="assets/bio/model.js"></script>
     <script defer src="assets/bio/three.js"></script>
   </head>
@@ -37,7 +37,7 @@
           <h2>داخل الخلية</h2>
           <p>دوّر النموذج واضغط على أيّ جزء لتكتشف وظيفته.</p>
         </div>
-        <a class="bio-watch" href="#videos"><i data-icon="CirclePlay"></i> دروس الفيديو <b>٦</b></a>
+        <a class="bio-watch" href="#videos"><i data-icon="CirclePlay"></i> دروس الفيديو <b>٧</b></a>
       </div>
       <section id="models" aria-label="النماذج ثلاثية الأبعاد">
         <div id="cellList" aria-label="اختر النموذج"></div>
@@ -85,7 +85,9 @@
       </footer>
       <noscript
         >فعّل جافاسكريبت لعرض النماذج أو افتح
-        <a href="assets/bio/plant.mp4">فيديو الخلية النباتية</a>.</noscript
+        <a href="assets/bio/plant.mp4">فيديو الخلية النباتية</a> أو
+        <a href="assets/bio/microscope.mp4">شاهد درس المجهر الضوئي</a>
+        <a href="download/microscope.mp4" download>تحميل درس المجهر</a>.</noscript
       >
     </main>
     <dialog id="cinema" aria-labelledby="title">
@@ -99,8 +101,11 @@
       </div>
       <div id="chapters"></div>
       <div class="film-bottom">
-        <button id="jump">عرض النموذج</button
-        ><button id="follow">الدرس التالي <i data-icon="ArrowLeft"></i></button>
+        <button id="jump">عرض النموذج</button>
+        <a id="downloadFilm" href="download/microscope.mp4" download hidden>
+          <i data-icon="Download" data-size="17"></i> تحميل الفيديو
+        </a>
+        <button id="follow">الدرس التالي <i data-icon="ArrowLeft"></i></button>
       </div>
     </dialog>
   </body>

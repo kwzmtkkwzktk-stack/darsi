@@ -17,6 +17,9 @@
     time = 0,
     visible = true,
     phase = 0;
+  function filmTime(seconds) {
+    return Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
+  }
   function fill() {
     $('cellList').innerHTML = Object.entries(models)
       .map(
@@ -27,7 +30,7 @@
     $('movies').innerHTML = Object.entries(movies)
       .map(
         ([key, [title, note, duration]]) =>
-          `<button type="button" data-movie="${key}"><div><img alt="" src="assets/bio/${key}.webp" loading="lazy"><bdi dir="ltr">0:${duration}</bdi><i>${icon('Play', 16, true)}</i></div><span><strong>${title}</strong><small>${note}</small></span></button>`
+          `<button type="button" data-movie="${key}"><div><img alt="" src="assets/bio/${key}.webp" loading="lazy"><bdi dir="ltr">${filmTime(duration)}</bdi><i>${icon('Play', 16, true)}</i></div><span>${key === 'microscope' ? '<em>درس جديد</em>' : ''}<strong>${title}</strong><small>${note}</small></span></button>`
       )
       .join('');
   }
@@ -365,7 +368,8 @@
           .join('')
       : '';
     $('chapters').hidden = !horizontal;
-    $('jump').hidden = horizontal;
+    $('jump').hidden = !has(models, key);
+    $('downloadFilm').hidden = key !== 'microscope';
     $('raw').href = 'assets/bio/' + key + '.mp4';
     if (!panel.open) panel.showModal();
     schedule();
@@ -389,6 +393,15 @@
       v.controls = true;
       v.preload = 'metadata';
       v.setAttribute('aria-label', movies[key][0]);
+      if (key === 'microscope') {
+        v.poster = 'assets/bio/microscope-poster.webp';
+        const captions = document.createElement('track');
+        captions.kind = 'captions';
+        captions.srclang = 'ar';
+        captions.label = 'العربية';
+        captions.src = 'assets/bio/microscope.vtt';
+        v.append(captions);
+      }
       $('screen').replaceChildren(v);
       let timer = 0;
       const clear = () => {

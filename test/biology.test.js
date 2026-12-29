@@ -18,7 +18,7 @@ test('each 3D model has a fallback, Arabic teaching text and a matching lesson',
   assert.ok(!models.onion[3].includes('chloro'));
 });
 test('all narrated lessons have fast start MP4 and WebM alternates', () => {
-  assert.equal(Object.keys(movies).length, 6);
+  assert.equal(Object.keys(movies).length, 7);
   assert.equal(chapters.length, 7);
   for (const id in movies) {
     const file = read('assets/bio/' + id + '.mp4');
@@ -28,6 +28,19 @@ test('all narrated lessons have fast start MP4 and WebM alternates', () => {
     const webm = read('assets/bio/' + id + '.webm').subarray(0, 8192);
     assert.ok(webm.includes('V_VP9') && webm.includes('A_OPUS'));
   }
+});
+test('the portrait microscope lesson is available with captions and a direct MP4 download', () => {
+  assert.equal(movies.microscope[2], 79);
+  assert.equal(Object.keys(movies)[0], 'microscope');
+  for (const name of ['microscope', 'microscope-poster']) {
+    assert.equal(read('assets/bio/' + name + '.webp').toString('ascii', 8, 12), 'WEBP');
+  }
+  const captions = read('assets/bio/microscope.vtt').toString();
+  assert.match(captions, /^WEBVTT/);
+  assert.match(captions, /المجهر الضوئي/);
+  assert.match(captions, /أربعمئة/);
+  assert.match(read('biology.html').toString(), /href="download\/microscope\.mp4" download/);
+  assert.match(read('server.js').toString(), /app\.get\('\/download\/microscope\.mp4'/);
 });
 test('biology is public and present in the guest and student navigation', () => {
   assert.match(read('index.html').toString(), /href="biology"/);
