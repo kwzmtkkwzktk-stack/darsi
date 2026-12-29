@@ -7,12 +7,12 @@
     <title>اليد | مختبر الأحياء · ابن الهيثم</title>
     <link rel="icon" href="assets/mark.svg" />
     <link rel="stylesheet" href="assets/base.css" />
-    <link rel="stylesheet" href="assets/hand/hand.css" />
+    <link rel="stylesheet" href="assets/hand/hand.css?v=2" />
     <script src="assets/icons.js?v=10"></script>
     <script src="assets/shared.js"></script>
-    <script defer src="assets/hand/anatomy.js"></script>
-    <script defer src="assets/hand/tracker.js"></script>
-    <script defer src="assets/hand/hand.js"></script>
+    <script defer src="assets/hand/anatomy.js?v=2"></script>
+    <script defer src="assets/hand/tracker.js?v=2"></script>
+    <script defer src="assets/hand/hand.js?v=2"></script>
   </head>
   <body>
     <header>
@@ -94,6 +94,19 @@
             </button>
             <p id="instruction">وجّه باطن يد واحدة نحو الكاميرا وأظهر أطراف الأصابع والمعصم.</p>
             <div role="alert" id="error" hidden></div>
+            <button
+              id="lite"
+              type="button"
+              aria-pressed="false"
+              aria-label="الوضع الخفيف"
+              aria-describedby="liteHelp"
+            >
+              <i data-icon="Activity" data-size="19"></i>
+              <span
+                >الوضع الخفيف<small id="liteHelp">يخفّف الحمل على الجهاز مع بقاء الطبقات الثلاث</small></span
+              >
+              <b aria-hidden="true"></b>
+            </button>
           </div>
           <div class="layers">
             <div class="sectionHead">

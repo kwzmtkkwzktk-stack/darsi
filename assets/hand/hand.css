@@ -178,8 +178,7 @@ nav a:hover,
 #example {
   box-shadow: 0 6px 22px #0001;
   border: 1px solid #b9f4ff30;
-  background: #051723d9;
-  backdrop-filter: blur(14px);
+  background: #051723eb;
   color: #e1f6fa;
   direction: rtl;
 }
@@ -320,6 +319,52 @@ input[type='range'] {
 .action p {
   font-size: 12.5px;
   margin-top: 11px;
+}
+#lite {
+  width: 100%;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  text-align: start;
+  margin-top: 10px;
+  padding-top: 10px;
+  min-height: 48px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  font-weight: 630;
+}
+#lite small {
+  display: block;
+  color: var(--mut);
+  font-size: 11px;
+  font-weight: 420;
+}
+#lite b {
+  margin-inline-start: auto;
+  flex: none;
+  width: 39px;
+  padding: 3px;
+  background: #395568;
+  border-radius: 20px;
+}
+#lite b::before {
+  content: '';
+  display: block;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--ice);
+  transition: transform 0.15s;
+}
+#lite[aria-pressed='true'] {
+  color: var(--aqua);
+}
+#lite[aria-pressed='true'] b {
+  background: var(--aqua);
+}
+#lite[aria-pressed='true'] b::before {
+  transform: translateX(-17px);
+  background: #032a2f;
 }
 #error {
   color: #ffdbaf;

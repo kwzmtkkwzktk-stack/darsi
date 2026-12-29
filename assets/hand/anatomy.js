@@ -80,7 +80,28 @@ const HandAnatomy = (() => {
       return mix(q, p, 1 - Math.exp(-Math.min(150, Math.max(8, dt)) / (52 - 43 * speed)));
     });
   }
-  function draw(c, p, layers, preview = false) {
+  // Between detections, approach the new pose quickly and compensate for a
+  // small part of the capture delay. Never extrapolate after a jump or a gap.
+  function motion(previous, next, dt) {
+    const target = smooth(previous, next, dt);
+    if (!target || target === next || dt < 12 || dt > 175) return { target, duration: 0 };
+    const size = Math.max(1, dist(target[0], target[9]), dist(target[5], target[17]));
+    const duration = Math.min(78, dt * 0.64);
+    const lead = Math.min(0.32, 25 / dt);
+    const end = target.map((p, i) => {
+      const delta = dist(previous[i], p);
+      if (delta < size * 0.025 || delta > size * 0.45) return p;
+      return mix(previous[i], p, 1 + Math.min(lead, (0.055 * size) / delta));
+    });
+    return { target, duration, end };
+  }
+  function tween(from, pose, elapsed) {
+    if (!pose.duration || !from || elapsed >= pose.duration) return pose.end || pose.target;
+    const t = Math.max(0, elapsed) / pose.duration;
+    const amount = 1 - 0.38 * (1 - t) ** 2;
+    return pose.target.map((p, i) => mix(mix(from[i], p, amount), pose.end[i], t));
+  }
+  function draw(c, p, layers, preview = false, lite = false) {
     if (!p || p.length !== 21) return;
     const wrist = p[0],
       width = dist(p[5], p[17]),
@@ -151,6 +172,13 @@ const HandAnatomy = (() => {
         c.bezierCurveTo(l - 2 * cap, h * 0.59, q, w * 0.43, 2 * cap, w * 0.85);
         c.bezierCurveTo(cap, w * 1.14, 0.8, w * 0.92, 0.8, 0);
         c.closePath();
+        if (lite) {
+          fill('#dbf3f5');
+          c.lineWidth = 0.95;
+          c.strokeStyle = '#6190a6';
+          c.stroke();
+          return;
+        }
         fill(gradient(0, -w, 0, w, ['#5589a7', '#b9e4ee', '#f8fffc', '#d7e7df', '#8eb6c8', '#527c93']));
         c.lineWidth = 0.92;
         c.strokeStyle = '#beeafa';
@@ -184,11 +212,11 @@ const HandAnatomy = (() => {
       c.quadraticCurveTo(1.07, -0.9, 1, 0.05);
       c.quadraticCurveTo(0.76, 0.93, 0.18, 0.87);
       c.quadraticCurveTo(-1.09, 1.02, -0.97, -0.24);
-      fill(gradient(0, -1, 0, 0.95, ['#91cada', '#effaf6', '#b3ccd3', '#5b8197']));
+      fill(lite ? '#b9d9de' : gradient(0, -1, 0, 0.95, ['#91cada', '#effaf6', '#b3ccd3', '#5b8197']));
       c.strokeStyle = '#25485c';
       c.lineWidth = 0.12;
       c.stroke();
-      ell(0.08, -0.3, 0.53, 0.27, '#ffffff50');
+      if (!lite) ell(0.08, -0.3, 0.53, 0.27, '#ffffff50');
       c.restore();
     }
     function skeletonPalm() {
@@ -211,18 +239,21 @@ const HandAnatomy = (() => {
         c.moveTo(0, 0);
         c.bezierCurveTo(0.18 * len, curve - w, 0.6 * len, curve - 1.36 * w, len, 0);
         c.bezierCurveTo(0.64 * len, curve + w * 1.36, 0.19 * len, curve + w, 0, 0);
-        const g = gradient(0, 0.7 * curve - w, 0, 0.7 * curve + w, [
-          '#6f2437',
-          '#ad3c42',
-          '#ef745e',
-          '#cd4a43',
-          '#6d263b',
-        ]);
+        const g = lite
+          ? '#d85c52'
+          : gradient(0, 0.7 * curve - w, 0, 0.7 * curve + w, [
+              '#6f2437',
+              '#ad3c42',
+              '#ef745e',
+              '#cd4a43',
+              '#6d263b',
+            ]);
         fill(g);
         c.lineWidth = 0.75;
         c.strokeStyle = '#ffa688';
         c.stroke();
-        for (let i = -4; i <= 4; i++) {
+        const count = lite ? 1 : 4;
+        for (let i = -count; i <= count; i++) {
           c.beginPath();
           c.moveTo(len * 0.05, 0);
           const d = i * w * 0.225;
@@ -254,15 +285,18 @@ const HandAnatomy = (() => {
       curve(points);
       stroke('#6c2b35d7', w + 1.4);
       stroke('#ffc5ad', w);
-      stroke('#fff4d8', w * 0.38);
+      if (!lite) stroke('#fff4d8', w * 0.38);
     }
     function nerve(points, w) {
       curve(points);
       stroke('#452c1ac7', w + 1.55);
       stroke('#ffb32f', w + 0.5);
-      stroke('#fff5ad', w * 0.56);
+      if (!lite) stroke('#fff5ad', w * 0.56);
     }
+    const paths = [];
     const digital = (k, d, side) => {
+      const index = 2 * d + (side > 0 ? 1 : 0);
+      if (paths[index]) return paths[index];
       const pts = [];
       for (let i = 0; i < 4; i++) {
         const a = p[Math.max(k, k + i - 1)],
@@ -270,6 +304,7 @@ const HandAnatomy = (() => {
         const shift = handed * side * radius[d] * s * [7.8, 7.3, 6, 3.2][i];
         pts.push(offset(p[k + i], normal(a, b), shift));
       }
+      paths[index] = pts;
       return pts;
     };
     function palmNerves() {
@@ -351,6 +386,6 @@ const HandAnatomy = (() => {
     for (const d of order) if (!behind(d)) digit(d);
     c.restore();
   }
-  return { demo, project, smooth, draw };
+  return { demo, project, smooth, motion, tween, draw };
 })();
 if (typeof module !== 'undefined') module.exports = HandAnatomy;

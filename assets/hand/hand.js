@@ -8,12 +8,16 @@
     ctx = canvas.getContext('2d');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const layers = { bones: true, muscles: true, nerves: true };
+  const budget = new HandBudget(localGet('handLite') === '1');
+  const simple = () => (current ? budget.simple || current.mainStarted : budget.light);
+  const visibleLayers = () => layers.bones || layers.muscles || layers.nerves;
   let w = 0,
     h = 0,
     pending = 0,
     modelPoints = null,
     lastSeen = 0,
-    lastTick = 0;
+    motion = null,
+    opacity = 1;
   let playing = !reduced.matches,
     progress = 0,
     startAt = performance.now(),
@@ -66,31 +70,53 @@
       ctx.rect((w - fw) * 0.5, (h - fh) * 0.5, fw, fh);
       ctx.clip();
     }
-    ctx.globalAlpha = Number($('opacity').value) / 100;
-    HandAnatomy.draw(ctx, p, layers, !current);
+    ctx.globalAlpha = (Number($('opacity').value) / 100) * opacity;
+    HandAnatomy.draw(ctx, p, layers, !current, simple());
     ctx.restore();
   }
   function clearPose() {
     modelPoints = null;
     lastSeen = 0;
-    lastTick = 0;
+    motion = null;
+    opacity = 1;
     if (current && viewer.dataset.mode === 'live') mode('looking');
     paint();
   }
   function size() {
     const rect = $('stage').getBoundingClientRect();
     if (!rect.width || !rect.height) return;
+    const resized = w !== rect.width || h !== rect.height;
     w = rect.width;
     h = rect.height;
-    const dpr = Math.min(2, devicePixelRatio || 1, 1500 / Math.max(w, h));
-    canvas.width = Math.round(w * dpr);
-    canvas.height = Math.round(h * dpr);
+    const maxPixels = simple() ? 960 : current ? 1152 : 1500;
+    const dpr = Math.min(
+      simple() ? 1 : current ? 1.5 : 2,
+      devicePixelRatio || 1,
+      maxPixels / Math.max(w, h)
+    );
+    const width = Math.round(w * dpr),
+      height = Math.round(h * dpr);
+    if (canvas.width !== width) canvas.width = width;
+    if (canvas.height !== height) canvas.height = height;
     ctx.setTransform(canvas.width / w, 0, 0, canvas.height / h, 0, 0);
-    clearPose();
+    if (resized && motion) {
+      modelPoints = HandAnatomy.project(motion.marks, video.videoWidth, video.videoHeight, w, h, mirrored);
+      motion = modelPoints
+        ? { marks: motion.marks, target: modelPoints, done: true, duration: 0, start: lastSeen }
+        : null;
+    }
+    paint();
   }
   if (window.ResizeObserver) new ResizeObserver(size).observe($('stage'));
   else window.addEventListener('resize', size);
   video.onresize = clearPose;
+  $('lite').setAttribute('aria-pressed', budget.light);
+  $('lite').onclick = () => {
+    budget.light = !budget.light;
+    localSet('handLite', budget.light ? '1' : '0');
+    $('lite').setAttribute('aria-pressed', budget.light);
+    size();
+  };
   const layerBtns = document.querySelectorAll('[data-layer]');
   function update() {
     for (const btn of layerBtns) btn.setAttribute('aria-pressed', layers[btn.dataset.layer]);
@@ -116,7 +142,7 @@
   function demoLoop(now) {
     pending = 0;
     if (current || document.hidden || !playing) return;
-    if (now - startAt > 32) {
+    if (now - startAt > (budget.light ? 46 : 32)) {
       progress += Math.min(now - startAt, 100) / 1000;
       flex = (0.5 - 0.5 * Math.cos(progress * 1.08)) ** 2 * 0.68;
       $('flex').value = Math.round(flex * 100);
@@ -169,21 +195,34 @@
     $('error').hidden = !message;
     if (message && document.body.classList.contains('immersive')) expand(false);
   }
-  function end(message = '', restart = false) {
+  function cancelLoop(r) {
+    cancelAnimationFrame(r.frameId);
+    if (r.videoId != null) video.cancelVideoFrameCallback?.(r.videoId);
+    r.videoId = null;
+    clearTimeout(r.timeout);
+    r.busy = false;
+    if (r.input) {
+      r.input.width = r.input.height = 1;
+      r.input = r.context = null;
+    }
+  }
+  function end(message = '', switching = false) {
     const r = current;
     current = null;
     if (r) {
-      cancelAnimationFrame(r.frameId);
-      clearTimeout(r.timeout);
-      r.worker?.terminate();
-      r.model?.close();
+      cancelLoop(r);
+      if (!switching || !r.ready) {
+        r.worker?.terminate();
+        r.model?.close();
+      }
       stopTracks(r.stream);
     }
     video.pause();
     video.srcObject = null;
     video.hidden = true;
     clearPose();
-    if (!restart) {
+    if (!switching) {
+      size();
       mode('demo');
       report(message);
       demo();
@@ -194,55 +233,109 @@
   function result(r, landmarks) {
     if (!valid(r)) return;
     const now = performance.now();
-    const points = HandAnatomy.project(landmarks, video.videoWidth, video.videoHeight, w, h, mirrored);
-    if (points) {
-      modelPoints = HandAnatomy.smooth(modelPoints, points, now - lastTick);
-      lastTick = lastSeen = now;
-      mode('live');
-      paint();
-    } else if (modelPoints && now - lastSeen > 135) clearPose();
     r.busy = false;
+    const wasSimple = simple();
+    budget.measure(now - r.at);
+    if (wasSimple !== simple()) size();
+    if (r.width !== video.videoWidth || r.height !== video.videoHeight) return;
+    const points = HandAnatomy.project(landmarks, r.width, r.height, w, h, mirrored);
+    if (!points) {
+      r.missed = true;
+      return;
+    }
+    const previous = motion?.target;
+    const pose = HandAnatomy.motion(previous, points, now - lastSeen);
+    motion = { ...pose, marks: landmarks, from: modelPoints, start: now, done: false };
+    lastSeen = now;
+    r.missed = false;
+    mode('live');
+  }
+  // Keep rendering independent of inference, but leave an unchanged canvas alone.
+  function renderPose(r, now) {
+    if (!motion) return;
+    const gap = now - lastSeen;
+    const fade = r.missed ? Math.max(165, Math.min(285, 2.2 * budget.average)) : 1600;
+    if (gap > fade + 95) {
+      clearPose();
+      return;
+    }
+    const nextAlpha = Math.min(1, 1 - (gap - fade) / 95);
+    if (motion.done && opacity === nextAlpha) return;
+    const elapsed = Math.max(0, now - motion.start);
+    const next = HandAnatomy.tween(motion.from, motion, elapsed);
+    motion.done = elapsed >= motion.duration;
+    const changed =
+      !modelPoints ||
+      opacity !== nextAlpha ||
+      next.some((v, i) => Math.abs(v.x - modelPoints[i].x) + Math.abs(v.y - modelPoints[i].y) > 0.38);
+    if (!changed) return;
+    modelPoints = next;
+    opacity = nextAlpha;
+    if (visibleLayers()) paint();
+  }
+  function capture(r) {
+    // Downsample before transfer. Only this small surface is read by MediaPipe.
+    const [width, height] = budget.size(r.width, r.height);
+    if (!r.input) {
+      r.input = r.worker ? new OffscreenCanvas(width, height) : document.createElement('canvas');
+      r.context = r.input.getContext('2d', { alpha: false });
+    }
+    if (r.input.width !== width) r.input.width = width;
+    if (r.input.height !== height) r.input.height = height;
+    r.context.drawImage(video, 0, 0, width, height);
+    if (!r.worker) {
+      result(r, r.model.detectForVideo(r.input, r.at).landmarks[0]);
+      return;
+    }
+    const frame = r.input.transferToImageBitmap();
+    try {
+      r.worker.postMessage({ kind: 'frame', frame, time: r.at }, [frame]);
+    } catch (error) {
+      frame.close();
+      throw error;
+    }
   }
   function watch(r) {
     if (!valid(r)) return;
     clearTimeout(r.timeout);
+    r.ready = true;
+    r.fresh = true;
+    r.started = performance.now();
     mode('looking');
-    function loop(now) {
+    // Keep a single pending frame flag. Dropping old frames prevents a latency queue.
+    function available() {
+      if (!valid(r) || !r.ready) return;
+      r.lastVideoFrame = performance.now();
+      r.fresh = true;
+      r.videoId = video.requestVideoFrameCallback(available);
+    }
+    if (video.requestVideoFrameCallback) available();
+    function loop() {
       if (!valid(r)) return;
       r.frameId = requestAnimationFrame(loop);
-      if (modelPoints && now - lastSeen > 500) clearPose();
-      if (r.busy && r.worker && now - r.at > 8000) {
-        fallback(r);
+      const now = performance.now();
+      renderPose(r, now);
+      if (r.busy) {
+        if (r.worker && now - r.at > 6000) fallback(r);
         return;
       }
-      if (
-        r.busy ||
-        video.readyState < 2 ||
-        !video.videoWidth ||
-        video.currentTime === r.last ||
-        now - r.at < (r.worker ? 34 : 55)
-      )
-        return;
+      if (video.readyState < 2 || !video.videoWidth) return;
+      // Some mobile webviews stop sending video callbacks after a layout change.
+      const callbacksActive = r.videoId != null && now - r.lastVideoFrame < 300;
+      if (callbacksActive ? !r.fresh : video.currentTime === r.last) return;
+      const idle = !visibleLayers() || (r.missed && now - (lastSeen || r.started) > 1000);
+      if (now - r.at < budget.interval(r.worker, idle)) return;
+      r.fresh = false;
       r.at = now;
       r.last = video.currentTime;
+      r.width = video.videoWidth;
+      r.height = video.videoHeight;
       r.busy = true;
-      if (r.worker) {
-        const worker = r.worker;
-        createImageBitmap(video)
-          .then((frame) => {
-            if (!valid(r) || r.worker !== worker) {
-              frame.close();
-              return;
-            }
-            worker.postMessage({ kind: 'frame', frame, time: now }, [frame]);
-          })
-          .catch(() => fallback(r));
-      } else {
-        try {
-          result(r, r.model.detectForVideo(video, now).landmarks[0]);
-        } catch {
-          end(trackerError);
-        }
+      try {
+        capture(r);
+      } catch {
+        if (r.worker) fallback(r);
+        else end(trackerError);
       }
     }
     r.frameId = requestAnimationFrame(loop);
@@ -256,11 +349,12 @@
   async function fallback(r) {
     if (!valid(r) || r.mainStarted) return;
     r.mainStarted = true;
-    cancelAnimationFrame(r.frameId);
+    r.ready = false;
+    cancelLoop(r);
     r.worker?.terminate();
     r.worker = null;
-    r.busy = false;
     clearPose();
+    size();
     mode('loading');
     timeout(r);
     try {
@@ -276,32 +370,47 @@
     }
   }
   function initTracker(r) {
+    if (r.model) return watch(r);
     timeout(r);
-    if (!window.Worker || !window.OffscreenCanvas || !window.createImageBitmap) return fallback(r);
+    if (!window.Worker || !window.OffscreenCanvas?.prototype.transferToImageBitmap) return fallback(r);
     try {
-      const worker = new Worker('assets/hand/tracker.js');
+      const reuse = !!r.worker;
+      const worker = r.worker || new Worker('assets/hand/tracker.js?v=2');
       r.worker = worker;
       worker.onmessage = ({ data }) => {
         if (!valid(r) || r.worker !== worker) return;
+        // Ignore results still in transit from the opposite camera.
+        if (data.time != null && data.time !== r.at) return;
         if (data.kind === 'ready') watch(r);
         else if (data.kind === 'result') result(r, data.landmarks);
         else fallback(r);
       };
-      worker.onerror = () => fallback(r);
-      worker.postMessage({ kind: 'start' });
+      worker.onerror = worker.onmessageerror = () => fallback(r);
+      if (reuse) watch(r);
+      else worker.postMessage({ kind: 'start' });
     } catch {
       fallback(r);
     }
   }
   async function openCamera(switching = false) {
-    if (current) end('', true);
+    const reuse = switching && current?.ready ? current : null;
+    if (current) end('', !!reuse);
+    const r = {
+      last: -1,
+      at: -100,
+      busy: false,
+      worker: reuse?.worker,
+      model: reuse?.model,
+      mainStarted: !!reuse?.model,
+    };
+    current = r;
+    cancelAnimationFrame(pending);
+    size();
     if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
       end('افتح رابط المنصّة الآمن في المتصفّح، ثم اسمح باستخدام الكاميرا.');
       return;
     }
     report();
-    const r = { last: -1, at: -100, busy: false };
-    current = r;
     mode('permission');
     clearPose();
     try {
@@ -310,7 +419,7 @@
         facingMode: { ideal: facing },
         width: { ideal: 960 },
         height: { ideal: 720 },
-        frameRate: { ideal: 30 },
+        frameRate: { ideal: 30, max: 30 },
       };
       try {
         stream = await navigator.mediaDevices.getUserMedia({ video: options, audio: false });
@@ -358,7 +467,7 @@
   }
   $('begin').onclick = $('focusCamera').onclick = () => (current ? end() : openCamera());
   $('flip').onclick = () => {
-    if (current) {
+    if (current?.ready) {
       facing = facing === 'user' ? 'environment' : 'user';
       openCamera(true);
     }

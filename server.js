@@ -31,6 +31,14 @@ app.get('/download/microscope.mp4', (_req, res) => {
   res.download(path.join(biologyFilmDir, 'microscope.mp4'), 'Microscope-Arabic-720p.mp4');
 });
 // Only load the hand tracker on demand. Ship one compressed runtime per browser.
+app.get('/assets/hand/vendor/hand_landmarker.task', (req, res, next) => {
+  res.vary('Accept-Encoding');
+  if (!req.acceptsEncodings('gzip')) return next();
+  res.set('Content-Encoding', 'gzip');
+  res.set('Content-Type', 'application/octet-stream');
+  res.set('Cache-Control', 'public, max-age=604800, no-transform');
+  res.sendFile(path.join(__dirname, 'assets', 'hand', 'vendor', 'hand_landmarker.task.gz'));
+});
 for (const variant of ['vision_wasm_internal', 'vision_wasm_nosimd_internal']) {
   app.get('/assets/hand/vendor/' + variant + '.wasm', (_req, res) => {
     res.set('Content-Encoding', 'gzip');
