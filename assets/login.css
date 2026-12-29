@@ -375,3 +375,20 @@ footer,
   }
   .entry-art { padding-block: calc(19px + env(safe-area-inset-top, 0px)) 39px; }
 }
+
+#shieldLink {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 9px;
+  min-height: 42px;
+  font-weight: 650;
+  font-size: 12.5px;
+  color: #ffe2ad;
+  border: 1px solid #ffc6699c;
+  background: linear-gradient(110deg, #282c39f5, #433629fa);
+  border-radius: 13px;
+}
+#shieldLink:hover { background: #594227; }
+#shieldLink svg:first-child { color: #ffc966; }

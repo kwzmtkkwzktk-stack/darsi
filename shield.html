@@ -1,0 +1,120 @@
+<!doctype html>
+<html dir="rtl" lang="ar">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#07171d" />
+    <title>درع المختبر | لعبة ابن الهيثم</title>
+    <link rel="icon" href="assets/mark.svg" />
+    <link rel="stylesheet" href="assets/base.css" />
+    <link rel="stylesheet" href="assets/shield/shield.css?v=1" />
+    <script src="assets/icons.js?v=10"></script>
+    <script src="assets/shared.js"></script>
+    <script defer src="assets/shield/bank.js?v=1"></script>
+    <script defer src="assets/shield/engine.js?v=1"></script>
+    <script defer src="assets/shield/flight.js?v=1"></script>
+    <script defer src="assets/shield/app.js?v=1"></script>
+  </head>
+  <body>
+    <div id="shell" data-scene="home" data-wave="0">
+      <div class="terrain" aria-hidden="true"></div>
+      <div class="shade" aria-hidden="true"></div>
+      <header>
+        <a id="return" href="./"><i data-icon="ArrowRight"></i><span>المنصّة</span></a>
+        <div class="signature"><img alt="" src="assets/mark.svg" height="30" width="30" />ابن الهيثم</div>
+        <div class="utility">
+          <button id="sound" type="button" aria-label="المؤثرات الصوتية" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 9h4l5-4v14l-5-4H3z" />
+              <path class="volume" d="M16 8c2 2 2 6 0 8M19 5c4 4 4 10 0 14" />
+              <path class="mute" d="m16 10 5 5m0-5-5 5" />
+            </svg>
+          </button>
+          <button id="help" aria-label="كيف ألعب؟" title="كيف ألعب؟">
+            <i data-icon="CircleHelp" data-size="22"></i>
+          </button>
+          <button id="pause" aria-label="إيقاف مؤقت" title="إيقاف مؤقت" hidden>
+            <i data-icon="Pause"></i>
+          </button>
+        </div>
+      </header>
+      <main id="lobby">
+        <div id="poster" aria-hidden="true">
+          <div class="ring"></div>
+          <img src="assets/shield/falcon.webp" alt="" class="falcon" fetchpriority="high" />
+          <div class="escort e1"></div>
+          <div class="escort e2"></div>
+          <div class="tagline" dir="ltr">IH&nbsp; / &nbsp;01 &nbsp; <b></b> &nbsp; AIR DEFENSE</div>
+        </div>
+        <section class="setup">
+          <div class="headline">
+            <div class="eyebrow"><i></i> معركة جوّية <em></em> مهمّة دراسية</div>
+            <h1>درع <span>المختبر</span></h1>
+            <p>احمِ قاعدة الأبحاث. اضغط على المسيّرة التي تحمل الإجابة الصحيحة لإسقاطها.</p>
+          </div>
+          <div class="console">
+            <div class="setting">
+              <label for="subject">مادّة المهمّة</label
+              ><span id="best"
+                ><i data-icon="Award" data-size="16"></i> أفضل نتيجة <b id="bestValue">٠</b></span
+              >
+            </div>
+            <div class="course">
+              <i data-icon="BookOpen"></i
+              ><select id="subject" aria-label="مادة المهمّة">
+                <option value="mix">كلّ المواد</option></select
+              ><i data-icon="ChevronDown" data-size="16"></i>
+            </div>
+            <div class="modes" role="group" aria-label="نمط اللعب">
+              <button type="button" data-mode="battle" aria-pressed="true">
+                <i data-icon="Target"></i>المعركة
+              </button>
+              <button type="button" data-mode="training" aria-pressed="false">
+                <i data-icon="GraduationCap"></i>تدريب بلا وقت
+              </button>
+            </div>
+            <p id="details">٣ موجات · ٩ أسئلة · هجومان سريعان</p>
+            <button id="start" type="button" class="gold">
+              <i data-icon="Play" data-size="20"></i><span>ابدأ المعركة</span
+              ><i data-icon="ChevronLeft" data-size="21"></i>
+            </button>
+            <button id="review" type="button" class="flat" hidden></button>
+          </div>
+        </section>
+      </main>
+      <main id="game" hidden>
+        <section id="hud" aria-label="حالة القاعدة">
+          <div class="hudItem"><span id="modeName"></span><b id="questionCount"></b></div>
+          <div id="healthWrap">
+            <span>درع القاعدة</span>
+            <div id="health" role="img"><b></b><b></b><b></b></div>
+          </div>
+          <div class="hudItem points"><span>النقاط</span><b id="score">٠</b></div>
+        </section>
+        <section id="order">
+          <div class="overline">
+            <span><i data-icon="ScanLine" data-size="16"></i><b id="topic"></b></span>
+            <span id="clock" role="timer" dir="rtl"
+              ><i data-icon="Timer" data-size="16"></i><b id="seconds"></b
+            ></span>
+          </div>
+          <h2 id="question" aria-live="polite" tabindex="-1"></h2>
+          <div id="life"><b></b></div>
+        </section>
+        <section id="air" aria-label="اختر الهدف">
+          <div class="corners" aria-hidden="true"></div>
+          <div id="gun" aria-hidden="true"></div>
+          <div id="fleet" role="group" aria-labelledby="question"></div>
+          <canvas id="effects" aria-hidden="true"></canvas>
+        </section>
+        <div id="consoleBar">
+          <span id="tip"></span>
+          <button id="radar" type="button"><i data-icon="ScanLine"></i><span>استبعاد جواب</span></button>
+        </div>
+      </main>
+      <div class="vignette" id="impact" aria-hidden="true"></div>
+      <dialog id="panel" aria-labelledby="panelTitle"></dialog>
+      <noscript>فعّل جافاسكريبت لتشغيل اللعبة.</noscript>
+    </div>
+  </body>
+</html>

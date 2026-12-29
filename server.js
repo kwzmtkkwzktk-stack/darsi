@@ -68,6 +68,7 @@ for (const page of [
   'index',
   'biology',
   'hand',
+  'shield',
   'ibn_alhaytham_student_portal',
   'admin-booklets',
   'admin-requests',

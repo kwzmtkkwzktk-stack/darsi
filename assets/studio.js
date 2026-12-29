@@ -7,6 +7,7 @@ const studyLabels = {
   molecules: ['مختبر الجزيئات', 'Atom'],
   biology: ['مختبر الأحياء', 'Microscope'],
   hand: ['اليد · تتبّع بالكاميرا', 'Hand'],
+  shield: ['لعبة درع المختبر', 'Target'],
 };
 function studyTools() {
   const open = tasks().filter((row) => !row.done).length;
@@ -194,6 +195,9 @@ function showClock() {
 }
 async function studyAction(act, id) {
   switch (act) {
+    case 'shield':
+      closeModal();
+      return location.assign('shield');
     case 'hand':
       closeModal();
       return location.assign('hand?camera=1');
