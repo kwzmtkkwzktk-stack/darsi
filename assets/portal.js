@@ -64,7 +64,7 @@ function hero() {
     <button class="btn" data-act="molecules">${icon('Atom', 19)} مختبر الجزيئات</button>
     <button class="btn" data-act="biology">${icon('Microscope', 19)} مختبر الأحياء</button>
     <button class="btn" data-act="hand">${icon('Hand', 19)} اليد <span>${icon('Camera', 16)} تتبّع بالكاميرا</span></button>
-    <button class="btn" data-act="shield">${icon('Target', 19)} لعبة درع المختبر</button>
+    <button class="btn" data-act="shield">${icon('Target', 19)} درع المختبر 3D</button>
   </div></div></section>`;
 }
 function homeScreen() {
@@ -317,7 +317,7 @@ async function searchNow(value) {
       const words = {
         biology: ' الخلية خلايا النباتية الحيوانية البصل البلاستيدة الميتوكوندريا',
         hand: ' الكاميرا تشريح العظام العضلات الأعصاب الأوتار الأصابع الكف',
-        shield: ' ألعاب لعبة حرب معركة طائرات مسيّرات دراسة مراجعة كيمياء أحياء',
+        shield: ' ألعاب لعبة حرب معركة طائرات مسيّرات دراسة مراجعة كيمياء أحياء ثلاثية الأبعاد الزعيم',
       }[name] || '';
       if (norm(label + words).includes(q)) matches.push(resultRow(name, '', label, 'أدوات القسم', symbol, 'lilac'));
     }

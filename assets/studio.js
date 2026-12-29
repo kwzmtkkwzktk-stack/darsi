@@ -7,7 +7,7 @@ const studyLabels = {
   molecules: ['مختبر الجزيئات', 'Atom'],
   biology: ['مختبر الأحياء', 'Microscope'],
   hand: ['اليد · تتبّع بالكاميرا', 'Hand'],
-  shield: ['لعبة درع المختبر', 'Target'],
+  shield: ['لعبة درع المختبر 3D', 'Target'],
 };
 function studyTools() {
   const open = tasks().filter((row) => !row.done).length;

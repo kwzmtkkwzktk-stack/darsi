@@ -1,6 +1,9 @@
 'use strict';
 const ShieldFlight = (() => {
   const low = matchMedia('(prefers-reduced-motion: reduce)');
+  const world = ShieldWorld;
+  let boss = false,
+    frozen = false;
   const stage = $('air'),
     canvas = $('effects'),
     ctx = canvas.getContext('2d'),
@@ -23,6 +26,7 @@ const ShieldFlight = (() => {
   let sound = false,
     ac,
     noise;
+  let carrierWidth = 0;
   function enable(on) {
     sound = on;
     if (on) {
@@ -76,11 +80,39 @@ const ShieldFlight = (() => {
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (boss) anchors();
+  }
+  function anchors() {
+    carrierWidth = $('raven').offsetWidth;
+    const base = stage.getBoundingClientRect();
+    for (const a of actors) {
+      const box = a.el.querySelector('.label').getBoundingClientRect();
+      a.anchor = { x: box.x + box.width / 2 - base.x, y: box.top - base.y };
+    }
+  }
+  function reactors() {
+    return (
+      world.reactors() ||
+      [1, 0, -1].map((s) => ({ x: w / 2 + s * carrierWidth * 0.226, y: h * 0.32 + carrierWidth * 0.046 }))
+    );
+  }
+  function pick(e) {
+    const button = e.target.closest('.target');
+    if (!boss || !e.detail || e.target.closest('.label')) return button;
+    const bounds = stage.getBoundingClientRect();
+    const x = e.clientX - bounds.left,
+      y = e.clientY - bounds.top;
+    const i = reactors().findIndex(
+      (p) => Math.hypot(x - p.x, y - p.y) < Math.max(25, carrierWidth * 0.081)
+    );
+    return i === -1 ? button : actors[i].el;
   }
   if (window.ResizeObserver) new ResizeObserver(size).observe(stage);
   window.addEventListener('resize', size);
+  document.fonts?.ready.then(size);
   function aimAt(x) {
     aim = clamp(Math.round(4 + (x / w - 0.5) * 11), 0, 8);
+    world.point(x, h * 0.3);
   }
   function center(el) {
     const rect = el.querySelector('.airship').getBoundingClientRect(),
@@ -91,7 +123,11 @@ const ShieldFlight = (() => {
     if (el && !el.disabled) aimAt(center(el).x);
   }
   stage.addEventListener('pointermove', (e) => {
-    if (e.pointerType === 'mouse') aimAt(e.clientX - stage.getBoundingClientRect().left);
+    if (e.pointerType === 'mouse') {
+      const bounds = stage.getBoundingClientRect();
+      aimAt(e.clientX - bounds.left);
+      world.point(e.clientX - bounds.left, e.clientY - bounds.top);
+    }
   });
   fleet.addEventListener('focusin', (e) => track(e.target.closest('button')));
   function clear() {
@@ -107,6 +143,8 @@ const ShieldFlight = (() => {
     gun.style.backgroundPosition = sprite(4);
     drawn = 4;
     gun.style.bottom = '';
+    frozen = false;
+    world.freeze(false);
   }
   function create(i, label, raidIndex = 0) {
     const el = document.createElement('button');
@@ -129,15 +167,29 @@ const ShieldFlight = (() => {
       el.dataset.raid = raidIndex;
     }
     fleet.append(el);
-    const actor = { el, ship, n: label ? i : raidIndex, start: time, last: -1 };
+    const actor = {
+      el,
+      ship,
+      n: label ? i : raidIndex,
+      start: time,
+      last: -1,
+      age: 0,
+      shiftX: 0,
+      shiftY: 0,
+    };
     actors.push(actor);
     return actor;
   }
-  function prepare(options) {
+  function prepare(options, isBoss = false, damage = 0) {
     clear();
+    boss = isBoss;
+    $('shell').classList.toggle('boss', boss);
+    $('shell').classList.remove('breaking');
     size();
     raid = false;
     options.forEach((choice, i) => create(i, choice));
+    if (boss) anchors();
+    world.prepare(actors, false, boss, damage);
     advance(0);
   }
   function incoming(index) {
@@ -148,25 +200,33 @@ const ShieldFlight = (() => {
     a.el.style.left = '50%';
     a.el.style.top = '38%';
     move(a);
+    world.prepare(actors, true, false);
     return a.el;
   }
   function move(a) {
     if (a.el.disabled) return;
     const life = time - a.start,
       t = low.matches ? 0 : life;
+    a.age = life;
     const n = a.n,
       phase = t * (raid ? 2.25 : 1.1) + n * 2.03;
     const enter = low.matches ? 1 : 1 - Math.pow(1 - Math.min(1, t / 0.45), 3);
     const bank = low.matches ? 0 : Math.cos(phase) * (raid ? 8 : 4);
     const idx = clamp(Math.round(4 + bank * 0.47), 0, 8);
-    if (a.last !== idx) {
+    if (!world.on() && a.last !== idx) {
       a.ship.style.backgroundPosition = sprite(idx);
       a.last = idx;
     }
     if (raid) {
       const x = Math.sin(phase + 0.73) * w * 0.29,
         y = Math.cos(phase * 1.34 + 1.27) * h * 0.238;
+      a.shiftX = x;
+      a.shiftY = y;
       a.el.style.transform = 'translate(-50%,-50%) translate(' + x + 'px,' + y + 'px)';
+    }
+    if (world.on() || boss) {
+      a.ship.style.transform = '';
+      return;
     }
     const dy = raid || low.matches ? 0 : Math.sin(phase) * Math.min(6, h * 0.015);
     a.ship.style.transform =
@@ -179,11 +239,20 @@ const ShieldFlight = (() => {
       ')';
   }
   function shoot(el, good) {
-    const p = center(el);
+    const p = world.target(el, good) || (boss ? reactors()[+el.dataset.index] : center(el));
     aimAt(p.x);
     const startX = w * 0.5 + (aim - 4) * gunWidth * 0.069;
     const startY = h - gunWidth * 0.435;
-    shots.push({ p, startX, startY, age: 0, good, el, hit: false });
+    shots.push({
+      p,
+      startX,
+      startY,
+      age: 0,
+      good,
+      el,
+      hit: false,
+      final: boss && good && $('shell').dataset.bossLeft === '0',
+    });
     effect('shot');
   }
   function burst(x, y, good) {
@@ -226,6 +295,22 @@ const ShieldFlight = (() => {
   }
   function paint(dt) {
     ctx.clearRect(0, 0, w, h);
+    if (boss && !$('shell').classList.contains('breaking')) {
+      const cores = reactors();
+      for (const [i, a] of actors.entries()) {
+        if (!a.anchor || !cores[i] || a.el.classList.contains('omit')) continue;
+        const { x, y } = cores[i],
+          end = a.anchor;
+        const bottom = y + carrierWidth * 0.044;
+        if (end.y - bottom <= 2) continue;
+        line(x, bottom, end.x, end.y, '#0718225c', 3.5);
+        line(x, bottom, end.x, end.y, '#ffe2abae', 1.4);
+        ctx.fillStyle = '#ffe2ab';
+        ctx.beginPath();
+        ctx.arc(end.x, end.y, 2.4, 0, 2 * Math.PI);
+        ctx.fill();
+      }
+    }
     let kick = 0;
     for (const s of shots) {
       s.age += dt;
@@ -235,19 +320,26 @@ const ShieldFlight = (() => {
       if (t < 1) {
         kick = Math.max(kick, Math.sin(t * Math.PI) * 0.024 * gunWidth);
         for (const side of [-1, 1]) {
-          const x0 = x + side * gunWidth * 0.094;
+          const tip = world.tips()?.[side === 1 ? 1 : 0];
+          const x0 = tip?.x ?? x + side * gunWidth * 0.094;
+          const y0 = tip?.y ?? y;
           const u = Math.max(t - 0.4, 0);
           const ex = x0 + (p.x - x0) * t,
-            ey = y + (p.y - y) * t;
-          line(x0 + (p.x - x0) * u, y + (p.y - y) * u, ex, ey, '#5cfcffa1', 4);
-          line(x0 + (p.x - x0) * u, y + (p.y - y) * u, ex, ey, '#f7ffff', 1.8);
+            ey = y0 + (p.y - y0) * t;
+          line(x0 + (p.x - x0) * u, y0 + (p.y - y0) * u, ex, ey, '#5cfcffa1', 4);
+          line(x0 + (p.x - x0) * u, y0 + (p.y - y0) * u, ex, ey, '#f7ffff', 1.8);
           glow(ex, ey, 17, '#85fffe');
-          glow(x0, y, 25 * (1 - t) + 1, '#65fde9');
+          glow(x0, y0, 25 * (1 - t) + 1, '#65fde9');
         }
       } else {
         if (!s.hit) {
           s.hit = true;
+          world.impact(good);
           burst(p.x, p.y, good);
+          if (s.final) {
+            $('shell').classList.add('breaking');
+            for (const k of [-1, 1]) burst(w * 0.5 + k * $('raven').offsetWidth * 0.21, h * 0.31, true);
+          }
           if (good) s.el.classList.add('destroyed');
         }
         const b = clamp((s.age - 0.226) / 0.36, 0, 1);
@@ -286,10 +378,10 @@ const ShieldFlight = (() => {
     particles = particles.filter((p) => p.age < p.duration);
     pulse = Math.max(0, pulse - dt * 2.2);
     $('impact').style.opacity = low.matches ? 0 : pulse;
-    if (!shots.length && !particles.length && !pulse) ctx.clearRect(0, 0, w, h);
+    if (!boss && !shots.length && !particles.length && !pulse) ctx.clearRect(0, 0, w, h);
   }
   function advance(dt) {
-    time += dt;
+    if (!frozen) time += dt;
     angle += clamp(aim - angle, -dt * 39, dt * 39);
     const frame = Math.round(angle);
     if (frame !== drawn) {
@@ -297,7 +389,20 @@ const ShieldFlight = (() => {
       drawn = frame;
     }
     for (const a of actors) move(a);
-    if (shots.length || particles.length || pulse) paint(dt);
+    world.advance(dt, shots.length > 0);
+    if (boss || shots.length || particles.length || pulse) paint(dt);
   }
-  return { prepare, clear, incoming, advance, shoot, damage, enable, effect };
+  function freeze(value) {
+    frozen = value;
+    world.freeze(value);
+    $('shell').classList.toggle('frozen', value);
+  }
+  function home() {
+    clear();
+    freeze(false);
+    boss = false;
+    $('shell').classList.remove('boss', 'breaking');
+    world.home();
+  }
+  return { prepare, clear, incoming, advance, shoot, damage, enable, effect, freeze, home, pick };
 })();

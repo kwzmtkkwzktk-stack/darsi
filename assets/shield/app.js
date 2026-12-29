@@ -38,7 +38,7 @@
   function syncHome() {
     const battle = mode === 'battle';
     $('details').textContent = battle
-      ? '٣ موجات · ٩ أسئلة · هجومان سريعان'
+      ? '٣ موجات · هجومان سريعان · مواجهة الزعيم'
       : '٩ أسئلة · بدون مؤقّت أو خسارة الدرع';
     $('best').hidden = !battle;
     $('bestValue').textContent = num(game.saved.best[subject.value] || 0);
@@ -119,6 +119,9 @@
         '<p><b>٢. احمِ الدرع.</b> كل خطأ أو انتهاء للوقت يكلّفك جزءًا من الدرع. لديك ٣ أجزاء. كل إجابة صحيحة تساوي ١٠٠ نقطة على الأقل.</p>' +
         '<p><b>٣. استخدم الرادار</b> لاستبعاد جواب. يعود بعد ٣ إجابات صحيحة متتالية أو اعتراض الهجوم كاملًا.</p>' +
         '<p><b>٤. تصدّ للهجوم السريع</b> بلمس ٤ مسيّرات متحرّكة. تحصل على ٢٥ نقطة لكل اعتراض، وتستعيد جزءًا من الدرع إذا اعترضتها كلّها.</p>' +
+        '<p><b>٥. جمّد الوقت.</b> كلّ إجابتين صحيحتين متتاليتين تشحنان قدرة واحدة. اضغط زرّ الساعة الرملية أو حرف F لإيقاف العدّاد وحركة الأهداف ٦ ثوانٍ.</p>' +
+        '<p><b>٦. واجه الزعيم.</b> في الموجة الأخيرة اختر الجواب تحت أحد محرّكاته الثلاثة. تحتاج إلى ثلاث إجابات صحيحة. إذا أخطأت وبقي جزء من درعك ستحصل على سؤال تعويضي.</p>' +
+        '<p>اسحب المجسّم في القائمة لتدويره. استخدم زرّ العرض للتبديل بين المجسّمات والعرض الخفيف في أيّ وقت.</p>' +
         '<p>في التدريب ومراجعة الأخطاء لا يوجد مؤقّت أو هجوم سريع. تتوقّف المعركة عند مغادرة الشاشة.</p>' +
         '<p class="footnote">النتائج للتدريب فقط. تُحفظ أفضل نتيجة وأخطاء المراجعة على هذا المتصفّح.</p>',
       action('dismiss', 'فهمت', 'Check', true)
@@ -142,6 +145,12 @@
     run();
   }
   function hud() {
+    $('bossBar').hidden = !game.boss;
+    shell.dataset.bossLeft = String(3 - game.bossHits);
+    Array.from($('bossBar').querySelectorAll('span')).forEach((el, i) =>
+      el.classList.toggle('down', i < game.bossHits)
+    );
+    $('bossBar').setAttribute('aria-label', 'درع الزعيم ' + num(3 - game.bossHits) + ' من ٣');
     $('healthWrap').hidden = !game.battle;
     $('health').setAttribute('aria-label', 'درع القاعدة ' + num(game.armor) + ' من ٣');
     for (const [i, cell] of [...$('health').children].entries())
@@ -153,7 +162,28 @@
         ? 'مراجعة الأخطاء'
         : 'التدريب';
     $('questionCount').textContent =
-      game.phase === 'raid' ? 'هجوم سريع' : 'سؤال ' + num(game.index + 1) + ' من ' + num(game.deck.length);
+      game.phase === 'raid'
+        ? 'هجوم سريع'
+        : game.boss
+          ? 'إصابات ' + num(game.bossHits) + ' من ٣'
+          : 'سؤال ' + num(game.index + 1) + ' من ' + num(game.deck.length);
+    charge();
+  }
+  function charge() {
+    const btn = $('freeze');
+    const n = Math.ceil(game.frozen);
+    const name = n ? 'متجمّد ' + num(n) + ' ث' : game.charge ? 'تجميد ٦ ث' : 'تجميد الوقت';
+    const active = ['raid', 'question'].includes(game.phase);
+    btn.hidden = !game.battle;
+    btn.disabled = !game.charge || !!n || !active;
+    btn.querySelector('span').textContent = name;
+    btn.title = game.charge ? 'أوقف العدّاد والأهداف ٦ ثوانٍ' : 'تُشحن بعد إجابتين صحيحتين متتاليتين';
+    scene.freeze(!!n);
+  }
+  function freeze() {
+    if (!game.useCharge()) return;
+    charge();
+    scene.effect('ready');
   }
   function clock() {
     $('life').hidden = !game.battle;
@@ -178,7 +208,6 @@
   function home() {
     close();
     cancel();
-    scene.clear();
     game.phase = 'home';
     game.paused = false;
     $('lobby').hidden = false;
@@ -192,6 +221,7 @@
     shell.dataset.scene = 'home';
     shell.dataset.wave = 0;
     shell.classList.remove('raid');
+    scene.home();
     syncHome();
     window.scrollTo(0, 0);
   }
@@ -220,14 +250,17 @@
     $('topic').textContent =
       subjects[game.topic.subject] + (game.battle ? ' · ' + waveNames[game.wave] : '');
     $('question').textContent = game.topic.ask;
-    $('tip').textContent =
-      game.streak >= 2 ? 'سلسلة صحيحة × ' + num(game.streak) : 'اضغط المسيّرة ذات الإجابة الصحيحة';
+    $('tip').textContent = game.boss
+      ? 'اختر المحرّك الذي يحمل الجواب الصحيح'
+      : game.streak >= 2
+        ? 'سلسلة صحيحة × ' + num(game.streak)
+        : 'اضغط المسيّرة ذات الإجابة الصحيحة';
     $('radar').hidden = false;
     $('radar').disabled = !game.radar;
     $('radar').querySelector('span').textContent = game.radar ? 'استبعاد جواب' : 'الرادار يُشحن';
     hud();
     clock();
-    scene.prepare(game.options);
+    scene.prepare(game.options, game.boss, game.bossHits);
     $('question').focus({ preventScroll: true });
     run();
   }
@@ -235,6 +268,7 @@
     if (!game.hideOne()) return;
     const el = fleet.children[game.hiddenIndex];
     el.classList.add('omit');
+    ShieldWorld.refresh();
     el.disabled = true;
     scene.effect('lock');
     $('radar').disabled = true;
@@ -265,7 +299,7 @@
       : result.picked === null
         ? 'انتهى الوقت'
         : 'الهدف غير صحيح';
-    after(0.83, feedback);
+    after(game.boss && game.bossHits === 3 ? 1.14 : 0.83, feedback);
   }
   function answer(i) {
     if (game.answer(i)) reveal();
@@ -293,11 +327,17 @@
     let note = ok
       ? 'حصلت على ' + num(earned) + ' نقطة'
       : (game.battle ? 'فقدت جزءًا من الدرع · ' : '') + 'أُضيف السؤال لمراجعة الأخطاء';
+    if (game.boss) {
+      if (ok) note += game.bossHits === 3 ? ' · سقط الزعيم!' : ' · إصابة ' + num(game.bossHits) + ' من ٣';
+      else if (game.armor) note += ' · لديك سؤال تعويضي';
+    }
     const next = lastQ
       ? 'عرض النتيجة'
-      : game.battle && (game.index + 1) % 3 === 0
-        ? 'استعدّ للهجوم'
-        : 'السؤال التالي';
+      : game.boss && !ok
+        ? 'سؤال التعويض'
+        : game.battle && !game.boss && (game.index + 1) % 3 === 0
+          ? 'استعدّ للهجوم'
+          : 'السؤال التالي';
     const save = context.id
       ? '<button type="button" data-do="card" class="save">' +
         icon('BookmarkPlus', 17) +
@@ -404,6 +444,9 @@
         chip('نقاط الهجوم', num(game.hits * 25), 'right') +
         chip('الدرع', num(game.armor) + ' من ٣') +
         '</div>' +
+        (game.wave === 1
+          ? '<h3>الزعيم يقترب!</h3><p>اضغط المحرّك فوق الإجابة الصحيحة. ثلاث إصابات تسقط الزعيم. أيّ خطأ يكلّفك جزءًا من درعك.</p>'
+          : '') +
         '<p>' +
         (full ? 'شُحن الرادار وصدَدتَ كلّ المسيّرات.' : 'احتفظت بدرعك. استعدّ للموجة التالية.') +
         '</p>',
@@ -476,7 +519,9 @@
     const dt = Math.min(elapsed, 0.1);
     if (game.phase === 'question' || game.phase === 'raid') {
       const phase = game.phase;
+      const active = Math.ceil(game.frozen);
       game.tick(elapsed);
+      if (active !== Math.ceil(game.frozen)) charge();
       clock();
       if (phase === 'question' && game.phase === 'feedback') reveal();
       else if (phase === 'raid' && game.phase === 'secured') {
@@ -536,6 +581,11 @@
       pause();
       return;
     }
+    if (e.code === 'KeyF') {
+      e.preventDefault();
+      freeze();
+      return;
+    }
     const key = Number(e.key.replace(/[١٢٣]/g, (c) => '١٢٣'.indexOf(c) + 1));
     if (ids.includes(key - 1) && game.phase === 'question') {
       e.preventDefault();
@@ -579,8 +629,9 @@
   $('start').onclick = () => start(mode);
   $('review').onclick = () => start('review');
   $('radar').onclick = assist;
+  $('freeze').onclick = freeze;
   fleet.onclick = (e) => {
-    const btn = e.target.closest('.target');
+    const btn = scene.pick(e);
     if (!btn || btn.disabled) return;
     if (game.phase === 'question') answer(Number(btn.dataset.index));
     else if (game.phase === 'raid') strike(btn);

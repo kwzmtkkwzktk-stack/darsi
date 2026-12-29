@@ -1317,3 +1317,379 @@ select {
     transition: none !important;
   }
 }
+
+/* The same canvas moves between the hangar and the battle. */
+#world,
+#display {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+#display {
+  z-index: 1;
+  isolation: isolate;
+}
+#display #world {
+  touch-action: none;
+  cursor: grab;
+  border-radius: 15px;
+}
+#display #world:active {
+  cursor: grabbing;
+}
+#air #world {
+  pointer-events: none;
+}
+.webgl :is(.falcon, .escort, .airship, #gun, #raven) {
+  visibility: hidden;
+}
+#hangar {
+  position: absolute;
+  bottom: 1.5%;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 24px;
+  border: 1px solid #eef6f540;
+  background: #061821d9;
+  padding: 3px;
+  line-height: 1.5;
+  text-align: center;
+}
+#hangar button {
+  min-width: 41px;
+  min-height: 41px;
+  background: #ffffff0c;
+  border-radius: 50%;
+}
+#hangar button:hover {
+  background: #a9ece622;
+}
+#hangar b {
+  font-size: 13px;
+  color: var(--gold);
+  display: block;
+}
+#hangar small {
+  font-size: 10.5px;
+  color: var(--pale);
+  display: block;
+}
+#quality {
+  gap: 6px;
+  padding: 0 11px;
+  font-size: 12px;
+  min-width: 59px;
+}
+#quality[aria-pressed='true'] {
+  color: var(--ice);
+  background: #102d39;
+  border-color: #96ece47a;
+}
+#status3d {
+  position: fixed;
+  bottom: 6vh;
+  z-index: 8;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #e4fffe;
+  background: #0b2736f5;
+  max-width: 86vw;
+  padding: 9px 18px;
+  border-radius: 22px;
+  box-shadow: 0 4px 15px #04182060;
+  width: max-content;
+  text-align: center;
+  font-size: 13px;
+  pointer-events: none;
+}
+#freeze {
+  background: #0c2b37;
+  border: 1px solid #99f2eb94;
+  min-height: 43px;
+  padding: 5px 15px;
+  color: var(--ice);
+  font-size: 13px;
+  border-radius: 14px;
+  gap: 7px;
+}
+#freeze:disabled {
+  opacity: 0.78;
+  color: #ccd4db;
+  border-color: var(--line);
+}
+.frozen #freeze,
+#freeze:not(:disabled) {
+  color: #d2fcff;
+  background: linear-gradient(120deg, #125160, #063c5a);
+  box-shadow: 0 0 19px #2be3ff2a;
+  border-color: #6ef8ff;
+  opacity: 1;
+}
+.frozen #order {
+  border-color: #7eecff;
+  box-shadow: 0 0 18px #57f2ff60;
+}
+.frozen #order #life b {
+  background: #64ffff;
+}
+.frozen #clock {
+  color: var(--ice);
+}
+#tip {
+  margin-inline-end: auto;
+}
+#bossBar {
+  position: absolute;
+  display: flex;
+  direction: rtl;
+  align-items: center;
+  gap: 6px;
+  left: 50%;
+  top: 1%;
+  transform: translateX(-50%);
+  padding: 6px 14px;
+  background: #210f16ca;
+  border: 1px solid #ff897670;
+  border-radius: 25px;
+  color: #fff1df;
+  font-size: 12px;
+  z-index: 1;
+  pointer-events: none;
+  white-space: nowrap;
+}
+#bossBar span {
+  width: 28px;
+  height: 8px;
+  border-radius: 2px;
+  background: #ff745e;
+  transform: skewX(-14deg);
+}
+#bossBar span.down {
+  background: #69403b;
+}
+#raven {
+  display: none;
+  position: absolute;
+  top: 32%;
+  left: 50%;
+  width: min(100%, 97vh, 900px);
+  aspect-ratio: 1100/468;
+  transform: translate(-50%, -50%);
+  background: url(raven.webp) center/contain no-repeat;
+  pointer-events: none;
+}
+.boss #raven {
+  display: block;
+}
+.boss.breaking #raven {
+  opacity: 0;
+  transition: opacity 0.22s;
+}
+.boss .target {
+  width: min(27%, 28vh, 226px);
+  max-width: none;
+  top: calc(32% + min(6vw, 5vh));
+  height: auto;
+  gap: 5px;
+}
+.boss .target[data-index='0'] {
+  left: calc(50% + min(29%, 30vh, 248px));
+}
+.boss .target[data-index='1'] {
+  left: 50%;
+}
+.boss .target[data-index='2'] {
+  left: calc(50% - min(29%, 30vh, 248px));
+}
+.boss .target .airship {
+  background: none;
+  width: 100%;
+  height: min(20vh, 19vw);
+  visibility: visible;
+}
+.boss .airship:after {
+  display: none;
+}
+.boss .target .label {
+  min-width: 95%;
+  margin: 0;
+  font-size: clamp(12px, 1.55vw, 17px);
+  padding-inline: 6px;
+  gap: 5px;
+}
+.boss .target:not(:disabled):hover .label {
+  box-shadow: 0 0 18px #ffba59aa;
+}
+@media (max-width: 740px) {
+  .signature {
+    display: none;
+  }
+  #quality {
+    height: 40px;
+    gap: 3px;
+    min-width: 53px;
+    padding-inline: 8px;
+  }
+  #hangar {
+    bottom: 0;
+    gap: 4px;
+    padding: 2px;
+  }
+  #hangar button {
+    min-width: 37px;
+    min-height: 37px;
+  }
+  #hangar b {
+    font-size: 11px;
+  }
+  #hangar small {
+    font-size: 9px;
+  }
+  #display {
+    height: 94%;
+    top: -5%;
+  }
+  #freeze,
+  #radar {
+    font-size: 11px;
+    padding-inline: 8px;
+    gap: 4px;
+  }
+  #consoleBar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px 9px;
+    text-align: center;
+  }
+  #tip {
+    grid-column: 1/-1;
+    margin: 0;
+    font-size: 11.5px;
+  }
+  #radar:only-child,
+  #freeze[hidden] + #radar,
+  .raid #freeze {
+    grid-column: 1/-1;
+    min-width: 145px;
+    justify-self: center;
+  }
+  .boss .target .label {
+    font-size: clamp(11px, 3.15vw, 14px);
+    min-height: 48px;
+  }
+  .boss .target {
+    width: 32%;
+    top: calc(32% + 7vh);
+  }
+  .boss .target[data-index='0'] {
+    left: 83%;
+  }
+  .boss .target[data-index='2'] {
+    left: 17%;
+  }
+  .boss .target .airship {
+    height: clamp(67px, 14vh, 135px);
+  }
+  .boss .target .label {
+    margin-top: 0;
+    padding-inline: 3px;
+  }
+}
+@media (max-height: 700px) and (orientation: portrait) {
+  .webgl #poster {
+    height: 21svh;
+  }
+  #hangar {
+    bottom: -6px;
+  }
+  #display {
+    height: 87%;
+    top: -2%;
+  }
+  #consoleBar {
+    gap: 3px;
+    padding-top: 3px;
+  }
+  #radar,
+  #freeze {
+    min-height: 37px;
+  }
+}
+@media (orientation: landscape) and (max-height: 550px) {
+  .signature,
+  #quality i {
+    display: none;
+  }
+  #quality {
+    min-width: 40px;
+  }
+  #consoleBar {
+    display: flex;
+    gap: 7px;
+    min-height: 37px;
+  }
+  #tip {
+    font-size: 10px;
+    margin-inline-end: auto;
+  }
+  #radar,
+  #freeze {
+    min-height: 34px;
+    font-size: 10.5px;
+    padding-inline: 8px;
+  }
+  #hangar {
+    bottom: 0;
+  }
+  #hangar small {
+    display: none;
+  }
+  #bossBar {
+    top: 0%;
+    font-size: 10px;
+    padding: 1px 8px;
+  }
+  #bossBar span {
+    width: 18px;
+    height: 5px;
+  }
+  .boss .target {
+    top: 45%;
+    width: 24%;
+    max-width: 245px;
+  }
+  .boss .target .airship {
+    height: 18vh;
+  }
+  .boss .target .label {
+    min-height: 30px;
+    margin: 0;
+    font-size: 11px;
+  }
+  .boss .target[data-index='0'] {
+    left: calc(50% + min(27%, 258px));
+  }
+  .boss .target[data-index='2'] {
+    left: calc(50% - min(27%, 258px));
+  }
+}
+@media (min-width: 741px) and (max-height: 670px) {
+  .boss .label kbd {
+    display: none;
+  }
+  .boss .target .label {
+    font-size: 12px;
+    overflow-wrap: anywhere;
+  }
+}
+@media (max-height: 700px) {
+  #bossBar {
+    top: 1%;
+    padding-block: 2px;
+    font-size: 10px;
+  }
+}

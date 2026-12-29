@@ -4,16 +4,18 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <meta name="theme-color" content="#07171d" />
-    <title>درع المختبر | لعبة ابن الهيثم</title>
+    <title>درع المختبر 3D | لعبة ابن الهيثم</title>
     <link rel="icon" href="assets/mark.svg" />
     <link rel="stylesheet" href="assets/base.css" />
-    <link rel="stylesheet" href="assets/shield/shield.css?v=1" />
+    <link rel="stylesheet" href="assets/shield/shield.css?v=2" />
     <script src="assets/icons.js?v=10"></script>
     <script src="assets/shared.js"></script>
     <script defer src="assets/shield/bank.js?v=1"></script>
-    <script defer src="assets/shield/engine.js?v=1"></script>
-    <script defer src="assets/shield/flight.js?v=1"></script>
-    <script defer src="assets/shield/app.js?v=1"></script>
+    <script defer src="assets/shield/engine.js?v=2"></script>
+    <script defer src="assets/shield/render.js?v=2"></script>
+    <script defer src="assets/shield/world.js?v=2"></script>
+    <script defer src="assets/shield/flight.js?v=2"></script>
+    <script defer src="assets/shield/app.js?v=2"></script>
   </head>
   <body>
     <div id="shell" data-scene="home" data-wave="0">
@@ -23,6 +25,14 @@
         <a id="return" href="./"><i data-icon="ArrowRight"></i><span>المنصّة</span></a>
         <div class="signature"><img alt="" src="assets/mark.svg" height="30" width="30" />ابن الهيثم</div>
         <div class="utility">
+          <button
+            id="quality"
+            aria-label="العرض ثلاثي الأبعاد"
+            aria-pressed="false"
+            title="تبديل جودة العرض"
+          >
+            <i data-icon="Boxes" data-size="17"></i><span>3D</span>
+          </button>
           <button id="sound" type="button" aria-label="المؤثرات الصوتية" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M3 9h4l5-4v14l-5-4H3z" />
@@ -39,16 +49,34 @@
         </div>
       </header>
       <main id="lobby">
-        <div id="poster" aria-hidden="true">
-          <div class="ring"></div>
+        <div id="poster">
+          <div class="ring" aria-hidden="true"></div>
           <img src="assets/shield/falcon.webp" alt="" class="falcon" fetchpriority="high" />
           <div class="escort e1"></div>
           <div class="escort e2"></div>
-          <div class="tagline" dir="ltr">IH&nbsp; / &nbsp;01 &nbsp; <b></b> &nbsp; AIR DEFENSE</div>
+          <div id="display" aria-label="معاينة مجسّمات اللعبة">
+            <canvas
+              id="world"
+              aria-label="مجسّم تفاعلي، اسحب للتدوير أو استخدم الأسهم"
+              tabindex="0"
+            ></canvas>
+          </div>
+          <div id="hangar" hidden>
+            <button id="prevModel" aria-label="المجسّم السابق">
+              <i data-icon="ChevronRight" data-size="17"></i>
+            </button>
+            <span
+              ><b id="modelName" aria-live="polite">مسيّرة الاستطلاع</b
+              ><small>اسحب لتدوير المجسّم</small></span
+            >
+            <button id="nextModel" aria-label="المجسّم التالي">
+              <i data-icon="ChevronLeft" data-size="17"></i>
+            </button>
+          </div>
         </div>
         <section class="setup">
           <div class="headline">
-            <div class="eyebrow"><i></i> معركة جوّية <em></em> مهمّة دراسية</div>
+            <div class="eyebrow"><i></i> الدفاع الجوّي <em></em> مواجهة الزعيم</div>
             <h1>درع <span>المختبر</span></h1>
             <p>احمِ قاعدة الأبحاث. اضغط على المسيّرة التي تحمل الإجابة الصحيحة لإسقاطها.</p>
           </div>
@@ -73,7 +101,7 @@
                 <i data-icon="GraduationCap"></i>تدريب بلا وقت
               </button>
             </div>
-            <p id="details">٣ موجات · ٩ أسئلة · هجومان سريعان</p>
+            <p id="details">٣ موجات · هجومان سريعان · مواجهة الزعيم</p>
             <button id="start" type="button" class="gold">
               <i data-icon="Play" data-size="20"></i><span>ابدأ المعركة</span
               ><i data-icon="ChevronLeft" data-size="21"></i>
@@ -103,16 +131,22 @@
         </section>
         <section id="air" aria-label="اختر الهدف">
           <div class="corners" aria-hidden="true"></div>
+          <div id="raven" aria-hidden="true"></div>
+          <div id="bossBar" hidden><b>درع الزعيم</b><span></span><span></span><span></span></div>
           <div id="gun" aria-hidden="true"></div>
           <div id="fleet" role="group" aria-labelledby="question"></div>
           <canvas id="effects" aria-hidden="true"></canvas>
         </section>
         <div id="consoleBar">
           <span id="tip"></span>
+          <button id="freeze" type="button" disabled>
+            <i data-icon="Hourglass" data-size="17"></i><span>تجميد الوقت</span>
+          </button>
           <button id="radar" type="button"><i data-icon="ScanLine"></i><span>استبعاد جواب</span></button>
         </div>
       </main>
       <div class="vignette" id="impact" aria-hidden="true"></div>
+      <div id="status3d" hidden role="status"></div>
       <dialog id="panel" aria-labelledby="panelTitle"></dialog>
       <noscript>فعّل جافاسكريبت لتشغيل اللعبة.</noscript>
     </div>

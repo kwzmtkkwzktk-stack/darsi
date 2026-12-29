@@ -1,7 +1,7 @@
 'use strict';
 const ShieldGame = ((bank) => {
   const byId = new Map(bank.questions.map((q) => [q.id, q]));
-  const waveNames = ['الاستطلاع', 'الحصار', 'الهجوم الأخير'];
+  const waveNames = ['الاستطلاع', 'الحصار', 'مواجهة الزعيم'];
   const perWave = 3;
   function shuffle(list, random) {
     const items = list.slice();
@@ -66,6 +66,9 @@ const ShieldGame = ((bank) => {
         score: 0,
         log: [],
         hits: 0,
+        bossHits: 0,
+        charge: false,
+        frozen: 0,
         radar: true,
         boost: false,
         hiddenIndex: -1,
@@ -82,12 +85,29 @@ const ShieldGame = ((bank) => {
       return this.deck[this.index];
     }
     get wave() {
-      return Math.floor(this.index / perWave);
+      return Math.min(2, Math.floor(this.index / perWave));
+    }
+    get boss() {
+      return this.battle && this.wave === 2;
+    }
+    useCharge() {
+      if (
+        !this.battle ||
+        this.paused ||
+        !this.charge ||
+        this.frozen ||
+        !['question', 'raid'].includes(this.phase)
+      )
+        return false;
+      this.charge = false;
+      this.frozen = 6;
+      return true;
     }
     get correct() {
       return this.log.filter((a) => a.ok).length;
     }
     ask() {
+      this.frozen = 0;
       this.options = shuffle(this.topic.options, this.random);
       this.right = this.options.indexOf(this.topic.answer);
       this.hiddenIndex = -1;
@@ -115,14 +135,24 @@ const ShieldGame = ((bank) => {
         return false;
       const q = this.topic,
         ok = i === this.right;
+      this.frozen = 0;
       this.streak = ok ? this.streak + 1 : 0;
       const earned = ok ? 100 + Math.min(4, this.streak - 1) * 15 : 0;
       if (ok) {
         this.score += earned;
+        if (this.boss) this.bossHits++;
+        if (this.battle && this.streak % 2 === 0) this.charge = true;
         this.saved.wrong = this.saved.wrong.filter((id) => id !== q.id);
         if (this.streak % 3 === 0) this.radar = true;
       } else {
         if (this.battle) this.armor--;
+        // A missed reactor costs armour. Keep three correct hits attainable with fresh questions.
+        if (this.boss && this.armor) {
+          const choices = bank.questions.filter(
+            (item) => (this.subject === 'mix' || item.subject === this.subject) && !this.deck.includes(item)
+          );
+          this.deck.push(choices[Math.floor(this.random() * choices.length)]);
+        }
         if (!this.saved.wrong.includes(q.id)) this.saved.wrong.push(q.id);
       }
       this.log.push({ q, ok, picked: i === -1 ? null : this.options[i], index: i, earned });
@@ -135,7 +165,7 @@ const ShieldGame = ((bank) => {
         this.finish();
         return;
       }
-      if (this.battle && (this.index + 1) % perWave === 0) {
+      if (this.battle && !this.boss && (this.index + 1) % perWave === 0) {
         this.phase = 'intermission';
         this.boost = this.log.slice(-3).filter((entry) => entry.ok).length >= 2;
         return;
@@ -157,6 +187,7 @@ const ShieldGame = ((bank) => {
       return true;
     }
     endRaid() {
+      this.frozen = 0;
       if (this.hits === 4) {
         this.armor = Math.min(3, this.armor + 1);
         this.radar = true;
@@ -177,7 +208,9 @@ const ShieldGame = ((bank) => {
         dt <= 0
       )
         return;
-      this.remaining = Math.max(0, this.remaining - dt);
+      const used = Math.min(dt, this.frozen);
+      this.frozen -= used;
+      this.remaining = Math.max(0, this.remaining - (dt - used));
       if (this.remaining === 0) {
         if (this.phase === 'question') this.answer(-1);
         else this.endRaid();
@@ -185,7 +218,8 @@ const ShieldGame = ((bank) => {
     }
     finish() {
       this.phase = 'end';
-      this.win = this.armor > 0 && this.log.length === this.deck.length;
+      this.win =
+        this.armor > 0 && this.log.length === this.deck.length && (!this.battle || this.bossHits === 3);
       if (this.battle && this.score > this.saved.best[this.subject]) {
         this.saved.best[this.subject] = this.score;
         this.record = true;
