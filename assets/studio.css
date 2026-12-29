@@ -492,6 +492,22 @@
   color: #dbffe9;
   border-color: #a3fabe90;
 }
+.day-copy .day-actions [data-act='hand'] {
+  grid-column: 1 / -1;
+  background: linear-gradient(120deg, #193a60, #103653);
+  color: #b7fbef;
+  border-color: #86f6e090;
+}
+.day-actions [data-act='hand'] span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-inline-start: 12px;
+  margin-inline-start: 5px;
+  border-inline-start: 1px solid #a0ecfa52;
+  font-size: 11px;
+  color: #d4ebfa;
+}
 @media (max-width: 355px) {
   .day-copy .day-actions .btn {
     font-size: 10px;

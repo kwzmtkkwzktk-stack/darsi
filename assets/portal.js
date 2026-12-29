@@ -63,6 +63,7 @@ function hero() {
     <button class="btn" data-act="watchIntro">${icon('CirclePlay', 19)} فيلم القسم</button>
     <button class="btn" data-act="molecules">${icon('Atom', 19)} مختبر الجزيئات</button>
     <button class="btn" data-act="biology">${icon('Microscope', 19)} مختبر الأحياء</button>
+    <button class="btn" data-act="hand">${icon('Hand', 19)} اليد <span>${icon('Camera', 16)} تتبّع بالكاميرا</span></button>
   </div></div></section>`;
 }
 function homeScreen() {
@@ -114,6 +115,7 @@ function moreScreen() {
     'timer',
     'molecules',
     'biology',
+    'hand',
     'watchIntro',
     'profile',
   ];
@@ -310,7 +312,10 @@ async function searchNow(value) {
     if (norm('الإعلانات اخبار').includes(q))
       matches.push(resultRow('news', '', 'الإعلانات', 'مجتمع القسم', 'Megaphone'));
     for (const [name, [label, symbol]] of Object.entries(studyLabels)) {
-      const words = name === 'biology' ? ' الخلية خلايا النباتية الحيوانية البصل البلاستيدة الميتوكوندريا' : '';
+      const words = {
+        biology: ' الخلية خلايا النباتية الحيوانية البصل البلاستيدة الميتوكوندريا',
+        hand: ' الكاميرا تشريح العظام العضلات الأعصاب الأوتار الأصابع الكف',
+      }[name] || '';
       if (norm(label + words).includes(q)) matches.push(resultRow(name, '', label, 'أدوات القسم', symbol, 'lilac'));
     }
     if (norm('المساعد الدراسي').includes(q))

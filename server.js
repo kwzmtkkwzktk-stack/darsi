@@ -30,11 +30,23 @@ const biologyFilmDir = path.join(__dirname, 'assets', 'bio');
 app.get('/download/microscope.mp4', (_req, res) => {
   res.download(path.join(biologyFilmDir, 'microscope.mp4'), 'Microscope-Arabic-720p.mp4');
 });
+// Only load the hand tracker on demand. Ship one compressed runtime per browser.
+for (const variant of ['vision_wasm_internal', 'vision_wasm_nosimd_internal']) {
+  app.get('/assets/hand/vendor/' + variant + '.wasm', (_req, res) => {
+    res.set('Content-Encoding', 'gzip');
+    res.set('Content-Type', 'application/wasm');
+    res.set('Cache-Control', 'public, max-age=604800, no-transform');
+    res.sendFile(path.join(__dirname, 'assets', 'hand', 'vendor', variant + '.wasm.gz'));
+  });
+}
 app.use(
   '/assets',
   express.static(path.join(__dirname, 'assets'), {
     index: false,
     setHeaders(res, file) {
+      if (path.dirname(file) === path.join(__dirname, 'assets', 'hand', 'vendor')) {
+        res.setHeader('Cache-Control', 'public, max-age=604800');
+      }
       // Public teaching media can also be fetched directly if the branded proxy drops ranges.
       if (publicFilmFiles.has(path.basename(file)) ||
           (path.dirname(file) === biologyFilmDir && file.endsWith('.mp4'))) {
@@ -47,6 +59,7 @@ app.use(
 for (const page of [
   'index',
   'biology',
+  'hand',
   'ibn_alhaytham_student_portal',
   'admin-booklets',
   'admin-requests',

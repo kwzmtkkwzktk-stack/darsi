@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#071922" />
+    <title>اليد | مختبر الأحياء · ابن الهيثم</title>
+    <link rel="icon" href="assets/mark.svg" />
+    <link rel="stylesheet" href="assets/base.css" />
+    <link rel="stylesheet" href="assets/hand/hand.css" />
+    <script src="assets/icons.js?v=10"></script>
+    <script src="assets/shared.js"></script>
+    <script defer src="assets/hand/anatomy.js"></script>
+    <script defer src="assets/hand/tracker.js"></script>
+    <script defer src="assets/hand/hand.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <a class="identity" href="./" aria-label="منصة ابن الهيثم">
+          <img src="assets/mark.svg" width="42" height="42" alt="" />
+          <span>ابن الهيثم<small>جامعة بغداد</small></span>
+        </a>
+        <nav>
+          <a href="biology"><i data-icon="Microscope"></i> مختبر الأحياء</a>
+          <a href="./" aria-label="المنصة"><i data-icon="House"></i></a>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap">
+      <section class="intro">
+        <div>
+          <h1>اليد</h1>
+          <p>حرّك أصابعك لترى رسمًا تشريحيًا يتبع حركة يدك.</p>
+        </div>
+        <span class="privacy"><i data-icon="ShieldCheck" data-size="18"></i> التتبّع على جهازك فقط</span>
+      </section>
+      <div class="workspace">
+        <section id="viewer" aria-label="معاينة اليد" data-mode="demo">
+          <div id="stage">
+            <div class="grid"></div>
+            <video
+              id="camera"
+              hidden
+              muted
+              playsinline
+              autoplay
+              aria-label="صورة الكاميرا المباشرة"
+            ></video>
+            <canvas id="drawing" role="img" aria-label="رسم تشريحي مبسّط لليد"></canvas>
+            <div class="readout">
+              <span id="state" role="status"><b></b><span id="stateText">نموذج تفاعلي</span></span>
+              <div class="controls">
+                <button type="button" id="flip" aria-label="تبديل الكاميرا" title="تبديل الكاميرا" hidden>
+                  <i data-icon="SwitchCamera"></i>
+                </button>
+                <button
+                  type="button"
+                  id="expand"
+                  aria-label="تكبير العرض"
+                  title="تكبير العرض"
+                  aria-pressed="false"
+                >
+                  <i data-icon="Expand"></i>
+                </button>
+              </div>
+            </div>
+            <div id="guides" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+            <div id="prompt" hidden><i data-icon="Hand" data-size="18"></i> <span id="tip"></span></div>
+            <div id="example">
+              <button type="button" id="animate" aria-label="إيقاف حركة النموذج">
+                <i data-icon="Pause" data-size="16"></i>
+              </button>
+              <label for="flex">ثني الأصابع</label>
+              <input
+                type="range"
+                id="flex"
+                min="0"
+                max="100"
+                value="0"
+                dir="ltr"
+                aria-label="ثني أصابع النموذج"
+              />
+            </div>
+          </div>
+          <div class="focus-actions">
+            <button class="primary" id="focusCamera" type="button"></button>
+          </div>
+        </section>
+        <section class="desk" aria-label="التحكم في تشريح اليد">
+          <div class="action">
+            <button id="begin" type="button" class="primary">
+              <i data-icon="Camera"></i> تشغيل الكاميرا
+            </button>
+            <p id="instruction">وجّه باطن يد واحدة نحو الكاميرا وأظهر أطراف الأصابع والمعصم.</p>
+            <div role="alert" id="error" hidden></div>
+          </div>
+          <div class="layers">
+            <div class="sectionHead">
+              <h2>طبقات اليد</h2>
+              <button id="reset" type="button" aria-label="إعادة ضبط الطبقات">
+                <i data-icon="RotateCcw" data-size="15"></i> إعادة ضبط
+              </button>
+            </div>
+            <div class="choices" role="group" aria-label="إظهار الطبقات أو إخفاؤها">
+              <button data-layer="bones" aria-pressed="true" type="button">
+                <i data-icon="Bone"></i>
+                <span>العظام<small>الرُّسغ والمشط وسلاميات الأصابع</small></span>
+                <b data-icon="Check" data-size="15"></b>
+              </button>
+              <button data-layer="muscles" aria-pressed="true" type="button">
+                <i data-icon="BicepsFlexed"></i>
+                <span>العضلات<small>عضلات الكفّ وأوتار ثني الأصابع</small></span>
+                <b data-icon="Check" data-size="15"></b>
+              </button>
+              <button data-layer="nerves" aria-pressed="true" type="button">
+                <i data-icon="Waypoints"></i>
+                <span>الأعصاب<small>فروع العصب المتوسّط والعصب الزّندي</small></span>
+                <b data-icon="Check" data-size="15"></b>
+              </button>
+            </div>
+            <label class="opacity" for="opacity"
+              ><i data-icon="Layers" data-size="17"></i> وضوح الرسم
+              <input id="opacity" type="range" dir="ltr" min="15" max="100" value="92" />
+              <output id="amount" for="opacity" dir="ltr">92%</output></label
+            >
+          </div>
+          <div class="noticeBox">
+            <i data-icon="Info" data-size="18"></i>
+            <p>
+              هذا رسم تعليمي تقريبي. الكاميرا لا تكشف ما تحت الجلد. تُعالج الصور على جهازك من دون تسجيلها أو
+              إرسالها.
+            </p>
+          </div>
+        </section>
+      </div>
+      <noscript>فعّل جافاسكريبت لعرض النموذج وتشغيل الكاميرا.</noscript>
+    </main>
+  </body>
+</html>

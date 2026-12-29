@@ -6,6 +6,7 @@ const studyLabels = {
   watchIntro: ['فيلم القسم', 'CirclePlay'],
   molecules: ['مختبر الجزيئات', 'Atom'],
   biology: ['مختبر الأحياء', 'Microscope'],
+  hand: ['اليد · تتبّع بالكاميرا', 'Hand'],
 };
 function studyTools() {
   const open = tasks().filter((row) => !row.done).length;
@@ -193,6 +194,9 @@ function showClock() {
 }
 async function studyAction(act, id) {
   switch (act) {
+    case 'hand':
+      closeModal();
+      return location.assign('hand?camera=1');
     case 'biology':
       closeModal();
       return location.assign('biology');
