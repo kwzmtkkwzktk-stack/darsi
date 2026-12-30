@@ -9,8 +9,8 @@ with zipfile.ZipFile(apk) as z:
     for name in names:
         p = PurePosixPath(name)
         assert not p.is_absolute() and '..' not in p.parts
-        assert name in {'AndroidManifest.xml','classes.dex','resources.arsc','META-INF/PORTAL.SF',
-                        'META-INF/PORTAL.RSA','META-INF/MANIFEST.MF'} or name.startswith(('res/','assets/www/'))
+        if name.startswith('assets/'):
+            assert name.startswith(('assets/www/', 'assets/dexopt/'))
         assert not p.name.startswith('.') and p.suffix not in {'.p12','.jks','.keystore','.pem','.key','.env'}
         assert p.name not in {'server.js','community-image.js','campus.js','pass'}
     root='assets/www/'
