@@ -27,6 +27,7 @@ public final class CampusActivity extends Activity {
     private PermissionRequest camera;
     private String exportFile, pendingPage="";
     private boolean live;
+    private final GoogleLogin signIn = new GoogleLogin();
     private Button website;
     private int dp(int x){return (int)(x*getResources().getDisplayMetrics().density+0.5f);}
     private void say(String message){ Toast.makeText(this,message,Toast.LENGTH_LONG).show(); }
@@ -100,7 +101,7 @@ public final class CampusActivity extends Activity {
             }
         }
         frame.removeView(w);
-        if(w==online){
+        if(w==online){signIn.cancel();
             online=null; live=false;bar.setVisibility(View.GONE);loading.setVisibility(View.GONE);
         }else local=null;
         w.destroy();
@@ -132,6 +133,7 @@ public final class CampusActivity extends Activity {
         s.setGeolocationEnabled(false);
         s.setCacheMode(remote?WebSettings.LOAD_DEFAULT:WebSettings.LOAD_NO_CACHE);
         CookieManager.getInstance().setAcceptThirdPartyCookies(web,false);
+        if(remote)signIn.attach(this,web);
         web.setWebViewClient(new PageClient(remote));
         web.setWebChromeClient(new Chrome(remote));
         web.setDownloadListener((url,agent,disposition,type,len)->{
@@ -171,7 +173,7 @@ public final class CampusActivity extends Activity {
         if(!live)return;
         cancelPermission();
         if(fullScreen!=null)hideFull();
-        online.stopLoading();online.onPause();online.setVisibility(View.GONE);
+        signIn.cancel();online.stopLoading();online.onPause();online.setVisibility(View.GONE);
         frame.removeView(online);online.destroy();online=null;
         live=false;bar.setVisibility(View.GONE);loading.setVisibility(View.GONE);
         if(local!=null){local.setVisibility(View.VISIBLE);local.onResume();}
@@ -217,6 +219,7 @@ public final class CampusActivity extends Activity {
             return true;
         }
         @Override public void onPageStarted(WebView w,String url,Bitmap icon){
+            if(remote)signIn.cancel();
             if(camera!=null && w==current())cancelPermission();
         }
         @Override public void onPageFinished(WebView w,String url) {
@@ -224,6 +227,7 @@ public final class CampusActivity extends Activity {
                 Uri uri=Uri.parse(url);
                 if(!LocalAssets.at(uri,LocalAssets.LIVE))return;
                 loading.setVisibility(View.GONE);
+                if("/index.html".equals(uri.getPath()) || "/".equals(uri.getPath()))signIn.show(w);
                 if("/ibn_alhaytham_student_portal.html".equals(uri.getPath())&&!pendingPage.isEmpty()){
                     String section=pendingPage;pendingPage="";
                     w.evaluateJavascript("sessionStorage.setItem('ih.intro.7','1');location.replace('#"+section+"')",null);
@@ -356,7 +360,7 @@ public final class CampusActivity extends Activity {
         if(chooser!=null)chooser.onReceiveValue(null);
         if(fullScreen!=null)hideFull();
         if(frame!=null)frame.removeAllViews();
-        if(online!=null)online.destroy();
+        signIn.cancel();if(online!=null)online.destroy();
         if(local!=null)local.destroy();
         super.onDestroy();
     }
