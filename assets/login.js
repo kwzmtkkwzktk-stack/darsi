@@ -71,6 +71,12 @@ $('authForm').onsubmit = async (e) => {
   }
 };
 async function configureGoogle() {
+  if (window.CampusGoogle) return;
+  if (/; wv\)/i.test(navigator.userAgent)) {
+    $('googleWrap').hidden = false;
+    $('googleStatus').textContent = 'استخدم البريد داخل هذه النسخة، أو افتح المنصة في Chrome لتسجيل Google في المتصفح.';
+    return;
+  }
   const cfg = await api('/auth/google/config');
   if (!cfg.configured) return;
   $('googleWrap').hidden = false;
@@ -84,10 +90,12 @@ async function configureGoogle() {
     if (!window.google?.accounts?.id) return script.onerror();
     google.accounts.id.initialize({
       client_id: cfg.clientId,
+      use_fedcm_for_button: true,
       callback: async ({ credential }) => {
         try {
           $('googleStatus').textContent = 'جارٍ التحقق من حسابك…';
           await api('/auth/google', 'POST', { credential });
+          await api('/auth/me');
           enter();
         } catch (err) {
           $('googleStatus').textContent = err.message;
@@ -105,7 +113,10 @@ async function configureGoogle() {
   };
   document.head.append(script);
 }
-configureGoogle().catch(() => {});
+configureGoogle().catch(() => {
+  $('googleWrap').hidden = false;
+  $('googleStatus').textContent = 'تعذر الاتصال بخدمة تسجيل Google. أعد تحميل الصفحة أو استخدم البريد.';
+});
 function appearanceIcon() {
   const dark = document.documentElement.dataset.theme === 'dark';
   $('appearance').innerHTML = icon(dark ? 'Sun' : 'Moon', 20);
