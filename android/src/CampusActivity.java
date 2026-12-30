@@ -215,6 +215,11 @@ public final class CampusActivity extends Activity {
                 if(LocalAssets.videoPath(u.getPath())!=null){export(u);return true;}
                 return false;
             }
+            if(remote && "accounts.google.com".equalsIgnoreCase(u.getHost())) {
+                signIn.show(w);
+                say("اختر حساب Google من زر الدخول داخل التطبيق.");
+                return true;
+            }
             if(req.hasGesture())external(u);
             return true;
         }

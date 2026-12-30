@@ -20,7 +20,7 @@ jobs:
         with:
           gradle-version: '8.11.1'
       - run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
-      - run: gradle -p android assembleRelease bundleRelease assembleDebug
+      - run: gradle -p android assembleRelease bundleRelease assembleDebug signingReport
       - name: Verify student files
         run: python3 android/verify.py android/build/outputs/apk/release/*-unsigned.apk
       - name: Sign when the owner has configured the upload key
@@ -37,6 +37,8 @@ jobs:
             cp "$APK" packages/Campus-unsigned.apk
             cp "$AAB" packages/Campus-unsigned.aab
             cp android/build/outputs/apk/debug/*.apk packages/Campus-test.apk
+            "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs packages/Campus-test.apk > packages/test-certificate.txt
+            cp android/sign-play.sh packages/
             exit 0
           fi
           ks=$(mktemp)
