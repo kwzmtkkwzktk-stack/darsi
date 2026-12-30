@@ -1,0 +1,13 @@
+<resources>
+    <style name="Portal" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:colorAccent">#474FDB</item>
+        <item name="android:windowBackground">#F4F6FC</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:statusBarColor">#FFFFFF</item>
+        <item name="android:navigationBarColor">#FFFFFF</item>
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowNoTitle">true</item>
+    </style>
+    <color name="indigo">#464CDA</color>
+</resources>

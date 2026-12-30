@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="sbs.dleneiq.campus" android:versionCode="1" android:versionName="1.0">
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35"/>
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+    <uses-permission android:name="android.permission.CAMERA"/>
+    <uses-feature android:name="android.hardware.camera" android:required="false"/>
+    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false"/>
+    <uses-feature android:name="android.hardware.camera.any" android:required="false"/>
+    <application android:label="ابن الهيثم" android:icon="@mipmap/launcher"
+        android:allowBackup="false" android:usesCleartextTraffic="false"
+        android:hardwareAccelerated="true" android:supportsRtl="true"
+        android:theme="@style/Portal" android:enableOnBackInvokedCallback="false">
+        <activity android:name=".CampusActivity" android:exported="true"
+            android:configChanges="keyboardHidden|keyboard|screenSize|orientation|smallestScreenSize|screenLayout|uiMode"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+        <provider android:name=".BookProvider" android:authorities="sbs.dleneiq.campus.book"
+            android:exported="false" android:grantUriPermissions="true"/>
+    </application>
+</manifest>

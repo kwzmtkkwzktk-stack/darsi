@@ -1,0 +1,85 @@
+main.container{padding-top:16px}
+.top .brand small{font-size:9.5px}
+.top .brand{gap:8px}
+.top-inner{height:66px}
+.utilities{gap:4px}
+a.btn.live{gap:7px;background:#464cda;color:#fff;min-height:42px;font-size:12px;border-radius:15px;padding:8px 14px}
+.device-hero{position:relative;isolation:isolate;overflow:hidden;background:#0c184e;border-radius:24px;color:white;display:flex;align-items:center;min-height:182px}
+.device-hero:before{content:'';position:absolute;inset:0;z-index:-1;background:url(baghdad-lab.webp) left 42%/auto 112% no-repeat;mask-image:linear-gradient(90deg,black 12%,#000a 39%,transparent 67%)}
+.device-copy{padding:23px clamp(16px,5vw,40px);max-width:69%}
+.device-pill,.device-copy button{display:inline-flex;align-items:center;gap:6px;font-weight:550}
+.device-pill{color:#a1f4dc;font-size:11px}
+.device-copy h1{font-size:clamp(19px,5.1vw,34px);font-weight:740;letter-spacing:-.35px;margin:4px 0}
+.device-copy p{font-size:clamp(10px,2.8vw,14px);color:#e2e5ff}
+.device-copy button{margin-top:16px;padding:9px 15px;font-size:12px;border-radius:13px;background:#ffd1a4;color:#121c49;min-height:40px}
+.next-card,.lab-tile,.device-lesson,.device-lesson>a,.library-access,.device-gate{display:flex;align-items:center;gap:11px;text-align:right}
+.next-card,.lab-tile{border:1px solid var(--line);box-shadow:var(--shadow);background:var(--surface);padding:14px;border-radius:18px}
+.next-card{width:100%;margin-top:11px}
+.next-card small,.lab-tile small,.device-lesson small,.library-access small{display:block;font-size:11px;color:var(--muted)}
+.next-card b{font-size:13px;display:block}
+.next-card .date-info{display:grid;text-align:left;white-space:nowrap;font-size:11px;color:var(--brand);font-weight:560}
+.next-card .date-info bdi{font-size:12px}
+.lab-caption{margin:21px 2px 12px;gap:8px}
+.lab-caption h2{font-size:17px}
+.lab-caption button{font-size:12px;gap:6px}
+.device-labs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.lab-tile{position:relative;min-height:110px;flex-direction:column;align-items:start;justify-content:center;gap:10px;text-align:right;padding:15px}
+.lab-tile i{display:grid;place-items:center;width:43px;height:43px;border-radius:15px}
+.lab-tile b{font-size:14px;font-weight:680}
+.lab-tile small{margin-top:2px;font-size:11px}
+.lab-tile>svg{position:absolute;left:12px;top:25px;color:var(--muted)}
+.lab-tile.mix i{color:var(--jade);background:var(--jadeBg)}
+.lab-tile.mol i{color:var(--brand);background:var(--brandBg)}
+.lab-tile.bio i{color:var(--lilac);background:var(--lilacBg)}
+.lab-tile.hand i{color:var(--amber);background:var(--amberBg)}
+.lab-tile.shield{isolation:isolate;border:0;overflow:hidden;color:white;background:#122939}
+.lab-tile.shield:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(270deg,#081f2ce5,#081f2c77 50%,#081f2c15),url(shield/valley.webp) center 44%/cover no-repeat}
+.lab-tile.shield i{color:#ffdb91;background:#ffffff1a;border:1px solid #ffffff32}
+.lab-tile.shield small{color:#e2f6fc}
+.lab-tile.shield>svg{color:white}
+.study-tools{margin-top:0}
+.device-gate{flex-direction:column;gap:15px;text-align:center;padding:38px 20px}
+.device-gate>.glyph{width:64px;height:64px}
+.device-gate p{max-width:380px}
+.device-lesson,.library-access{padding:12px}
+.device-lesson>a{color:var(--ink);flex:1;min-width:0;font-size:13px}
+.device-lesson img,.device-lesson .glyph{width:56px;height:64px;object-fit:cover;border-radius:12px}
+.device-lesson .duration{color:var(--brand);font-weight:550;margin-top:4px;direction:ltr;text-align:right}
+.book-grid{gap:10px}
+.device-lesson .icon-btn{flex:none}
+.page-head .btn{flex:none}
+@media(max-width:970px){
+.device-labs{grid-template-columns:1fr 1fr;gap:10px}
+.lab-tile{min-height:86px;flex-direction:row;align-items:center;justify-content:flex-start;padding:12px 10px;gap:9px}
+.lab-tile i{width:39px;height:42px;flex:none;border-radius:13px}
+.lab-tile b{font-size:13px}
+.lab-tile small{font-size:10px}
+.lab-tile>svg{display:none}
+.lab-tile.shield{grid-column:1/-1;padding:14px;min-height:74px;gap:13px}
+.lab-tile.shield>svg{display:block;top:calc(50% - 8px);left:16px}
+.lab-tile.shield:after{content:'';display:block;position:absolute;left:11%;width:85px;height:85px;background:url(shield/falcon.webp) center/contain no-repeat;z-index:-1}
+}
+@media(min-width:801px) and (max-width:1040px){.navigation button{font-size:11px;padding:7px}.top .brand small{display:none}.top-inner{gap:6px}.utilities .live{padding:8px}}
+@media(max-width:530px){
+main.container{padding-top:13px}
+.device-hero:before{background-size:auto 100%;background-position:-28px center;mask-image:linear-gradient(90deg,black 18%,#0009 40%,transparent 57%)}
+.device-hero{min-height:172px;border-radius:20px}
+.device-copy{padding:17px 17px 19px}
+.device-copy button{margin-top:12px}
+.utilities .icon-btn{width:37px;height:42px}
+.utilities .btn.live{padding:7px 11px;font-size:11px;min-height:39px}
+.next-card{padding:11px;gap:9px}
+.next-card .glyph{width:38px;height:38px;flex:none}
+.page-head .btn{padding-inline:12px;font-size:12px}
+.study-tools{gap:10px}
+.study-tools button{padding:12px}
+}
+@media(max-width:365px){
+.top .brand small{display:none}.top .brand img{width:32px;height:32px}.top .brand strong{font-size:15px}
+.lab-tile{gap:7px;padding:10px 8px}
+.lab-tile b{font-size:12px}.lab-tile i{width:33px;height:37px}.lab-tile i svg{width:22px}.lab-tile small{font-size:9px}
+.lab-tile.shield:after{width:69px;height:69px}
+.device-copy{max-width:80%;padding:16px 13px}
+.device-hero:before{background-position:-45px center}
+.next-card b{font-size:12px}.next-card .date-info{font-size:10px}
+}
