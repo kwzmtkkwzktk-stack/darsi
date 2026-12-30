@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 base="$(cd "$(dirname "$0")" && pwd)"
-bin="${ANDROID_HOME:?}/build-tools/35.0.0"
+bin="${ANDROID_HOME:?}/build-tools/36.0.0"
 out="$base/build/outputs/apk/release"
 apk="$out/Ibn-Alhaytham.apk"
 gradle -p "$base" assembleRelease

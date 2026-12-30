@@ -18,10 +18,37 @@ jobs:
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.10.2'
-      - run: gradle -p android assembleDebug signingReport
+          gradle-version: '8.11.1'
+      - run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+      - run: gradle -p android assembleRelease bundleRelease assembleDebug
+      - name: Verify student files
+        run: python3 android/verify.py android/build/outputs/apk/release/*-unsigned.apk
+      - name: Sign when the owner has configured the upload key
+        env:
+          KEY: ${{ secrets.CAMPUS_KEYSTORE_BASE64 }}
+          PASS: ${{ secrets.CAMPUS_PASSWORD }}
+          ALIAS: ${{ secrets.CAMPUS_ALIAS }}
+        run: |
+          set -eu
+          mkdir packages
+          APK=$(echo android/build/outputs/apk/release/*-unsigned.apk)
+          AAB=$(echo android/build/outputs/bundle/release/*.aab)
+          if [ -z "$KEY" ]; then
+            cp "$APK" packages/Campus-unsigned.apk
+            cp "$AAB" packages/Campus-unsigned.aab
+            cp android/build/outputs/apk/debug/*.apk packages/Campus-test.apk
+            exit 0
+          fi
+          ks=$(mktemp)
+          trap 'rm -f "$ks"' EXIT
+          printf '%s' "$KEY" | base64 -d > "$ks"
+          signer="$ANDROID_HOME/build-tools/36.0.0/apksigner"
+          "$signer" sign --ks "$ks" --ks-key-alias "${ALIAS:-portal}" --ks-pass env:PASS --key-pass env:PASS --v4-signing-enabled false --out packages/Campus.apk "$APK"
+          "$signer" verify --print-certs packages/Campus.apk
+          jarsigner -keystore "$ks" -storepass:env PASS -keypass:env PASS -signedjar packages/Campus.aab "$AAB" "${ALIAS:-portal}"
+          jarsigner -verify packages/Campus.aab
       - uses: actions/upload-artifact@v4
         with:
-          name: Campus-test
-          path: android/build/outputs/apk/debug/*.apk
+          name: Campus-Android
+          path: packages/
           if-no-files-found: error

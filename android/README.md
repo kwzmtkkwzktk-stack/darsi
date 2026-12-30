@@ -12,7 +12,7 @@
 
 ## بناء حزمة التثبيت
 
-استخدم Gradle 8.10.2 وJDK 17 وAndroid SDK 35 مع Python 3 وNode. من جذر المستودع نفّذ `gradle -p android assembleDebug signingReport` للتجربة. تتولّى مهمة preparePortal نسخ الدروس والفيديوهات. تتغير شهادة الاختبار على الأجهزة المؤقتة.
+استخدم Gradle 8.11.1 وJDK 17 وAndroid SDK 36 مع Python 3 وNode. من جذر المستودع نفّذ `gradle -p android assembleDebug signingReport` للتجربة. تتولّى مهمة preparePortal نسخ الدروس والفيديوهات. تتغير شهادة الاختبار على الأجهزة المؤقتة.
 
 للتوزيع استخدم `bash android/build.sh` مع ضبط ANDROID_HOME وKEYSTORE_PATH وPASSWORD_FILE لتوقيع النسخة بمفتاح portal الأصلي. احتفظ بالمفتاح وكلمة مروره خارج المستودع.
 
