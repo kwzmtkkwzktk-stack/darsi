@@ -10,6 +10,10 @@ const { GridFSBucket, ObjectId } = require('mongodb');
 
 const app = express();
 app.disable('x-powered-by');
+app.get(['/', '/index.html'], (_req, res, next) => {
+  res.set('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
+  next();
+});
 app.use(express.json({ limit: '30kb' }));
 const bookletUpload = multer({
   storage: multer.memoryStorage(),
