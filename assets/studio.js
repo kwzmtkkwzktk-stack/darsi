@@ -7,6 +7,7 @@ const studyLabels = {
   molecules: ['مختبر الجزيئات', 'Atom'],
   biology: ['مختبر الأحياء', 'Microscope'],
   hand: ['اليد · تتبّع بالكاميرا', 'Hand'],
+  experiments: ['التجارب', 'FlaskConical'],
   shield: ['لعبة درع المختبر 3D', 'Target'],
 };
 function studyTools() {
@@ -195,6 +196,9 @@ function showClock() {
 }
 async function studyAction(act, id) {
   switch (act) {
+    case 'experiments':
+      closeModal();
+      return location.assign('experiments');
     case 'shield':
       closeModal();
       return location.assign('shield');

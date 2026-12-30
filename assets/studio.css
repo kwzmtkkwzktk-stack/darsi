@@ -517,3 +517,10 @@
 .day-copy .day-actions [data-act='shield']:hover {
   background: #594227;
 }
+.day-copy .day-actions [data-act='experiments'] {
+  background: linear-gradient(107deg, #263177, #36285f);
+  color: #f1eeff;
+  border-color: #b5aff9ad;
+}
+.day-copy .day-actions [data-act='experiments']:hover { background: #44317a; }
+.day-copy .day-actions [data-act='shield'] { grid-column: 1 / -1; }

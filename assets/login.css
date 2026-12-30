@@ -376,8 +376,7 @@ footer,
   .entry-art { padding-block: calc(19px + env(safe-area-inset-top, 0px)) 39px; }
 }
 
-#shieldLink {
-  grid-column: 1 / -1;
+#shieldLink, #experimentLink {
   display: flex;
   justify-content: center;
   align-items: center;
@@ -392,3 +391,13 @@ footer,
 }
 #shieldLink:hover { background: #594227; }
 #shieldLink svg:first-child { color: #ffc966; }
+#experimentLink {
+  background: linear-gradient(107deg, #263177, #36285f);
+  color: #eceaff;
+  border-color: #b5aff9ad;
+}
+#experimentLink:hover { background: #44317a; }
+#experimentLink svg { color: #c7bcff; }
+@media (max-width: 410px), (min-width: 761px) and (max-width: 1000px) {
+  #shieldLink, #experimentLink { font-size: 11px; gap: 5px; }
+}
