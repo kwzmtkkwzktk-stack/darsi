@@ -110,14 +110,14 @@ const Arena = (() => {
   function leaderboard(data) {
     const row=(p,extra='')=>`<div class="rank-line ${p.me?'my-line':''} ${extra}">
       <bdi class="rank-place">${p.rank}</bdi>
-      <span class="grow"><bdi>${esc(p.name)}</bdi>${p.me?' <small>أنت</small>':''}</span><bdi>${p.points}</bdi></div>`;
+      <span class="grow"><bdi>${esc(p.name)}</bdi>${p.administrative?'<small class="block">رصيد إداري</small>':''}${p.me?' <small>أنت</small>':''}</span><bdi>${p.points}</bdi></div>`;
     const group=data.leaders;
     if (!group.length) return empty('CampusCup','كن أول المتصدّرين','لا توجد جولات تنافسية مكتملة في هذا الاختيار.',
       btn('intro','ابدأ جولة',filter==='all'?'flash':filter,'btn sm soft'));
     const top=group.slice(0,3);
     return `<div class="g-podium count-${top.length}">${top.map((p,i)=>
       `<div class="g-winner pos-${i+1}"><div class="g-disc">${icon('Award',23)}<b>${p.rank}</b></div>
-      <bdi>${esc(p.name)}</bdi><strong>${p.points}</strong>${p.me?'<small>أنت</small>':''}</div>`).join('')}</div>
+      <bdi>${esc(p.name)}</bdi>${p.administrative?'<small class="block">رصيد إداري</small>':''}<strong>${p.points}</strong>${p.me?'<small>أنت</small>':''}</div>`).join('')}</div>
       <div class="between board-label"><small>عدد المشاركين ${data.total}</small>${group.length>3?'<small>النقاط</small>':''}</div>
       ${group.slice(3).map(p=>row(p)).join('')}
       ${data.mine ? `<div class="my-line rank-line"><span class="grow">مركزك <bdi>#${data.mine.rank}</bdi></span><strong>${data.mine.points} نقطة</strong></div>` :
@@ -151,7 +151,7 @@ const Arena = (() => {
     serial++;statsSerial++; clearInterval(reload);clearInterval(timer);game=null;review=null;profile=null;
   }
   function rules(){
-    modal('كيف تُحسب النقاط؟',`<div class="hint">تُحسب أفضل نتيجة لكل لعبة ضمن الفترة المختارة. الوصول إلى ٩٠٠٠ نقطة ممكن عبر الألعاب التسع.</div>
+    modal('كيف تُحسب النقاط؟',`<div class="hint">تُحسب أفضل نتيجة لكل لعبة ضمن الفترة المختارة. الوصول إلى ٩٠٠٠ نقطة ممكن عبر الألعاب التسع. يظهر أي رصيد إداري بعلامة خاصة في الترتيب العام فقط.</div>
       <p>كل جولة تنافسية تعطي حتى ٩٠٠ نقطة للدقّة و١٠٠ نقطة للوقت المتبقي، بحسب نسبة إجاباتك الصحيحة. تحدّد المنصة الوقت من بدء الجولة إلى استلام الإجابات.</p>
       <p>يبدأ الأسبوع يوم الأحد. عند تساوي النقاط يتساوى المركز. التحدّي اليومي محاولة واحدة، ويمكن إعادة الألعاب الثماني الأخرى لتحسين نتيجتك.</p>
       <p>تُظهر المنافسة للطلبة اسمك المختصر ونقاطك. يمكنك اختيار التدريب دون مؤقّت أو ظهور في الترتيب. النتائج لا تؤثر على درجاتك الدراسية.</p>

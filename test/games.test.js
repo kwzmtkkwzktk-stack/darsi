@@ -220,3 +220,28 @@ test('new rounds have distinct prompts, unique choices and explained answers',()
     }
   }
 });
+
+test('administrative score counts once, respects periods and leaves game boards alone',async()=>{
+  const routes={};
+  let award={owner:'target',name:'Kteba K',points:9583,day:dayOf(new Date())};
+  const rows=[{_id:'peer',name:'Peer',points:9000,games:9},{_id:'target',name:'Old',points:150,games:1}];
+  const collection=n=>n==='campus_game_runs'?{aggregate:()=>rows}:{findOne:async()=>award};
+  register({route:(m,p,fn)=>routes[p]=fn,database:()=>({collection})});
+  const board=(period,game='all')=>routes['/games/board']({query:{period,game}},{id:'target'});
+  for(const period of ['day','week','all']){
+    const result=await board(period);
+    assert.equal(result.total,2);
+    assert.equal(result.mine.rank,1);
+    assert.equal(result.mine.name,'Kteba K');
+    assert.equal(result.mine.points,9583);
+    assert.equal(result.mine.administrative,true);
+    assert.equal(result.leaders[1].points,9000);
+    assert.ok(!JSON.stringify(result).includes('target'));
+  }
+  assert.equal((await board('all','flash')).mine.points,150);
+  award.day='2000-01-01';
+  assert.equal((await board('week')).mine.points,150);
+  assert.equal((await board('day')).mine.points,150);
+  rows.length=0;
+  assert.equal((await board('all')).mine.points,9583);
+});

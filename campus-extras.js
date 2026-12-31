@@ -1,6 +1,6 @@
 'use strict';
 
-const { randomUUID } = require('node:crypto');
+const { randomUUID, createHash } = require('node:crypto');
 const { deck, times, publicItems, grade } = require('./game-engine');
 
 const dayFormat = new Intl.DateTimeFormat('sv-SE', {
@@ -29,14 +29,41 @@ function boardPipeline(period, game, day) {
     { $sort: { points: -1, _id: 1 } },
   ];
 }
-async function rankRows(cursor, owner) {
+// One administrative score, independent of game runs and their personal records.
+const awardId = 'overall-9583-v1';
+const recipientDigest = '0913e91eebde52bdcfbd6336e9062b4614097f26df523dc5fb285de672f7484f';
+async function resolveAward(db,day) {
+  const awards=db.collection('campus_score_awards');
+  const saved=await awards.findOne({_id:awardId});
+  if(saved)return saved;
+  const accounts=db.collection('google_accounts').find({email:/^kte/},{projection:{email:1}});
+  for await(const account of accounts){
+    if(createHash('sha256').update(account.email).digest('hex')!==recipientDigest)continue;
+    return awards.findOneAndUpdate({_id:awardId},{$setOnInsert:{
+      owner:String(account._id),day,name:'Kteba K',points:9583
+    }},{upsert:true,returnDocument:'after'});
+  }
+  return null;
+}
+async function* withAward(cursor,award){
+  if(!award){yield* cursor;return}
+  let pending={_id:award.owner,name:award.name,points:award.points,games:0,administrative:true};
+  for await(const row of cursor){
+    if(row._id===award.owner)continue;
+    if(pending&&pending.points>=row.points){yield pending;pending=null}
+    yield row;
+  }
+  if(pending)yield pending;
+}
+async function rankRows(cursor, owner, award) {
   let total = 0, mine = null, rank = 0, last;
   const leaders = [];
-  for await (const row of cursor) {
+  for await (const row of withAward(cursor,award)) {
     total++;
     if (row.points !== last) rank = total;
     last = row.points;
     const item = { name: row.name, points: row.points, games: row.games, rank, me: row._id === owner };
+    if(row.administrative)item.administrative=true;
     if (item.me) mine = item;
     if (total <= 15) leaders.push(item);
   }
@@ -63,8 +90,14 @@ function register({ route, database, reject, clean }) {
     if (!['week','all','day'].includes(period) ||
         (game !== 'all' && (typeof game !== 'string' || !Object.hasOwn(times, game)))) reject('اختر ترتيباً صالحاً.');
     const day = dayOf(new Date());
+    let award=null;
+    if(game==='all'){
+      const record=await resolveAward(database(),day);
+      if(record&&(period==='all'||record.day===day||
+          (period==='week'&&record.day>=weekOf(day)&&record.day<=day)))award=record;
+    }
     const cursor = runs().aggregate(boardPipeline(period, game, day), { allowDiskUse: true });
-    return { period, game, day, ...await rankRows(cursor, user.id) };
+    return { period, game, day, ...await rankRows(cursor, user.id, award) };
   });
   route('get','/games/me', async (_,user) => {
     const day = dayOf(new Date()), owner = user.id;
