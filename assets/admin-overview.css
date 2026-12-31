@@ -1,0 +1,364 @@
+body {
+  --plot: var(--brand);
+  --google: #5763e9;
+  --email: #1cba9c;
+  background: radial-gradient(ellipse 70% 30rem at 68% -8%,var(--brandBg),transparent),var(--bg);
+}
+.admin-wrap {width:min(1160px,calc(100% - 64px))}
+header .portal-link {margin-inline-end:10px}
+#themeSwitch {background:var(--soft)}
+#loginBox {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  align-items:stretch;
+  max-width:948px;
+  margin:clamp(10px,8vh,85px) auto;
+  padding:11px;
+  border-radius:32px;
+  box-shadow:0 22px 80px #22316a15;
+}
+.login-intro {
+  grid-area:1/2;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  gap:16px;
+  border-radius:23px;
+  padding:37px 0 20px;
+  overflow:hidden;
+  isolation:isolate;
+  position:relative;
+  color:#fff;
+  background:linear-gradient(155deg,#22265d,#3437a4 60%,#5545cf);
+}
+.login-intro::before {
+  position:absolute;
+  inset:0;
+  content:"";
+  z-index:-1;
+  background-image:radial-gradient(#d5d6ff54 1px,transparent 1px);
+  background-size:21px 21px;
+  mask-image:linear-gradient(145deg,#000,transparent 60%);
+}
+.login-intro>div {padding:0 39px}
+.intro-eyebrow {
+  display:inline-flex;
+  padding:4px 13px;
+  border:1px solid #d2d8ff55;
+  background:#eff1ff12;
+  border-radius:20px;
+  color:#dce2ff;
+  font-size:12px;
+}
+.login-intro h2 {font-size:32px;margin:15px 0 6px}
+.login-intro p {color:#e5e6ff;line-height:1.95;max-width:320px;font-size:14px}
+.login-intro img {width:94%;height:auto;align-self:center}
+.login-side {align-self:center;min-width:0;padding:35px clamp(30px,4vw,54px)}
+.login-side .glyph {width:56px;height:56px;background:var(--brandBg);color:var(--brand);border-radius:17px}
+#loginBox h1 {font-size:26px;margin-top:21px}
+#loginForm {margin-top:26px}
+#loginForm input {min-height:50px}
+#loginBtn {gap:14px;margin-top:4px}
+#panels {margin:0 0 25px;gap:8px}
+#panels .btn {font-size:13px}
+.heading-wrap {margin-bottom:22px;flex-wrap:wrap;gap:15px}
+.heading-wrap h1 {margin-bottom:2px}
+#asOf {font-size:12px}
+.period-select {position:relative;display:flex;align-items:center}
+.period-select>span {position:absolute;right:14px;color:var(--muted);pointer-events:none}
+.period-select select {padding-right:39px;min-height:44px;min-width:155px}
+.time-actions .btn {min-height:44px}
+#analytics, .kpi-grid, .chart-grid, #details {display:grid;gap:18px;min-width:0}
+#analytics {grid-template-columns:minmax(0,1fr)}
+.kpi-grid {grid-template-columns:repeat(4,minmax(0,1fr))}
+.kpi.card {
+  display:flex;
+  flex-direction:column;
+  text-align:start;
+  gap:5px;
+  padding:17px 21px 19px;
+  overflow:hidden;
+  position:relative;
+}
+.kpi>.between {font-size:13px;color:var(--secondary);font-weight:550;gap:4px;width:100%}
+.kpi>.row {color:var(--muted);font-size:11.5px;gap:5px}
+.kpi strong {font-size:clamp(24px,2.5vw,32px);line-height:1.5;letter-spacing:.02em}
+.kpi .glyph {width:38px;height:38px}
+.kpi bdi {font-weight:600}
+.kpi .up {color:var(--jade)}
+.kpi .down {color:var(--amber)}
+.total-students.card {
+  color:#fff;
+  border-color:transparent;
+  background:radial-gradient(ellipse at 0 95%,#6560ed,transparent 72%),linear-gradient(130deg,#494bd9,#3236a5);
+}
+.total-students.card:before {
+  content:"";position:absolute;left:-26px;bottom:-44px;width:115px;height:105px;
+  border:1px solid #ffffff26;border-radius:50%;
+  box-shadow:0 0 0 12px #ffffff0c,0 0 0 26px #ffffff0a,0 0 0 40px #ffffff09;
+  pointer-events:none;
+}
+.total-students.card>span {color:#f4f5ff}
+.total-students .glyph {background:#ffffff26;color:white}
+.chart-grid {grid-template-columns:minmax(0,1.94fr) minmax(310px,1fr)}
+#analytics h2, #details h2, #directory h2 {font-size:17px}
+#analytics>.empty {background:var(--surface);border-radius:18px}
+.distribution,.trends {padding:23px 25px}
+.trends {display:flex;flex-direction:column;justify-content:space-between;scroll-margin-top:16px}
+.trends .segment button {font-size:11.5px;padding:6px 11px;min-height:31px;white-space:nowrap}
+#plotBody {width:100%}
+.plot-heading {margin-top:20px}
+.plot-heading small {font-size:12px}
+.plot-heading small b {color:var(--ink)}
+.plot-value {display:flex;align-items:center;gap:8px;font-size:12px;color:var(--secondary)}
+#pointCount {font-weight:650;color:var(--plot);font-size:16px}
+.plot-value i,.provider-row i {width:10px;height:10px;flex:none;border-radius:50%;background:var(--plot)}
+.chart {
+  direction:ltr;
+  display:grid;
+  grid-template-columns:max-content minmax(0,1fr);
+  grid-template-rows:155px auto;
+  gap:13px;
+  margin:22px 8px 15px 0;
+  font-variant-numeric:tabular-nums;
+  font-size:11px;
+  color:var(--muted);
+}
+.y-axis {display:flex;flex-direction:column;align-items:end;justify-content:space-between;margin-block:-9px}
+.x-axis {grid-column:2;display:flex;align-items:center;justify-content:space-between}
+.graph {
+  position:relative;
+  color:var(--plot);
+  border-block:1px solid var(--line);
+  background:linear-gradient(to bottom,transparent calc(50% - .5px),var(--line) calc(50% - .5px),var(--line) calc(50% + .5px),transparent calc(50% + .5px));
+}
+.graph svg {position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#pointLine {
+  position:absolute;
+  top:0;bottom:0;
+  width:1px;
+  background:repeating-linear-gradient(to bottom,currentColor 0 3px,transparent 3px 7px);
+}
+#pointDot {
+  position:absolute;left:50%;transform:translate(-50%,50%);
+  width:12px;height:12px;background:currentColor;
+  border-radius:50%;border:2px solid var(--surface);box-shadow:0 0 0 4px var(--brandBg);
+}
+.graph #plotRange {
+  position:absolute;
+  inset:-10px -6px;
+  opacity:0;
+  margin:0;
+  width:calc(100% + 12px);
+  padding:0;
+  height:calc(100% + 20px);
+  cursor:crosshair;
+  direction:ltr;
+}
+.graph:has(:focus-visible) {outline:2px solid var(--brand);outline-offset:7px}
+.no-points {
+  position:absolute;inset:0;display:grid;place-items:center;
+  color:var(--muted);font-size:13px;direction:rtl;
+}
+.plot-caption {font-size:11px}
+.distribution {display:flex;flex-direction:column}
+.donut {
+  flex:none;
+  display:grid;place-items:center;
+  margin:14px auto 16px;
+  width:143px;aspect-ratio:1;
+  background:conic-gradient(var(--google) 0 var(--angle),var(--email) var(--angle) 100%);
+  border-radius:50%;
+}
+.donut.unfilled {background:var(--line)}
+.donut>div {
+  width:76%;height:76%;border-radius:50%;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:var(--surface);
+}
+.donut strong {font-size:21px;line-height:1.35}
+.provider-row {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  width:100%;
+  padding:10px 0;
+  color:var(--secondary);
+  text-align:right;
+  font-size:12px;
+  border-top:1px solid var(--line);
+}
+.provider-row b {color:var(--ink);font-size:14px}
+.provider-row i.google {background:var(--google)}
+.provider-row i.manual {background:var(--email)}
+.provider-row small {min-width:48px;text-align:left}
+.provider-row svg,.quick a>svg {color:var(--muted)}
+#directory,#details {margin-top:18px;scroll-margin-top:16px}
+#directory h2 svg {color:var(--brand)}
+#studentCount {background:var(--brandBg);color:var(--brand)}
+.directory-filter {
+  margin-top:19px;
+  display:grid;gap:10px;
+  grid-template-columns:minmax(210px,1.9fr) repeat(3,minmax(145px,1fr));
+}
+.table-caption {padding:12px 0 17px}
+.table-caption small,.table-caption .link {font-size:11.5px}
+#students table {width:100%;border-spacing:0;text-align:right;table-layout:fixed}
+#students th,#students td {padding:12px 16px;font-size:13px;border-bottom:1px solid var(--line);font-weight:450}
+#students th {width:46%;font-weight:550;text-align:start}
+#students thead th {font-size:12px;font-weight:550;background:var(--soft);color:var(--secondary);width:27%}
+#students thead th:first-child {border-radius:0 12px 12px 0;width:46%}
+#students thead th:last-child {border-radius:12px 0 0 12px}
+#students tbody .row {gap:13px}
+#students .avatar {width:36px;height:36px;font-size:12px}
+#students .tag {font-size:11px}
+#students tr td:last-child {color:var(--secondary);font-size:12px}
+#students time small {margin-inline-start:7px;font-size:11px;white-space:nowrap}
+.pages {margin-top:16px;font-size:12px}
+.pages button {width:35px;height:35px;background:var(--soft)}
+.pages button:disabled {opacity:.42}
+#details {grid-template-columns:repeat(3,minmax(0,1fr))}
+.quick a {
+  margin-top:14px;padding-top:12px;border-top:1px solid var(--line);
+  color:var(--ink);font-size:13px;
+}
+.quick .glyph {height:35px;width:35px}
+.quick a bdi,.bar bdi {font-weight:600}
+.bar {font-size:12px;margin-top:13px}
+.bar>div:last-child {height:6px;border-radius:7px;overflow:hidden;background:var(--soft);margin-top:5px}
+.bar i {display:block;height:100%;border-radius:7px;background:var(--google)}
+.breakdown:nth-child(2) .bar i {background:var(--email)}
+.no-data {margin:24px 0 5px}
+@media(hover:hover) {
+  .kpi:hover {border-color:var(--brand);transform:translateY(-2px);box-shadow:var(--shade)}
+  .provider-row:hover,.quick a:hover {color:var(--brand)}
+  #students tbody tr:hover {background:var(--soft)}
+}
+
+@media(max-width:1020px) {
+  .admin-wrap {width:calc(100% - 40px)}
+  #analytics,.chart-grid,.kpi-grid,#details {gap:13px}
+  .kpi.card,.distribution,.trends {padding:16px}
+  .kpi .glyph {width:34px;height:34px}
+  .trends .segment button {padding-inline:8px}
+  .quick a {font-size:12px;gap:7px}
+  .directory-filter {grid-template-columns:1.7fr 1fr 1fr 1fr}
+  .directory-filter select {font-size:12px;padding-inline:8px}
+}
+@media(max-width:880px) {
+  .kpi-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .chart-grid {grid-template-columns:minmax(0,1fr)}
+  .distribution {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:30px}
+  .distribution .donut {grid-column:2;grid-row:1/5;margin:0 12px}
+  .distribution>small {margin-bottom:14px}
+  #details {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .quick {grid-column:1/-1}
+  .directory-filter {grid-template-columns:repeat(3,minmax(0,1fr))}
+  .directory-filter label {grid-column:1/-1}
+  .time-actions .btn {font-size:12px;padding-inline:11px}
+  .period-select select {min-width:131px;font-size:12px}
+  .login-intro>div {padding-inline:28px}
+  .login-intro h2 {font-size:27px}
+  .login-side {padding:24px}
+}
+@media(max-width:720px) {
+  .admin-wrap {width:calc(100% - 28px)}
+  #loginBox {
+    max-width:470px;grid-template-columns:minmax(0,1fr);
+    margin:3vh auto;padding:9px;border-radius:24px;
+  }
+  .login-intro {grid-area:1/1;flex-direction:row;align-items:center;gap:2px;padding:22px 17px 22px 5px;border-radius:18px}
+  .login-intro img {width:42%;max-width:170px}
+  .login-intro>div {padding:0;flex:1}
+  .login-intro h2 {font-size:22px;margin:6px 0}
+  .login-intro p {font-size:11.5px;line-height:1.8}
+  .intro-eyebrow {font-size:10px;padding:2px 9px}
+  .login-side {padding:22px 15px 19px}
+  .login-side .glyph {display:none}
+  #loginBox h1 {font-size:21px;margin:0 0 6px}
+  .login-side .muted {font-size:12.5px}
+  #loginForm {margin-top:20px}
+  #panels {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:20px;gap:6px}
+  #panels .btn {padding:8px 2px;gap:4px;font-size:11px;min-height:40px;border-radius:11px}
+  .heading-wrap {gap:12px;margin-bottom:15px}
+  .time-actions {width:100%;display:grid;grid-template-columns:1.28fr .92fr 1.12fr;gap:7px}
+  .time-actions .btn {padding:8px 5px;gap:5px;font-size:12px}
+  .time-actions select {min-width:0;padding:8px 10px;width:100%;font-size:12px}
+  .period-select>span {display:none}
+  #students th,#students td {padding:11px 6px}
+  #students time small {display:block;margin:0}
+  #students .tag svg {display:none}
+  .kpi-grid,#analytics,.chart-grid,#details {gap:11px}
+  .kpi.card {padding:13px 16px}
+  #directory,#details {margin-top:11px}
+  #analytics h2, #details h2, #directory h2 {font-size:16px}
+  #studentCount {font-size:11px}
+}
+@media(max-width:550px) {
+  header .portal-link {display:none}
+  header .admin-wrap>.row {gap:5px}
+  header .brand {gap:8px}
+  header .brand img {width:39px;height:39px}
+  header .brand strong {font-size:18px}
+  header .brand small {font-size:10px}
+  #logout {font-size:11px;padding:6px 9px;gap:4px}
+  #panels .btn {flex-direction:column;gap:4px}
+  #panels .btn svg {display:block;height:17px}
+  .heading-wrap h1 {font-size:22px}
+  .kpi.card {gap:4px;padding:11px 12px 13px;border-radius:15px}
+  .kpi .glyph {width:30px;height:30px;border-radius:10px}
+  .kpi .glyph svg {width:17px}
+  .kpi>.between {font-size:11.5px}
+  .kpi>.row {font-size:10px;gap:3px}
+  .kpi strong {font-size:23px}
+  .distribution {column-gap:12px}
+  .distribution .donut {width:97px;margin:0}
+  .donut strong {font-size:15px}
+  .donut small {font-size:10px}
+  .provider-row {gap:6px;font-size:11px}
+  .provider-row i {width:8px;height:8px}
+  .provider-row b {font-size:12px}
+  .provider-row small {font-size:10px;min-width:37px}
+  .trends .segment {width:100%}
+  .trends .segment button {font-size:11px}
+  .plot-heading {margin-top:15px}
+  .plot-heading small {font-size:11px}
+  .plot-value {font-size:11px;gap:6px}
+  .chart {grid-template-rows:128px auto;font-size:10px;margin:16px 6px 12px 0;gap:10px}
+  .plot-caption,.table-caption small {font-size:10.5px}
+  .directory.card {padding:16px}
+  .directory-filter {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+  .directory-filter select {font-size:11.5px;min-height:41px}
+  .directory-filter #sort {grid-column:1/-1}
+  #students table, #students tbody {display:block;width:100%}
+  #students thead {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  #students tbody tr {
+    display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;
+    padding:14px 0;border-top:1px solid var(--line);align-items:center;
+  }
+  #students th,#students td {display:block;padding:0;border:0;width:auto}
+  #students tbody .row {gap:9px}
+  #students .avatar {width:32px;height:32px;font-size:10px}
+  #students .tag {font-size:10px;padding-inline:7px}
+  #students tbody td:last-child {grid-column:1/-1;color:var(--muted);font-size:11px;padding-inline-start:41px}
+  #students time small {display:inline;margin-inline-start:7px}
+  .pages {font-size:11px;padding-top:12px;border-top:1px solid var(--line);margin:0}
+  .pages .row {gap:6px}
+  .pages small {font-size:11px}
+  #details {grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:365px) {
+  .admin-wrap {width:calc(100% - 20px)}
+  .kpi>.between {font-size:10.5px}
+  .kpi .glyph {width:26px;height:26px}
+  .kpi>.row {font-size:9.5px}
+  .kpi.card {padding-inline:10px}
+  .time-actions .btn,.time-actions select {font-size:11px}
+  .time-actions .btn svg {display:none}
+  .distribution .donut {width:79px}
+  .provider-row svg {display:none}
+  .provider-row {font-size:10px}
+  .login-intro img {width:36%}
+  .login-intro h2 {font-size:19px}
+  #panels .btn {font-size:10px}
+}

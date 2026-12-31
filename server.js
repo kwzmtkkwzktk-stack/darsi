@@ -75,6 +75,7 @@ for (const page of [
   'shield',
   'experiments',
   'ibn_alhaytham_student_portal',
+  'admin-overview',
   'admin-booklets',
   'admin-requests',
   'admin-community',
@@ -84,7 +85,7 @@ for (const page of [
     res.sendFile(path.join(__dirname, page + '.html'));
   });
 }
-app.get('/admin', (_, res) => res.redirect('/admin-community.html'));
+app.get('/admin', (_, res) => res.redirect('/admin-overview.html'));
 
 const PORT = process.env.PORT || 10000;
 const MONGODB_URI = process.env.MONGODB_URI;
@@ -655,6 +656,9 @@ app.post('/api/auth/logout', (req, res) => {
   res.json({ message: 'تم تسجيل الخروج.' });
 });
 
+require('./admin-insights').register({
+  app, adminPanelAuth, database: () => db, noCache, sendError,
+});
 const campus = require('./campus')({
   app,
   auth,
