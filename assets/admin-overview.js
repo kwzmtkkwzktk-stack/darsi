@@ -295,6 +295,8 @@ const AdminOverview = (() => {
   $('reload').onclick = () => attempt($('reload'), () => Promise.all([fetchOverview(),fetchNames(page)]));
 
   function clear() {
+    $('facultyLinks').replaceChildren();
+    $('facultyLinks').parentElement.open = false;
     visible = false;
     ++reportSeq; ++namesSeq;
     clearTimeout(typing); clearInterval(sessionTimer);
@@ -311,6 +313,7 @@ const AdminOverview = (() => {
   }
   function show() {
     visible = true;
+    Faculty.manage();
     setEye(false);
     resetDirectory();
     changePeriod();

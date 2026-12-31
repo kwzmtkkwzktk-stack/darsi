@@ -196,7 +196,7 @@ test('both portal entry points and the responsive navigation expose the new game
   const file = name => readFileSync(require.resolve('../'+name),'utf8');
   assert.match(file('index.html'),/href="#games"/);
   assert.match(file('assets/portal.js'),/mainNav = \[.*'games'/);
-  assert.match(file('assets/campus-plus.css'),/#nav\s*\{grid-template-columns:repeat\(6/);
+  assert.match(file('assets/campus-plus.css'),/#nav\s*\{grid-template-columns:repeat\(7/);
   const html = file('ibn_alhaytham_student_portal.html');
   for (const name of ['chemistry','games','desk']) {
     assert.ok(html.includes('assets/'+name+'.js'));

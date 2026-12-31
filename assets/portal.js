@@ -25,6 +25,7 @@ const screens = {
   community: ['المجتمع', 'UsersRound', feedScreen],
   schedule: ['الجدول', 'CalendarDays', scheduleScreen],
   library: ['المكتبة', 'LibraryBig', libraryScreen],
+  faculty: ['الدكاترة', 'GraduationCap', () => Faculty.screen()],
   games: ['الألعاب', 'CampusPad', () => Arena.screen()],
   elements: ['الجدول الدوري', 'Atom', () => StudentDesk.elements()],
   mass: ['حاسبة الكتلة المولية', 'Calculator', () => StudentDesk.mass()],
@@ -36,7 +37,7 @@ const screens = {
   grade: ['درجاتي', 'Award', () => recordScreen('grade')],
   attendance: ['الحضور والغياب', 'ClipboardCheck', () => recordScreen('attendance')],
 };
-const mainNav = ['home', 'community', 'games', 'schedule', 'library', 'more'];
+const mainNav = ['home', 'community', 'games', 'faculty', 'schedule', 'library', 'more'];
 const routeAliases = {
   dashboard: 'home',
   exams: 'planner',
@@ -180,6 +181,7 @@ function render() {
   $('main').innerHTML = screens[state.page][2]();
   if (state.page === 'requests') loadRequests();
   if (state.page === 'games') Arena.mount();
+  if (state.page === 'faculty') Faculty.mount();
   if (state.page === 'notes') StudentDesk.loadNotes();
 }
 function route() {

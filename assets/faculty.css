@@ -1,0 +1,25 @@
+#teacher-inbox main{max-width:790px;margin:auto;padding:24px 16px}
+.f-panel,.f-entry,.f-tile{padding:18px;min-width:0}
+.f-panel{margin-block:16px}
+.f-panel summary{cursor:pointer;font-weight:bold;color:var(--brand)}
+.f-panel p,.f-msg{margin-block:14px}
+.f-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}
+.f-tile{display:flex;flex-direction:column;align-items:flex-start;gap:9px}
+.f-tile h3{font-size:1rem;margin:0}
+.f-tile p{margin:0 0 auto;color:var(--secondary)}
+.f-tile button{width:100%}
+.f-head{padding:24px;border-radius:20px;background:radial-gradient(circle at 8% 110%,#248f86,transparent 48%),#103f49;color:white}
+.f-head :is(h1,p,small){color:inherit;margin:4px 0}
+.f-row{display:flex;gap:8px;flex-wrap:wrap}
+.f-row select{width:auto;flex:1;min-width:120px;max-width:100%}
+.f-entry,.f-msg{overflow-wrap:anywhere}
+.f-msg{white-space:pre-wrap;line-height:1.9}
+.f-reply{background:var(--brandBg);padding:14px;border-inline-start:3px solid var(--brand);border-radius:10px}
+#f-list{scroll-margin-top:95px}
+#f-root[aria-busy=true]{opacity:.68}
+@media(max-width:540px){
+.f-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.f-tile{padding:12px}.f-tile h3{font-size:14px}.f-tile button.btn{font-size:12px;padding-inline:3px}
+}
+@media(max-width:800px){#nav button{font-size:clamp(8px,2.45vw,11px);padding-inline:0;min-width:0;white-space:nowrap}}
+@media(min-width:801px) and (max-width:1150px){#nav button{padding-inline:5px;gap:3px;font-size:12px}}

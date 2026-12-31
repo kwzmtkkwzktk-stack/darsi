@@ -11,9 +11,11 @@
     <link rel="stylesheet" href="assets/admin.css">
     <link rel="stylesheet" href="assets/admin-overview.css?v=1">
     <script src="assets/icons.js?v=11"></script>
-    <script src="assets/shared.js?v=2"></script>
-    <script defer src="assets/admin-overview.js?v=1"></script>
+    <script src="assets/shared.js?v=3"></script>
+    <script defer src="assets/faculty.js?v=1"></script>
+    <script defer src="assets/admin-overview.js?v=2"></script>
     <script defer src="assets/admin.js?v=10"></script>
+    <link rel="stylesheet" href="assets/faculty.css?v=1">
   </head>
   <body data-panel="overview">
     <header>
@@ -57,6 +59,7 @@
       <div id="boot" class="loading">جارٍ فتح لوحة الإدارة…</div>
       <section id="manager" hidden>
         <nav aria-label="أقسام الإدارة" id="panels"></nav>
+        <details class="card f-panel"><summary>روابط الدكاترة الخاصة</summary><div id="facultyLinks"></div></details>
         <div class="between heading-wrap">
           <div><h1>لوحة الإدارة</h1><small id="asOf">بتوقيت بغداد</small></div>
           <div class="row time-actions">

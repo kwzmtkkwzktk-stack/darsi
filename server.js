@@ -75,6 +75,7 @@ for (const page of [
   'shield',
   'experiments',
   'ibn_alhaytham_student_portal',
+  'inbox',
   'admin-overview',
   'admin-booklets',
   'admin-requests',
@@ -659,6 +660,11 @@ app.post('/api/auth/logout', (req, res) => {
 require('./admin-insights').register({
   app, adminPanelAuth, database: () => db, noCache, sendError,
 });
+const facultyIndexes = require('./faculty').register({
+  app, database: () => db, auth, currentAccount, publicUser, adminPanelAuth,
+  noCache, sendError, jwt, ObjectId,
+  secret: crypto.createHmac('sha256', JWT_SECRET || '').update('faculty-inbox-v1').digest(),
+});
 const campus = require('./campus')({
   app,
   auth,
@@ -692,6 +698,7 @@ async function start() {
   await db.collection('manual_accounts').createIndex({ email: 1 }, { unique: true, sparse: true });
   await db.collection('google_accounts').createIndex({ googleId: 1 }, { unique: true, sparse: true });
   await campus.indexes();
+  await facultyIndexes();
   app.listen(PORT, '0.0.0.0', () => console.log(`Server listening on ${PORT}`));
 }
 start().catch((e) => {

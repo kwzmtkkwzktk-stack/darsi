@@ -1,7 +1,7 @@
 'use strict';
 initUI();
 let signup = false;
-const destination = () => /^#(post\/[a-f0-9]{24}|games|mass|elements|notes)$/.test(location.hash) ? location.hash : '';
+const destination = () => /^#(post\/[a-f0-9]{24}|games|faculty|mass|elements|notes)$/.test(location.hash) ? location.hash : '';
 function showGamesEntry() {
   if (location.hash !== '#games') return;
   document.querySelector('.entry-form')?.scrollIntoView({ block: 'start' });

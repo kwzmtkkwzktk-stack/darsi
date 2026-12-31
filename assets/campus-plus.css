@@ -280,7 +280,7 @@
   .arena-hero p {font-size:12px}
 }
 @media(max-width:800px) {
-  #nav {grid-template-columns:repeat(6,minmax(0,1fr));padding-inline:4px}
+  #nav {grid-template-columns:repeat(7,minmax(0,1fr));padding-inline:4px}
   #nav button {padding-inline:1px}
   .arena-layout,.desk-mass {grid-template-columns:minmax(0,1fr)}
   .arena-hero img {width:43%;left:4%}
