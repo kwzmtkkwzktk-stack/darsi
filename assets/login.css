@@ -401,3 +401,10 @@ footer,
 @media (max-width: 410px), (min-width: 761px) and (max-width: 1000px) {
   #shieldLink, #experimentLink { font-size: 11px; gap: 5px; }
 }
+
+#gamesLink {
+  display:flex; align-items:center; justify-content:center; gap:10px;
+  grid-column:1/-1; min-height:43px; border-radius:13px;
+  background:#ffce83; color:#202047; font-weight:650; font-size:13px;
+}
+#gamesLink:hover { background:#ffdfa8; }

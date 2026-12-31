@@ -1,11 +1,19 @@
 'use strict';
 initUI();
 let signup = false;
-const linkedPost = /^#post\/[a-f0-9]{24}$/.test(location.hash) ? location.hash : '';
+const destination = () => /^#(post\/[a-f0-9]{24}|games|mass|elements|notes)$/.test(location.hash) ? location.hash : '';
+function showGamesEntry() {
+  if (location.hash !== '#games') return;
+  document.querySelector('.entry-form')?.scrollIntoView({ block: 'start' });
+  $('subtitle').textContent = 'سجّل دخولك لبدء الألعاب ورؤية ترتيبك بين زملائك.';
+}
+window.addEventListener('hashchange', showGamesEntry);
+$('gamesLink').addEventListener('click', () => requestAnimationFrame(showGamesEntry));
+showGamesEntry();
 const enter = () =>
   location.replace(
     'ibn_alhaytham_student_portal.html' +
-      (window.moleculeLab?.linkId() ? '?lab=' + moleculeLab.linkId() : linkedPost)
+      (window.moleculeLab?.linkId() ? '?lab=' + moleculeLab.linkId() : destination())
   );
 api('/auth/me')
   .then(enter)

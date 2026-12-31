@@ -92,7 +92,7 @@ async function api(path, method = 'GET', body, onExpire = false) {
     const d = await res.json().catch(() => ({ message: 'تعذّر الاتصال بالمنصة.' }));
     if (!res.ok) {
       if (res.status === 401 && onExpire)
-        location.replace('index.html' + (/^#post\/[a-f0-9]{24}$/.test(location.hash) ? location.hash : ''));
+        location.replace('index.html' + (/^#(post\/[a-f0-9]{24}|games|mass|elements|notes)$/.test(location.hash) ? location.hash : ''));
       throw Object.assign(new Error(d.message || 'تعذّر إكمال العملية.'), { status: res.status });
     }
     return d;

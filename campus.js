@@ -377,8 +377,10 @@ module.exports = function campus({
   route('delete', '/entries/:id', (req, user) =>
     changePlanner(user, { $pull: { entries: { _id: objectId(req.params.id) } } })
   );
+  const extraIndexes = require('./campus-extras').register({ route, database, reject, clean });
   return {
     async indexes() {
+      await extraIndexes();
       await posts().createIndex({ owner: 1, _id: -1 });
       await posts().createIndex({ kind: 1, _id: -1 });
       await database().collection('administrative_requests').createIndex({ requesterId: 1, createdAt: -1 });

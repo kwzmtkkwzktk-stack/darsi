@@ -25,6 +25,10 @@ const screens = {
   community: ['المجتمع', 'UsersRound', feedScreen],
   schedule: ['الجدول', 'CalendarDays', scheduleScreen],
   library: ['المكتبة', 'LibraryBig', libraryScreen],
+  games: ['الألعاب', 'CampusPad', () => Arena.screen()],
+  elements: ['الجدول الدوري', 'Atom', () => StudentDesk.elements()],
+  mass: ['حاسبة الكتلة المولية', 'Calculator', () => StudentDesk.mass()],
+  notes: ['دفتر ملاحظاتي', 'NotebookPen', () => StudentDesk.notes()],
   more: ['المزيد', 'Grid2X2', moreScreen],
   planner: ['المهام والامتحانات', 'ListChecks', plannerScreen],
   courses: ['المواد الدراسية', 'BookOpen', courseScreen],
@@ -32,7 +36,7 @@ const screens = {
   grade: ['درجاتي', 'Award', () => recordScreen('grade')],
   attendance: ['الحضور والغياب', 'ClipboardCheck', () => recordScreen('attendance')],
 };
-const mainNav = ['home', 'community', 'schedule', 'library', 'more'];
+const mainNav = ['home', 'community', 'games', 'schedule', 'library', 'more'];
 const routeAliases = {
   dashboard: 'home',
   exams: 'planner',
@@ -71,6 +75,7 @@ function hero() {
 function homeScreen() {
   const day = !state.weekAhead && state.day === baghdad().day ? 'اليوم' : days[state.day];
   return `<section id="welcome">${hero()}</section>
+  ${StudentDesk.shortcuts()}
   ${studyTools()}
   <div class="split home-grid">
     <section class="stack home-social">
@@ -103,6 +108,7 @@ function serviceCard() {
 }
 function moreScreen() {
   const list = [
+    'games', 'elements', 'mass', 'notes',
     'planner',
     'courses',
     'requests',
@@ -173,6 +179,8 @@ function render() {
   refreshNav();
   $('main').innerHTML = screens[state.page][2]();
   if (state.page === 'requests') loadRequests();
+  if (state.page === 'games') Arena.mount();
+  if (state.page === 'notes') StudentDesk.loadNotes();
 }
 function route() {
   const linked = location.hash.match(/^#post\/([a-f0-9]{24})$/);
@@ -183,6 +191,7 @@ function route() {
       ? routeAliases[raw]
       : 'home';
   closeModal();
+  Arena.leave();
   state.page = page;
   state.filter =
     raw === 'announcements'
@@ -304,10 +313,14 @@ async function searchNow(value) {
         schedule: 'محاضرات جدول',
         community: 'أسئلة منشورات نقاش استطلاع',
         requests: 'طلب وثيقة تأييد',
+        games: 'الالعاب لعبة ألعاب متصدرين المتصدرون المتصدرين تحدي اليوم نقاط ترتيب برق الرموز صيغ أزواج ميزان التفاعلات سلم العناصر',
+        elements: 'الجدول الدوري عنصر العناصر رمز العدد الذري الوزن',
+        notes: 'ملاحظات دفتر محاضرات تدوين',
+        mass: 'الكتلة المولية حاسبة مول غرام صيغ',
         more: 'إعدادات',
       }[key] || '';
     if (
-      (!q && ['library', 'community', 'planner', 'schedule'].includes(key)) ||
+      (!q && ['games', 'library', 'community', 'planner', 'schedule'].includes(key)) ||
       (q && norm(name + ' ' + alias).includes(q))
     )
       matches.push(resultRow('go', key, name, 'قسم', symbol));
@@ -378,7 +391,15 @@ function answerQuestion(raw) {
   const today = baghdad(),
     day = days.findIndex((d) => q.includes(norm(d).slice(2)));
   let body = '';
-  if (/مهم|مهام|واجب|امتحان|اختبار/.test(q)) {
+  if (/لعب|العاب|تحدي|متصدر|ترتيب/.test(q))
+    body = resultRow('go', 'games', 'الألعاب والمتصدّرون', 'تحدّي اليوم وجولات الكيمياء', 'CampusPad');
+  else if (/كتل|مولي|حاسب/.test(q))
+    body = resultRow('go', 'mass', 'حاسبة الكتلة المولية', 'أدخل صيغة المركّب', 'Calculator');
+  else if (/عنصر|عناصر|دوري|ذري/.test(q))
+    body = resultRow('go', 'elements', 'الجدول الدوري', 'ابحث بالاسم أو الرمز', 'Atom');
+  else if (/دفتر|ملاحظ/.test(q))
+    body = resultRow('go', 'notes', 'دفتر ملاحظاتي', 'كتابة وتنظيم ملاحظاتك الخاصة', 'NotebookPen');
+  else if (/مهم|مهام|واجب|امتحان|اختبار/.test(q)) {
     const todo = tasks().filter((t) => !t.done && (!/امتحان|اختبار/.test(q) || t.type === 'exam'));
     body =
       todo
