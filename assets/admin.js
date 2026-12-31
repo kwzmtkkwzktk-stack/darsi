@@ -2,6 +2,7 @@
 const panel = document.body.dataset.panel;
 const statuses = ['قيد المراجعة', 'قيد الإنجاز', 'مكتمل', 'مرفوض'];
 const panels = {
+  overview: ['نظرة عامة', 'ChartColumn'],
   community: ['المجتمع', 'MessagesSquare'],
   booklets: ['الملازم', 'LibraryBig'],
   requests: ['الطلبات', 'FileText'],
@@ -12,15 +13,18 @@ let items = [],
   listVersion = 0;
 function admin(url, method, body) {
   return api('/admin' + url, method, body).catch((err) => {
-    if (err.status === 401) showLogin();
+    if (err.status === 401 || err.status === 403) showLogin();
     throw err;
   });
 }
 function showLogin() {
+  listVersion++;
   items = [];
+  closeModal();
   $('manager').hidden = $('logout').hidden = $('boot').hidden = true;
   $('loginBox').hidden = false;
   $('code').value = '';
+  if (panel === 'overview') return AdminOverview.clear();
   $('items').innerHTML = '';
   $('editor').innerHTML = '';
 }
@@ -33,9 +37,10 @@ function setupManager() {
   $('panels').innerHTML = Object.entries(panels)
     .map(
       ([id, [name, s]]) =>
-        `<a href="admin-${id}.html" class="btn ${id === panel ? '' : 'line'}">${icon(s, 17)}${name}</a>`
+        `<a href="admin-${id}.html" ${id === panel ? 'aria-current="page"' : ''} class="btn ${id === panel ? '' : 'line'}">${icon(s, 17)}${name}</a>`
     )
     .join('');
+  if (panel === 'overview') return AdminOverview.show();
   $('listTitle').textContent = {
     booklets: 'الملازم المنشورة',
     requests: 'الطلبات الواردة',
@@ -157,60 +162,66 @@ $('loginForm').onsubmit = async (e) => {
     $('loginBtn').disabled = false;
   }
 };
-$('manager').addEventListener('submit', (e) => {
-  e.preventDefault();
-  const f = e.target,
-    fd = new FormData(f);
-  attempt(f.querySelector('[type=submit]'), async () => {
-    if (f.dataset.update) {
-      const d = await admin('/requests/' + f.dataset.update, 'PATCH', Object.fromEntries(fd));
-      items = items.map((r) => (r._id === f.dataset.update ? d.request : r));
-      if ($('filter').value !== 'all' && $('filter').value !== d.request.status) f.remove();
-      else f.outerHTML = requestCard(d.request);
-      toast('تم تحديث الطلب');
-      return;
-    }
-    if (f.id === 'announcement') {
-      await admin(mod, 'POST', { body: fd.get('body') });
-      $('filter').value = 'all';
-    } else {
-      if (!$('file').files.length && !$('url').value.trim()) throw Error('اختر ملفاً أو أدخل رابطاً.');
-      if ($('file').files[0]?.size > 30 * 1024 * 1024) throw Error('حجم الملف يتجاوز 30 ميغابايت.');
-      await admin('/booklets', 'POST', fd);
-    }
-    f.reset();
-    $('term').value = '';
-    toast('تم النشر');
-    await load();
+if (panel !== 'overview') {
+  $('manager').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const f = e.target,
+      fd = new FormData(f);
+    attempt(f.querySelector('[type=submit]'), async () => {
+      if (f.dataset.update) {
+        const d = await admin('/requests/' + f.dataset.update, 'PATCH', Object.fromEntries(fd));
+        items = items.map((r) => (r._id === f.dataset.update ? d.request : r));
+        if ($('filter').value !== 'all' && $('filter').value !== d.request.status) f.remove();
+        else f.outerHTML = requestCard(d.request);
+        toast('تم تحديث الطلب');
+        return;
+      }
+      if (f.id === 'announcement') {
+        await admin(mod, 'POST', { body: fd.get('body') });
+        $('filter').value = 'all';
+      } else {
+        if (!$('file').files.length && !$('url').value.trim()) throw Error('اختر ملفاً أو أدخل رابطاً.');
+        if ($('file').files[0]?.size > 30 * 1024 * 1024) throw Error('حجم الملف يتجاوز 30 ميغابايت.');
+        await admin('/booklets', 'POST', fd);
+      }
+      f.reset();
+      $('term').value = '';
+      toast('تم النشر');
+      await load();
+    });
   });
-});
-$('items').onclick = (e) => {
-  const btn = e.target.closest('button[data-act]');
-  if (!btn) return;
-  const { act, id } = btn.dataset;
-  if (act === 'more') return attempt(btn, () => load(true));
-  if (act === 'resolve')
-    return attempt(btn, async () => {
-      await admin(mod + '/' + id + '/resolve', 'PUT', {});
-      await load();
-      toast('أُغلقت البلاغات');
-    });
-  const title = { deleteComment: 'التعليق', deletePost: 'المنشور وتعليقاته', deleteBook: 'الملزمة' }[act];
-  if (title)
-    confirmAction('تأكيد الحذف', 'هل تريد حذف ' + title + ' نهائياً؟', 'حذف', async () => {
-      await admin((act === 'deleteBook' ? '/booklets' : mod) + '/' + id, 'DELETE');
-      await load();
-      toast('تم الحذف');
-    });
-};
-$('filter').onchange = () => (panel === 'community' ? load() : showItems());
-$('term').oninput = showItems;
-$('reload').onclick = () => load();
+  $('items').onclick = (e) => {
+    const btn = e.target.closest('button[data-act]');
+    if (!btn) return;
+    const { act, id } = btn.dataset;
+    if (act === 'more') return attempt(btn, () => load(true));
+    if (act === 'resolve')
+      return attempt(btn, async () => {
+        await admin(mod + '/' + id + '/resolve', 'PUT', {});
+        await load();
+        toast('أُغلقت البلاغات');
+      });
+    const title = { deleteComment: 'التعليق', deletePost: 'المنشور وتعليقاته', deleteBook: 'الملزمة' }[act];
+    if (title)
+      confirmAction('تأكيد الحذف', 'هل تريد حذف ' + title + ' نهائياً؟', 'حذف', async () => {
+        await admin((act === 'deleteBook' ? '/booklets' : mod) + '/' + id, 'DELETE');
+        await load();
+        toast('تم الحذف');
+      });
+  };
+  $('filter').onchange = () => (panel === 'community' ? load() : showItems());
+  $('term').oninput = showItems;
+  $('reload').onclick = () => load();
+}
 $('logout').onclick = () =>
   attempt($('logout'), async () => {
     await admin('/panel-logout', 'POST');
     showLogin();
+    localSet('admin-signout', String(Date.now()));
   });
+window.addEventListener('storage', (e) => {
+  if (e.key === 'ih.admin-signout') showLogin();
+});
 window.addEventListener('pageshow', (e) => {
   if (e.persisted) location.reload();
 });
