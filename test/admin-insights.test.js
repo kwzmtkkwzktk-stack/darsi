@@ -155,7 +155,7 @@ test('overview connects to existing admin pages and uses their shared login', ()
   assert.match(server,/app.get\('\/admin'.*redirect\('\/admin-overview.html'/);
   assert.ok(server.indexOf("require('./admin-insights').register") < server.indexOf("app.use('/api'"));
   for (const path of ['index.html','ibn_alhaytham_student_portal.html'])
-    assert.ok(read(path).includes('href="/admin"'));
+    assert.doesNotMatch(read(path), /href=["']\/?admin|دخول الإدارة/);
   const page=read('admin-overview.html');
   assert.match(page,/id="manager" hidden/);
   assert.match(page,/id="code" type="password"/);
