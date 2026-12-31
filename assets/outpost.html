@@ -28,17 +28,29 @@ nav{display:flex;gap:8px;flex-wrap:wrap}
 #bag button{display:block;width:100%;margin-bottom:8px}
 #bag button:disabled{opacity:.55}
 @media(max-height:480px){article{padding:12px!important;font-size:12px}p{margin:6px 0}#map{width:85px}#tip{top:12%}#stick{bottom:12px}#actions{bottom:10px;gap:4px}}
+#reticle{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;background:radial-gradient(circle,#ff563c 2px,transparent 3px);filter:drop-shadow(0 1px 1px #10232d)}
+#reticle:before,#reticle:after{content:"";position:absolute;inset:calc(50% - 1px) 0;background:linear-gradient(90deg,white 30%,transparent 30% 70%,white 70%)}
+#reticle:after{transform:rotate(90deg)}
+#reticle.zoom{width:77vmin;height:77vmin;box-shadow:0 0 0 110vmax #031016ee,inset 0 0 40px #000;border:4px solid #14262b}
+#reticle.zoom:before,#reticle.zoom:after{background:linear-gradient(90deg,#14262b 48%,transparent 48% 52%,#14262b 52%)}
+#reticle.hit{outline:3px solid #ffb84b}
+#tools{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);display:flex;gap:6px}
+#tools button{font-size:12px;min-width:60px;padding:9px}
+#fleet{display:flex;align-items:center;gap:8px;margin:10px 0}
+select{font:inherit;background:#123c4b;color:white;border:1px solid #68bead;border-radius:10px;padding:6px}
+#fire{box-shadow:inset 0 0 0 4px #49161570;border:2px solid #ffc09b}
+@media(max-width:460px){#tools{flex-direction:column;bottom:8px}#stick{left:10px;width:98px;height:98px}#actions{right:7px}#actions button{font-size:11px;max-width:117px}}
 </style></head><body>
 <canvas id="view"></canvas>
-<div id="hud"><div id="top"><button id="pause">Ⅱ</button><div class="panel"><b id="stats"></b><div id="hp"></div></div></div>
+<div id="hud"><div id="reticle"></div><div id="tools"><button id="scope">قنص ×4</button><button id="fly">إقلاع</button></div><div id="top"><button id="pause">Ⅱ</button><div class="panel"><b id="stats"></b><div id="hp"></div></div></div>
 <canvas id="map" width="200" height="200"></canvas><div id="tip" class="panel"></div>
 <div id="stick"><div id="nub"></div></div><div id="actions"><button id="take" class="hot" hidden></button><button id="mix">حقيبة الدمج</button><button id="fire">إطلاق</button></div></div>
 <div id="cover"><article class="panel">
 <small>ابن الهيثم　 /　 مهمّة ميدانية ٠١</small><h1 id="title">حصار الواحة</h1>
 <p id="info">فتّش البيوت الثلاثة المعلّمة باللون الفيروزي. اجمع ست بطاقات وادمجها على شكل ثلاثة أزواج لتشغيل الدرع. أسقط المسيّرات الحمراء حتى ما تستنزف طاقتك.</p>
-<div id="bag"></div>
-<p id="guide">حرّك العصا واسحب الشاشة للدوران. قرّب من البطاقة واضغط «التقاط». وجّه الشخصية نحو المسيّرة واضغط «إطلاق» للتصويب المساعد. على الحاسوب استعمل WASD والأسهم و E والمسافة و M.</p>
+<label id="fleet">اختر طائرتك <select id="plane"><option value="falcon">الصقر • سريع</option><option value="owl">البومة • تحويم دقيق</option></select></label><div id="bag"></div>
+<p id="guide">حرّك العصا واسحب الشاشة للدوران. قرّب من البطاقة واضغط «التقاط». اسحب أفقياً وعمودياً للتصويب، واضغط قنص للتقريب. أقلع من الخارج وحلّق بالعصا، ثم اهبط لجمع البطاقات. على الحاسوب WASD للحركة، المسافة للإطلاق، Q للقنص، F للطيران، E للالتقاط و M للدمج.</p>
 <nav><button class="hot" id="start">ابدأ المهمّة</button><button id="vr" hidden>دخول VR</button><a href="../index.html#games">الألعاب</a></nav>
 </article></div>
-<script src="bio/three.js"></script><script src="outpost.js"></script>
+<script src="bio/three.js"></script><script src="outpost.js?v=2"></script>
 </body></html>
