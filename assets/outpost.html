@@ -40,17 +40,28 @@ nav{display:flex;gap:8px;flex-wrap:wrap}
 select{font:inherit;background:#123c4b;color:white;border:1px solid #68bead;border-radius:10px;padding:6px}
 #fire{box-shadow:inset 0 0 0 4px #49161570;border:2px solid #ffc09b}
 @media(max-width:460px){#tools{flex-direction:column;bottom:8px}#stick{left:10px;width:98px;height:98px}#actions{right:7px}#actions button{font-size:11px;max-width:117px}}
+#choices{border-block:1px solid #ffffff29;padding:9px 0;margin:10px 0}
+#choices label{display:grid;grid-template-columns:1fr 2fr;align-items:center;gap:6px;margin:6px 0}
+#choices select{width:100%;font-size:13px}
+#preview{color:#a6f9de;background:none;border:0;padding:4px}
+#returnMenu{position:fixed;bottom:6vh;left:50%;transform:translateX(-50%)}
+#hud.hurt{box-shadow:inset 0 0 55px #ec46298f}
+#cover{align-items:safe center}
+#guide{font-size:12px;color:#d1edf2}
 </style></head><body>
 <canvas id="view"></canvas>
 <div id="hud"><div id="reticle"></div><div id="tools"><button id="scope">قنص ×4</button><button id="fly">إقلاع</button></div><div id="top"><button id="pause">Ⅱ</button><div class="panel"><b id="stats"></b><div id="hp"></div></div></div>
 <canvas id="map" width="200" height="200"></canvas><div id="tip" class="panel"></div>
 <div id="stick"><div id="nub"></div></div><div id="actions"><button id="take" class="hot" hidden></button><button id="mix">حقيبة الدمج</button><button id="fire">إطلاق</button></div></div>
-<div id="cover"><article class="panel">
+<button id="returnMenu" hidden>رجوع للاختيار</button><div id="cover"><article class="panel">
 <small>ابن الهيثم　 /　 مهمّة ميدانية ٠١</small><h1 id="title">حصار الواحة</h1>
-<p id="info">فتّش البيوت الثلاثة المعلّمة باللون الفيروزي. اجمع ست بطاقات وادمجها على شكل ثلاثة أزواج لتشغيل الدرع. أسقط المسيّرات الحمراء حتى ما تستنزف طاقتك.</p>
-<label id="fleet">اختر طائرتك <select id="plane"><option value="falcon">الصقر • سريع</option><option value="owl">البومة • تحويم دقيق</option></select></label><div id="bag"></div>
+<p id="info">فتّش بيوت الواحة التسعة. ادمج البطاقات الفيروزية الست لتفعيل الدرع. الصناديق الذهبية تعيد لك ٣٥ نقطة طاقة.</p>
+<div id="choices">
+<label>الشخصية<select id="hero"><option value="0">سند • المسعف</option><option value="1">نور • المستكشفة</option><option value="2">رعد • المهندس</option></select></label>
+<label>الصعوبة<select id="level"><option value="0">سهل • ٣ مسيّرات</option><option selected value="1">متوسط • ٦ مسيّرات</option><option value="2">صعب • ٩ مسيّرات</option></select></label>
+<label id="fleet">اختر طائرتك <select id="plane"><option value="falcon">الصقر • سريع</option><option value="owl">البومة • تحويم دقيق</option></select></label><button id="preview">معاينة الشخصية ↺</button></div><div id="bag"></div>
 <p id="guide">حرّك العصا واسحب الشاشة للدوران. قرّب من البطاقة واضغط «التقاط». اسحب أفقياً وعمودياً للتصويب، واضغط قنص للتقريب. أقلع من الخارج وحلّق بالعصا، ثم اهبط لجمع البطاقات. على الحاسوب WASD للحركة، المسافة للإطلاق، Q للقنص، F للطيران، E للالتقاط و M للدمج.</p>
 <nav><button class="hot" id="start">ابدأ المهمّة</button><button id="vr" hidden>دخول VR</button><a href="../index.html#games">الألعاب</a></nav>
 </article></div>
-<script src="bio/three.js"></script><script src="outpost.js?v=2"></script>
+<script src="bio/three.js"></script><script src="outpost.js?v=3"></script>
 </body></html>
