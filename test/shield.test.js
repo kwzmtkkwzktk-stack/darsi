@@ -8,10 +8,10 @@ const { questions, subjects } = require('../assets/shield/bank.js');
 const read = (p) => fs.readFileSync(path.join(__dirname, '..', p));
 const create = () => new Game(readSave(null));
 const wrong = (g) => (g.right + 1) % 3;
-test('all 60 original questions have distinct options and an explanation', () => {
-  assert.equal(questions.length, 60);
-  assert.equal(byId.size, 60);
-  assert.equal(new Set(questions.map((q) => q.ask)).size, 60);
+test('all 80 questions have distinct options and an explanation', () => {
+  assert.equal(questions.length, 80);
+  assert.equal(byId.size, 80);
+  assert.equal(new Set(questions.map((q) => q.ask)).size, 80);
   for (const q of questions) {
     assert.equal(q.options.length, 3);
     assert.equal(new Set(q.options).size, 3);

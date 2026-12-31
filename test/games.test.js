@@ -60,7 +60,7 @@ test('the daily quiz is shared across accounts and resets at Baghdad midnight, w
 });
 
 test('every game starts without answer keys, awards points for accuracy and uses server time', () => {
-  const limits = { daily:8, flash:10, order:3, pairs:6, balance:3 };
+  const limits = { daily:8, flash:10, order:3, pairs:6, balance:3, ions:8, atoms:8, solutions:8, detect:10 };
   for (const game of Object.keys(times)) {
     const items = deck(game, '2026-12-31');
     assert.equal(items.length, limits[game]);
@@ -201,5 +201,22 @@ test('both portal entry points and the responsive navigation expose the new game
   for (const name of ['chemistry','games','desk']) {
     assert.ok(html.includes('assets/'+name+'.js'));
     assert.ok(html.indexOf('assets/'+name+'.js')<html.indexOf('assets/portal.js'));
+  }
+});
+
+test('new rounds have distinct prompts, unique choices and explained answers',()=>{
+  for(const game of ['ions','atoms','solutions','detect']){
+    for(let i=0;i<50;i++){
+      const round=deck(game);
+      assert.equal(new Set(round.map(q=>q.prompt)).size,round.length);
+      for(const q of round){
+        assert.equal(new Set(q.choices).size,q.choices.length);
+        assert.ok(q.choices[q.key] && q.why.length>15);
+        if(game==='atoms'){
+          const formula=q.prompt.split('⁦')[1].split('⁩')[0];
+          assert.equal(+q.choices[q.key],calculate(formula).rows.reduce((sum,r)=>sum+r.count,0));
+        }
+      }
+    }
   }
 });

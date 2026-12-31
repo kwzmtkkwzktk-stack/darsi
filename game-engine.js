@@ -1,9 +1,9 @@
 'use strict';
 const { randomInt } = require('node:crypto');
-const { elements } = require('./assets/chemistry');
+const { elements, calculate } = require('./assets/chemistry');
 const { questions } = require('./assets/shield/bank');
 
-const times = { daily: 120, flash: 60, pairs: 90, order: 90, balance: 150 };
+const times = { daily: 120, flash: 60, pairs: 90, order: 90, balance: 150, ions: 90, atoms: 120, solutions: 150, detect: 60 };
 const common = elements.filter(e => e.z <= 36 || [47, 50, 53, 56, 78, 79, 80, 82].includes(e.z));
 const compounds = [
   ['الماء', 'H₂O'], ['ثاني أكسيد الكربون','CO₂'], ['كلوريد الصوديوم','NaCl'],
@@ -47,6 +47,10 @@ function quizItem(prompt, options, answer, why, draw) {
   const choices = shuffled(options, draw);
   return { prompt, choices, key: choices.indexOf(answer), why };
 }
+function numeric(prompt,answer,why) {
+  const wrong=shuffled([-2,-1,1,2,3].map(n=>answer+n).filter(n=>n>0)).slice(0,3);
+  return quizItem(prompt,[answer,...wrong].map(String),String(answer),why);
+}
 function deck(game, date) {
   if (game === 'daily') {
     const draw = date ? dayDraw(date) : randomInt;
@@ -54,6 +58,39 @@ function deck(game, date) {
       shuffled(questions.filter(q => q.subject === topic), draw).slice(0, 2));
     return shuffled(bank, draw).map(q => quizItem(q.ask, q.options, q.answer, q.why, draw));
   }
+  if (game === 'ions') return shuffled([
+    ['Na⁺',11,1],['Mg²⁺',12,2],['Al³⁺',13,3],['K⁺',19,1],['Ca²⁺',20,2],
+    ['Fe²⁺',26,2],['Fe³⁺',26,3],['Cu⁺',29,1],['Cu²⁺',29,2],['Zn²⁺',30,2],
+    ['F⁻',9,-1],['O²⁻',8,-2],['Cl⁻',17,-1],['Br⁻',35,-1],['S²⁻',16,-2],
+    ['N³⁻',7,-3],['Li⁺',3,1],['I⁻',53,-1],['Ag⁺',47,1],['Ba²⁺',56,2]
+  ]).slice(0,8).map(([ion,z,q])=>{
+    const count=z-q;
+    return numeric('كم إلكتروناً في الأيون ⁦'+ion+'⁩ إذا كان العدد الذري '+z+'؟',count,
+      'الذرة المتعادلة فيها '+z+' إلكتروناً. '+(q>0?'فقدت ':'اكتسبت ')+Math.abs(q)+'، فأصبح العدد '+count+'.');
+  });
+  if (game === 'atoms') return shuffled([...compounds,
+    ['','Ca(OH)₂'],['','Al₂(SO₄)₃'],['','Mg(NO₃)₂'],['','(NH₄)₂SO₄'],
+    ['','Ca₃(PO₄)₂'],['','Fe(OH)₃'],['','CuSO₄·5H₂O'],['','Na₂CO₃·10H₂O']
+  ]).slice(0,8).map(([,formula])=>{
+    const {rows}=calculate(formula);
+    const sum=rows.reduce((a,r)=>a+r.count,0);
+    return numeric('كم ذرّة بالمجموع في وحدة واحدة من الصيغة ⁦'+formula+'⁩؟',sum,
+      'نجمع أعداد الذرات بعد فكّ الأقواس ومعاملات ماء التبلور إن وجدت. ⁦'+rows.map(r=>r.symbol+' × '+r.count).join(' + ')+'⁩');
+  });
+  if (game === 'solutions') return shuffled([100,125,200,250,400,500,750,1000,1250,1500,2000,2500]).slice(0,8).map((ml,i)=>{
+    const c=randomInt(1,17)/4, mol=ml*c/1000;
+    const prompt=i%2?'تركيز محلول '+c+' مول/لتر وحجمه '+ml+' مل. كم مولاً من المذاب فيه؟':
+      'محلول حجمه النهائي '+ml+' مل يحتوي على '+mol+' مول. ما تركيزه بالمول/لتر؟';
+    const answer=i%2?mol:c;
+    return quizItem(prompt,[answer,answer*2,answer/2,answer*4].map(String),String(answer),
+      'الحجم باللتر '+ml/1000+'. '+(i%2?'نضرب التركيز في الحجم باللتر.':'نقسم عدد المولات على الحجم باللتر.'));
+  });
+  if (game === 'detect') return shuffled(common).slice(0,10).map((e,i)=>{
+    const field=i%2?'period':'group';
+    const actual=e[field], shown=randomInt(2)?actual:actual===1?2:actual-1;
+    return quizItem('يقع عنصر '+e.name+' في '+(i%2?'الدورة ':'المجموعة ')+shown+'.',['صح','خطأ'],
+      shown===actual?'صح':'خطأ',e.name+' في الدورة '+e.period+' والمجموعة '+e.group+'.');
+  });
   if (game === 'flash') return shuffled(common).slice(0, 10).map((e, i) => {
     const field = i % 2 ? 'name' : 'symbol';
     const prompt = i % 2 ? 'أي عنصر يرمز له بـ ' + e.symbol + '؟' : 'ما رمز عنصر ' + e.name + '؟';
