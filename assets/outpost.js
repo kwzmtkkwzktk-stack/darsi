@@ -1,6 +1,80 @@
 'use strict';
 const $=id=>document.getElementById(id);
 function boot(T){
+ const yard=new URLSearchParams(location.search).get('map')!=='oasis';
+ $('region').value=yard?'yard':'oasis';
+ $('region').onchange=()=>{location.search='?map='+$('region').value};
+ if(yard){
+  $('title').textContent='محطة الخريف';
+  $('info').textContent='استكشف المخازن والبيوت التسعة قرب برج المياه. اجمع البطاقات الفيروزية وادمجها لتفعيل الدرع. الصناديق الذهبية تعيد ٣٥ نقطة طاقة.';
+ }
+ const atlas={value:null},loaded={value:0};
+ const sheet=new Image();
+ if(yard)sheet.src='yard.webp';
+ function prepareTextures(){
+  if(!yard||loaded.value||!sheet.naturalWidth||!sun.shadow.map)return;
+  // Reuse the Texture class of the existing compact Three build.
+  const Texture=sun.shadow.map.texture.constructor;
+  const tex=new Texture(sheet);tex.needsUpdate=true;
+  atlas.value=tex;loaded.value=1;
+ }
+ const yardShader=`
+  uniform sampler2D yardAtlas;
+  uniform float atlasReady;
+  vec3 tileSample(float n,vec2 uv){
+   vec2 cell=vec2(mod(n,4.),2.-floor(n/4.));
+   vec2 unit=vec2(4.,3.);
+   vec2 coord=(cell+.018+fract(uv)*.964)/unit;
+   vec3 c=textureGrad(yardAtlas,coord,dFdx(uv)/unit,dFdy(uv)/unit).rgb;
+   return c*c;
+  }`;
+ const patina={
+  earth:`
+   vec3 landscape=tileSample(0.,p/68.+.5);
+   vec3 gravel=tileSample(1.,p/5.);
+   vec3 asphalt=tileSample(2.,(dx<dz?p.yx:p)/vec2(7.,3.5));
+   vec3 field=mix(vec3(.16,.155,.056),vec3(.55,.375,.194),smoothstep(.25,.7,blot));
+   field=mix(field,landscape*(.62+gravel*2.2),atlasReady*.83);
+   vec3 trackColor=mix(vec3(.205,.19,.166),asphalt,atlasReady*.78)*(.8+.24*dust);
+   diffuseColor.rgb=mix(trackColor,field,edge)*(.74+.45*grit);
+  `,
+  timber:`
+   vec2 uv=vec2(vPlace.x+vPlace.z,vPlace.y)/3.;
+   float seam=step(.94,fract(uv.y*12.));
+   diffuseColor.rgb*=mix(vec3(.84-.35*seam),tileSample(4.,uv)*2.25+.05,atlasReady);
+  `,
+  timber2:`
+   vec2 uv=vec2(vPlace.x+vPlace.z,vPlace.y)/3.;
+   diffuseColor.rgb*=mix(vec3(.84-.38*step(.92,fract(uv.x*11.))),tileSample(5.,uv)*2.8+.05,atlasReady);
+  `,
+  concrete:`
+   vec2 uv=vec2(vPlace.x+vPlace.z,vPlace.y)/3.5;
+   diffuseColor.rgb*=mix(vec3(.8+grain(uv*44.)*.32),tileSample(3.,uv)*3.8+.1,atlasReady);
+  `,
+  sheet:`
+   vec2 uv=vPlace.zx/3.;
+   diffuseColor.rgb*=mix(vec3(.8+.16*sin(uv.x*80.)),tileSample(6.,uv)*3.2+.07,atlasReady);
+  `,
+  bark:`
+   vec2 uv=vec2(vPlace.z+vPlace.x,vPlace.y)*vec2(1.3,.35);
+   diffuseColor.rgb*=mix(vec3(.5+grain(uv*16.)),tileSample(7.,uv)*6.+.16,atlasReady);
+  `,
+  rust:`
+   vec2 uv=vec2(vPlace.z+vPlace.x,vPlace.y)/2.4;
+   diffuseColor.rgb*=mix(vec3(.7+grain(uv*9.)*.46),tileSample(8.,uv)*4.6+.18,atlasReady);
+  `,
+  panel:`
+   vec2 uv=vec2(vPlace.z+vPlace.x,vPlace.y)/4.;
+   diffuseColor.rgb*=mix(vec3(.84-.2*step(.96,fract(uv.x*5.))),tileSample(9.,uv)*2.1+.08,atlasReady);
+  `,
+  barrel:`
+   diffuseColor.rgb*=mix(vec3(.89),tileSample(10.,vec2(vPlace.x+vPlace.z,vPlace.y)*.86)*4.8+.17,atlasReady);
+  `,
+  metal:`
+   vec2 uv=vec2(vPlace.x+vPlace.z,vPlace.y)/2.;
+   diffuseColor.rgb*=mix(vec3(.7+grain(uv*8.)*.42),tileSample(11.,uv)*6.+.15,atlasReady);
+  `
+ };
  const renderer=new T.WebGLRenderer({canvas:$('view'),antialias:true});
  renderer.xr.enabled=true;
  // The site's compact Three bundle exports its ArrayCamera through WebXR.
@@ -85,7 +159,8 @@ function boot(T){
   const mat=mesh.material.clone();
   mat.flatShading=false;mat.shininess=style==='glass'?65:2;
   mat.specular.set(style==='glass'?0x758c98:0x090807);
-  mat.customProgramCacheKey=()=>style;
+  const extra=yard&&patina[style];
+  mat.customProgramCacheKey=()=>style+(extra?'-yard':'');
   mat.onBeforeCompile=shader=>{
    shader.vertexShader='varying vec3 vPlace;\n'+shader.vertexShader.replace('#include <project_vertex>',`
     vec4 sitePos=vec4(transformed,1.);
@@ -94,7 +169,9 @@ function boot(T){
     #endif
     vPlace=(modelMatrix*sitePos).xyz;
     #include <project_vertex>`);
-   shader.fragmentShader='varying vec3 vPlace;\n'+noiseGL+'\n'+shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+surfaces[style]);
+   if(extra){shader.uniforms.yardAtlas=atlas;shader.uniforms.atlasReady=loaded}
+   const layer=(surfaces[style]||'')+(extra||'');
+   shader.fragmentShader=(extra?yardShader:'')+'varying vec3 vPlace;\n'+noiseGL+'\n'+shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+layer);
   };
   mesh.material=mat;
  }
@@ -117,6 +194,11 @@ function boot(T){
  const palettes=[[0xda8657,0x593c45],[0xeed3a2,0x167a7b],[0x81b9b4,0x274661],
  [0xe7a85b,0x904936],[0xe6b6a1,0x555188],[0xeee5c8,0x376963],
  [0x7999ae,0x24394d],[0xecaf80,0x94454b],[0xf4ce88,0x37556b]];
+ if(yard){
+  const tones=[0x586c54,0xb99d7c,0xa6aaa1,0xa7744d,0x736856,0x928570,0x63736b,0xd7c9b0,0x766754];
+  palettes.forEach((p,i)=>{p[0]=tones[i];p[1]=[0x394034,0x4c4135,0x333e41][i%3]});
+  scene.fog.color.set(0xd4c5ac);scene.fog.far=69;
+ }
  const cone=new T.CylinderGeometry(.04,.5,1,9);
  const pot=new T.CylinderGeometry(.5,.37,1,10);
  const leaf=new T.SphereGeometry(.5,7,5);
@@ -209,7 +291,7 @@ function boot(T){
   const h=3.6+(i%5)*.33;
   trees.push({x,z});
   part(garden,0x875337,x,h/2,z,.43,h,.43,trunk);
-  if(i%3===0){
+  if(!yard&&i%3===0){
    for(let j=0;j<13;j++){
     const u=j/13;
     const frond=part(garden,j%2?0x496d37:0x74893c,x,h,z,1,.83+.32*u,1-.45*u,palm);
@@ -220,7 +302,7 @@ function boot(T){
   }else if(i%3===1){
    for(let j=0;j<3;j++)part(garden,[0x215e51,0x327962,0x65974e][j],x,h*.54+j*.93,z,3-j*.57,2.6,3-j*.57,cone);
   }else{
-   for(let j=0;j<4;j++)part(garden,[0x477b47,0x789842,0x609344,0x90aa52][j],x+Math.sin(j*2),h-.9+j*.32,z+Math.cos(j*2),2.95,2.5,2.8,leaf);
+   for(let j=0;j<4;j++)part(garden,(yard?[0x6a6226,0x91722e,0x867335,0xb1974c]:[0x477b47,0x789842,0x609344,0x90aa52])[j],x+Math.sin(j*2),h-.9+j*.32,z+Math.cos(j*2),2.95,2.5,2.8,leaf);
   }
   for(let j=0;j<6;j++){
    const a=j*2.4;
@@ -229,6 +311,44 @@ function boot(T){
  }
  for(const x of [-24,-10,10,24])for(const z of [-28,-14,1,14,28])tree(x,z,trees.length);
  for(const x of [-27,27])for(let z=-25;z<=25;z+=5)tree(x,z,trees.length);
+ const obstacles=[];
+ if(yard){
+  const steel=0x627071,oxide=0x96432b,cement=0xb6b1a2;
+  const cylinder=new T.CylinderGeometry(.5,.5,1,20);
+  function block(x,z,w,d,h,c){
+   obstacles.push({x,z,w,d,h});
+   part(garden,c,x,h/2,z,w,h,d);
+  }
+  for(const [x,z] of [[-13,7],[14,8],[6,-14],[-21,12]]){
+   block(x,z,5.5,2.22,2.45,steel);
+   for(const side of [-1,1]){
+    for(let j=0;j<18;j++)part(garden,0x374344,x-2.55+j*.3,1.23,z+side*1.12,.085,2.36,.06);
+    for(const off of [-.71,-.18,.18,.71])part(garden,0x383735,x+side*2.77,1.21,z+off,.08,2.25,.07);
+    part(garden,oxide,x,2.41,z+side*1.13,5.56,.095,.1);
+   }
+  }
+  for(const [x,z] of [[-5,6],[5,11],[-6,-14],[19,2],[-20,-9],[19,-15]]){
+   block(x,z,3,.52,.93,cement);
+   part(garden,0x847f72,x,.1,z,3,.2,.72);
+   for(const side of [-1,1]){
+    const bx=x+side*2.1;
+    obstacles.push({x:bx,z,w:.78,d:.78,h:1.13});
+    part(garden,0xb52e1d,bx,.56,z,.76,1.12,.76,cylinder);
+    for(const y of [.09,.37,.77,1.06])part(garden,0x392e2a,bx,y,z,.79,.035,.79,cylinder);
+   }
+  }
+  // The reservoir and boarding stairs sit beyond the flight boundary.
+  const tx=-12,tz=-33;
+  for(const a of [-1,1])for(const b of [-1,1]){
+   part(garden,oxide,tx+a*1.6,4,tz+b*1.6,.24,8,.24);
+   for(let k=0;k<2;k++)part(garden,steel,tx,2+4*k,tz+b*1.6,.15,5,.16).rotation.z=a*.68;
+  }
+  part(garden,cement,tx,8,tz,5.3,.3,5.3);
+  part(garden,oxide,tx,10.2,tz,4.7,4.3,4.7,cylinder);
+  for(let j=0;j<4;j++)part(garden,steel,tx,8.3+j*1.27,tz,4.82,.12,4.82,cylinder);
+  part(garden,steel,tx,12.8,tz,5.2,1.1,5.2,cone);
+  for(let i=0;i<23;i++)part(garden,steel,tx, .3+i*.34,tz+2.1,.84,.07,.09);
+ }
  for(const [i,{x,z,face:f}] of houses.entries()){
   const [color,trim]=palettes[i],front=z+4.5*f;
   const detail=(c,u,y,v,w,h,d,geo)=>part(garden,c,x+u,y,front+v*f,w,h,d,geo);
@@ -269,10 +389,10 @@ function boot(T){
   part(roof,trim,x,4.1,z,10.8,.32,9.8);
   part(roof,trim,x,3.55,front,3.2,.89,.44);
   for(let j=0;j<=i%3;j++)part(roof,0xffebaa,x+(j-i%3/2)*.48,3.55,front+.24*f,.24,.43,.1);
-  if(i%3===0){
+  if(yard||i%3===0){
    for(const side of [-1,1]){
-    part(roof,0x9b4835,x+side*2.64,4.9,z,5.7,.25,9.85).rotation.z=-side*.27;
-    for(let j=0;j<13;j++)part(roof,0x803b2c,x+side*2.64,5.03,z+j*.77-4.62,5.68,.065,.105).rotation.z=-side*.27;
+    part(roof,yard?0x8d8c80:0x9b4835,x+side*2.64,4.9,z,5.7,.25,9.85).rotation.z=-side*.27;
+    for(let j=0;j<13;j++)part(roof,yard?0x555853:0x803b2c,x+side*2.64,5.03,z+j*.77-4.62,5.68,.065,.105).rotation.z=-side*.27;
    }
    part(roof,color,x,4.2,z,9.7,2.55,9.2,leaf);
   }else if(i%3===1){
@@ -310,6 +430,12 @@ function boot(T){
   if(ground)finishSurface(obj,'earth');
   else if(m===materials.get(0x7ebabc))finishSurface(obj,'glass');
   else if(m===materials.get(0xc6ac8c))finishSurface(obj,'tile');
+  else if(yard&&m===materials.get(0x875337))finishSurface(obj,'bark');
+  else if(yard&&m===materials.get(0x96432b))finishSurface(obj,'rust');
+  else if(yard&&m===materials.get(0xb6b1a2))finishSurface(obj,'concrete');
+  else if(yard&&m===materials.get(0x627071))finishSurface(obj,'metal');
+  else if(yard&&m===materials.get(0xb52e1d))finishSurface(obj,'barrel');
+  else if(yard&&plaster.has(m))finishSurface(obj,['timber','panel','concrete','timber2'][palettes.findIndex(p=>materials.get(p[0])===m)%4]);
   else if(plaster.has(m))finishSurface(obj,'plaster');
   else if(obj.geometry===leaf||obj.geometry===cone||obj.geometry===palm)finishSurface(obj,'canopy');
   obj.castShadow=!ground&&obj.geometry!==grassGeo;
@@ -317,6 +443,9 @@ function boot(T){
  }
  for(const roof of roofs)for(const m of roof.children)m.castShadow=m.receiveShadow=true;
 
+ if(yard)for(const roof of roofs)for(const m of roof.children){
+  if(m.material===materials.get(0x8d8c80))finishSurface(m,'sheet');
+ }
  const player=new T.Group();scene.add(player);
  const limbs=[];
  for(const side of [-1,1]){
@@ -501,7 +630,7 @@ function boot(T){
   for(let i=0;i<7;i++)sparks.push({m:lit(p,.1),v:new V(Math.random()-.5,Math.random()-.25,Math.random()-.5).multiplyScalar(5),ttl:.24});
  }
  function solid(p){
-  if(p.y<.05)return true;
+  if(p.y<.05||obstacles.some(o=>p.y<o.h&&Math.abs(p.x-o.x)<o.w/2+.03&&Math.abs(p.z-o.z)<o.d/2+.03))return true;
   if(p.y<3.6&&trees.some(t=>Math.hypot(t.x-p.x,t.z-p.z)<.23))return true;
   if(p.y>4.32)return false;
   if(p.y>3.9&&indoors(p.x,p.z))return true;
@@ -563,7 +692,7 @@ function boot(T){
  pos.set(0,0,9);
  const note=s=>{tip=s;until=time+1.8};
  function blocked(x,z,r=.35){
-  return Math.abs(x)>24||Math.abs(z)>29||trees.some(t=>Math.hypot(x-t.x,z-t.z)<.21+r)||walls.some(w=>Math.abs(w.x-x)<w.w/2+r&&Math.abs(w.z-z)<w.d/2+r);
+  return Math.abs(x)>24||Math.abs(z)>29||obstacles.some(o=>Math.abs(x-o.x)<o.w/2+r&&Math.abs(z-o.z)<o.d/2+r)||trees.some(t=>Math.hypot(x-t.x,z-t.z)<.21+r)||walls.some(w=>Math.abs(w.x-x)<w.w/2+r&&Math.abs(w.z-z)<w.d/2+r);
  }
  function clear(a,b){
   const n=Math.ceil(a.distanceTo(b)*7);
@@ -723,9 +852,10 @@ function boot(T){
   map.clearRect(0,0,200,200);map.save();map.translate(100,100);map.scale(2.64,2.64);
   map.strokeStyle='#fffa';map.lineWidth=.5;houses.forEach(({x,z})=>map.strokeRect(x-5,z-4.5,10,9));
   function dot(m,color){if(m.visible){map.fillStyle=color;map.beginPath();map.arc(m.position.x,m.position.z,1.15,0,Math.PI*2);map.fill()}}
+  map.fillStyle='#eac295';obstacles.forEach(o=>map.fillRect(o.x-o.w/2,o.z-o.d/2,o.w,o.d));
   loot.forEach((m,i)=>dot(m,i<6?'#65ffdc':'#ffb343'));bots.forEach(b=>dot(b.m,'#ff5547'));
   map.translate(pos.x,pos.z);map.rotate(-yaw);map.fillStyle='#ffd678';map.beginPath();map.moveTo(0,-2.5);map.lineTo(2,2);map.lineTo(-2,2);map.fill();map.restore();
-  sky.position.copy(rig.position);renderer.render(scene,cam);
+  prepareTextures();sky.position.copy(rig.position);renderer.render(scene,cam);
  }
  if(navigator.xr)navigator.xr.isSessionSupported('immersive-vr').then(ok=>{
   $('vr').hidden=!ok;
