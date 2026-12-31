@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>حصار الواحة | ابن الهيثم</title>
+<link rel="stylesheet" href="base.css">
+<style>
+*{box-sizing:border-box;touch-action:none;user-select:none}
+body{margin:0;background:#103442;color:white;font:14px Alexandria,sans-serif;overflow:hidden}
+#view,#hud,#cover{position:fixed;inset:0;width:100%;height:100%}
+#hud{pointer-events:none;text-shadow:0 1px 3px #081c24}
+button,a,.panel{border:1px solid #ffffff42;border-radius:16px;background:#092433db;color:white;padding:11px;font:inherit;text-decoration:none}
+button,a{cursor:pointer;pointer-events:auto;font-weight:650}
+.hot{background:#ffca65;color:#132f35}
+#top{position:absolute;top:12px;right:12px;display:flex;gap:6px;align-items:start}
+#hp{height:6px;background:#44efbb;border-radius:9px;margin-top:7px}
+#map{position:absolute;left:12px;top:12px;background:#092433ca;border-radius:50%;border:1px solid #ffffff64;width:min(25vw,128px)}
+#tip{position:absolute;top:26%;left:50%;transform:translateX(-50%);text-align:center;white-space:nowrap;font-size:13px}
+#stick{position:absolute;bottom:24px;left:24px;width:114px;height:114px;border:2px solid #ffffff70;border-radius:50%;background:#09243350;pointer-events:auto;display:grid;place-items:center}
+#nub{width:50px;height:50px;background:#ffffffc0;border-radius:50%}
+#actions{position:absolute;bottom:22px;right:18px;display:grid;gap:8px;justify-items:end}
+#fire{border-radius:50%;height:73px;width:73px;background:#cf503cdb}
+#cover{display:grid;place-items:center;background:linear-gradient(95deg,#031721ac,#05192c44);padding:12px;overflow:auto;touch-action:pan-y}
+[hidden]{display:none!important}
+article{width:min(440px,100%);padding:24px!important;line-height:1.85;touch-action:pan-y}
+article *{touch-action:pan-y}
+h1{margin:2px 0;color:#ffda89;font-size:clamp(23px,5vw,36px)}
+small{color:#88f6d8}
+nav{display:flex;gap:8px;flex-wrap:wrap}
+#bag button{display:block;width:100%;margin-bottom:8px}
+#bag button:disabled{opacity:.55}
+@media(max-height:480px){article{padding:12px!important;font-size:12px}p{margin:6px 0}#map{width:85px}#tip{top:12%}#stick{bottom:12px}#actions{bottom:10px;gap:4px}}
+</style></head><body>
+<canvas id="view"></canvas>
+<div id="hud"><div id="top"><button id="pause">Ⅱ</button><div class="panel"><b id="stats"></b><div id="hp"></div></div></div>
+<canvas id="map" width="200" height="200"></canvas><div id="tip" class="panel"></div>
+<div id="stick"><div id="nub"></div></div><div id="actions"><button id="take" class="hot" hidden></button><button id="mix">حقيبة الدمج</button><button id="fire">إطلاق</button></div></div>
+<div id="cover"><article class="panel">
+<small>ابن الهيثم　 /　 مهمّة ميدانية ٠١</small><h1 id="title">حصار الواحة</h1>
+<p id="info">فتّش البيوت الثلاثة المعلّمة باللون الفيروزي. اجمع ست بطاقات وادمجها على شكل ثلاثة أزواج لتشغيل الدرع. أسقط المسيّرات الحمراء حتى ما تستنزف طاقتك.</p>
+<div id="bag"></div>
+<p id="guide">حرّك العصا واسحب الشاشة للدوران. قرّب من البطاقة واضغط «التقاط». وجّه الشخصية نحو المسيّرة واضغط «إطلاق» للتصويب المساعد. على الحاسوب استعمل WASD والأسهم و E والمسافة و M.</p>
+<nav><button class="hot" id="start">ابدأ المهمّة</button><button id="vr" hidden>دخول VR</button><a href="../index.html#games">الألعاب</a></nav>
+</article></div>
+<script src="bio/three.js"></script><script src="outpost.js"></script>
+</body></html>

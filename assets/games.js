@@ -50,6 +50,7 @@ const Arena = (() => {
             <img src="assets/campus-cup.svg" alt="" width="260" height="235">
           </div>
           <div id="gStats" class="card g-stats">${loading}</div>
+          <a class="card g-shield" style="background:linear-gradient(115deg,#123040,#126457);color:white;text-decoration:none" href="assets/outpost.html"><span>${icon("Target",26)}</span><span class="grow"><b>حصار الواحة • 3D</b><small style="color:#cffae6">استكشف البيوت، اجمع المركّبات وواجه المسيّرات</small></span>${icon("ChevronLeft",20)}</a>
           <div class="between g-label"><h2>اختر لعبتك</h2>${btn('rules',icon('CircleHelp',17)+' كيف تُحسب النقاط؟','','link')}</div>
           <div class="arena-cards">
             ${['ions','atoms','solutions','detect','flash','pairs','order','balance'].map((key,i)=>{
