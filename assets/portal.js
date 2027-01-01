@@ -157,6 +157,8 @@ function profile() {
    <button class="selection" data-act="theme">${icon(dark ? 'Sun' : 'Moon')}<span class="grow">${dark ? 'الوضع الفاتح' : 'الوضع الليلي'}</span>${icon('ChevronLeft', 17)}</button>
    <button class="selection" data-act="lab">${icon('FlaskConical')}<span class="grow">المجموعة المختبرية</span><small>${groups[state.planner.group]}</small></button>
    <button class="selection" data-act="saved">${icon('Bookmark')}<span class="grow">المنشورات المحفوظة</span>${icon('ChevronLeft', 17)}</button>
+<div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;padding:12px;font-size:14px"><a style="color:inherit;text-decoration:underline" href="/assets/privacy.html">سياسة الخصوصية</a><a style="color:inherit;text-decoration:underline" href="/assets/terms.html">شروط الاستخدام</a><a style="color:inherit;text-decoration:underline" href="/assets/safety.html">حماية الأطفال</a><a style="color:inherit;text-decoration:underline" href="/assets/delete.html">حذف الحساب</a></div>
+   ${window.previewApi?'':'<button class="selection" data-act="safetyReport">بلاغ حماية طفل أو إساءة</button><button class="selection" data-act="blockList">الحسابات المحظورة</button><button class="selection danger-txt" data-act="deletion">طلب حذف الحساب والبيانات</button>'}
    ${window.previewApi ? '<button class="btn line" data-act="preview">عن المعاينة</button>' : `<button class="btn line danger-txt" data-act="logout">${icon('LogOut', 18)} تسجيل الخروج</button>`}`
   );
 }
@@ -463,6 +465,28 @@ async function press(btn) {
         'معاينة تفاعلية',
         '<p>هذه بيانات توضيحية لتجربة المنصة. تبقى تغييراتك في هذه الجلسة فقط، ولا تتصل المعاينة بقاعدة بيانات الجامعة أو بحسابك.</p><button class="btn" data-act="close">متابعة التجربة</button>'
       );
+    case 'deletion':
+      return confirmAction('طلب حذف الحساب والبيانات','ترسل الإدارة تأكيداً بعد مراجعة هويتك. يشمل الطلب الحساب والمشاركات وبيانات الدراسة. لا يحدث الحذف فوراً.','إرسال الطلب',async()=>{
+        await call('/admin-requests','POST',{category:'الخصوصية',title:'حذف الحساب والبيانات',details:'أطلب حذف حسابي وجميع بياناتي المرتبطة به. يرجى تأكيد الحذف عبر بريد الحساب.'});toast('أُرسل طلب الحذف إلى الإدارة');
+      });
+    case 'safetyReport': {
+      modal('إبلاغ عن إساءة أو خطر على طفل',`<p>اذكر ما حدث فقط. لا ترفق صوراً أو بيانات حساسة. يتلقى فريق الإدارة بلاغك مع بيانات حسابك.</p><textarea id="safetyBody" maxlength="1500" rows="4" placeholder="وصف البلاغ" style="width:100%"></textarea><button id="safeSend" class="btn">إرسال للإدارة</button>`);
+      $('safeSend').onclick=e=>attempt(e.currentTarget,async()=>{
+        const desc=$('safetyBody').value.trim();if(desc.length<3)throw Error('اكتب وصفاً للبلاغ');
+        await call('/admin-requests','POST',{title:'بلاغ سلامة ومراجعة حساب',category:'سلامة الأطفال والمجتمع',details:'منشور '+(id||'عام')+' / تعليق '+(btn.dataset.comment||'—')+' — '+desc});
+        closeModal();toast('وصل البلاغ للإدارة');
+      });return;
+    }
+    case 'blockAuthor':
+      return confirmAction('حظر الحساب','تختفي منشوراتكما وتعليقاتكما عن بعضكما في المجتمع.','حظر',async()=>{
+        await call('/campus/posts/'+id+'/block','PUT',{comment:btn.dataset.comment||''});location.replace('/ibn_alhaytham_student_portal.html#community');location.reload();
+      });
+    case 'blockList':{
+      const {list}=await call('/campus/blocks');
+      return modal('الحسابات المحظورة',list.map(b=>`<button class="selection" data-act="unblockAuthor" data-id="${esc(b.target)}">رفع الحظر عن ${esc(b.name)}</button>`).join('')||'<p>لا توجد حسابات محظورة.</p>');
+    }
+    case 'unblockAuthor':
+      await call('/campus/blocks/'+id,'DELETE');closeModal();toast('رُفع الحظر');return refreshFeed();
     case 'logout':
       return confirmAction('تسجيل الخروج', 'هل تريد تسجيل الخروج من حسابك؟', 'تسجيل الخروج', async () => {
         await call('/auth/logout', 'POST');
@@ -728,3 +752,4 @@ async function startPortal() {
 }
 initUI();
 startPortal();
+
