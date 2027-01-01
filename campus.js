@@ -15,6 +15,7 @@ module.exports = function campus({
   database,
 }) {
   const posts = () => database().collection('campus_posts');
+  const blocks = () => database().collection('campus_user_blocks');
   const planners = () => database().collection('campus_planners');
   const routes = '/api/campus';
   const moderation = '/api/admin/community';
@@ -41,6 +42,11 @@ module.exports = function campus({
           const record = await currentAccount(req.session);
           if (!record) return sendError(res, 401, 'سجّل الدخول مجدداً.');
           user = publicUser(record);
+          if(suffix.startsWith('/posts') || suffix==='/activity'){
+            const pairs=await blocks().find({$or:[{by:user.id},{target:user.id}]},{projection:{by:1,target:1}}).toArray();
+            user.hidden=pairs.map(x=>x.by===user.id?x.target:x.by);
+            if(req.params.id && user.hidden.length && await posts().findOne({_id:objectId(req.params.id),owner:{$in:user.hidden}},{projection:{_id:1}}))reject('هذا المنشور غير متاح.',404);
+          }
         }
         const result = await fn(req, user, admin, res);
         if (!res.headersSent) res.json(result || { ok: true });
@@ -73,7 +79,7 @@ module.exports = function campus({
       choice: votes[myId] ?? -1,
       reported: reports.includes(myId),
       ...(user ? {} : { reportCount: reports.length }),
-      comments: comments.map((c) => ({
+      comments: comments.filter(c=>!user?.hidden?.includes(c.owner)).map((c) => ({
         _id: c._id,
         body: c.body,
         name: c.name,
@@ -83,7 +89,7 @@ module.exports = function campus({
     };
   }
   async function list(req, user) {
-    const filter = {};
+    const filter = user?.hidden?.length ? {owner:{$nin:user.hidden}} : {};
     const { before, kind } = req.query;
     if (before) filter._id = { $lt: objectId(before) };
     if (['question', 'discussion', 'poll', 'news'].includes(kind)) filter.kind = kind;
@@ -103,6 +109,14 @@ module.exports = function campus({
     const rows = await posts().find(filter, { projection: postFields }).sort({ _id: -1 }).limit(16).toArray();
     return { posts: rows.slice(0, 15).map((p) => present(p, user)), more: rows.length > 15 };
   }
+  route('put','/posts/:id/block',async(req,user)=>{
+    const doc=await posts().findOne({_id:objectId(req.params.id)},{projection:{owner:1,name:1,comments:1}});
+    const who=req.body?.comment?doc?.comments.find(c=>String(c._id)===req.body.comment):doc;
+    if(!who?.owner||who.owner===user.id)reject('تعذر حظر هذا الحساب.');
+    await blocks().updateOne({_id:user.id+':'+who.owner},{$set:{by:user.id,target:who.owner,name:who.name}},{upsert:true});
+  });
+  route('get','/blocks',async(_,user)=>({list:await blocks().find({by:user.id},{projection:{_id:0,target:1,name:1}}).toArray()}));
+  route('delete','/blocks/:target',async(req,user)=>{await blocks().deleteOne({by:user.id,target:req.params.target});});
   async function create(req, user, admin, res) {
     if (!admin) await readUpload(req, res);
     const kind = admin ? 'news' : req.body?.kind;
@@ -227,7 +241,7 @@ module.exports = function campus({
           { $match: { owner: user.id, 'comments.0': { $exists: true } } },
           { $project: { image: 0 } },
           { $unwind: '$comments' },
-          { $match: { 'comments.owner': { $ne: user.id } } },
+          { $match: { 'comments.owner': { $nin: [user.id,...(user.hidden||[])] } } },
           { $sort: { 'comments.createdAt': -1 } },
           { $limit: 12 },
           {
@@ -381,9 +395,11 @@ module.exports = function campus({
   return {
     async indexes() {
       await extraIndexes();
+      await blocks().createIndex({by:1}); await blocks().createIndex({target:1});
       await posts().createIndex({ owner: 1, _id: -1 });
       await posts().createIndex({ kind: 1, _id: -1 });
       await database().collection('administrative_requests').createIndex({ requesterId: 1, createdAt: -1 });
     },
   };
 };
+
