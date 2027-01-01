@@ -675,6 +675,40 @@ const campus = require('./campus')({
   sendError,
   database: () => db,
 });
+// Public change markers only. Content continues to require an authenticated session.
+const mobileRelease = crypto.createHash('sha256').update(process.env.RENDER_GIT_COMMIT ||
+  ['server.js','index.html','ibn_alhaytham_student_portal.html','assets/portal.js','assets/login.js'].filter(f=>require('fs').existsSync(path.join(__dirname,f)))
+    .map(f => require('fs').readFileSync(path.join(__dirname,f),'utf8')).join('\n')).digest('hex').slice(0,24);
+let mobileSnapshot, mobileRefresh, mobileExpires=0;
+async function mobileUpdates() {
+  const accounts = db.collection('google_accounts');
+  const owners = [null];
+  const ownerHash = '0913e91eebde52bdcfbd6336e9062b4614097f26df523dc5fb285de672f7484f';
+  for await (const account of accounts.find({email:/^kte/},{projection:{email:1}})) {
+    if (crypto.createHash('sha256').update(account.email).digest('hex') === ownerHash) {
+      owners.push(String(account._id));
+      break;
+    }
+  }
+  const recent = async (name, filter) => (await db.collection(name).find(filter,{projection:{_id:1}})
+    .sort({_id:-1}).limit(32).toArray()).map(row=>String(row._id));
+  const [posts,books] = await Promise.all([
+    recent('campus_posts',{owner:{$in:owners}}), recent('study_booklets',{})
+  ]);
+  mobileSnapshot = {release:mobileRelease,posts,books};
+  mobileExpires = Date.now()+15000;
+  return mobileSnapshot;
+}
+app.get('/api/mobile/updates',async (_req,res)=>{
+  noCache(res);
+  try {
+    if(Date.now()>=mobileExpires) {
+      if(!mobileRefresh) mobileRefresh=mobileUpdates().finally(()=>{mobileRefresh=null;});
+      await mobileRefresh;
+    }
+    res.json(mobileSnapshot);
+  } catch {sendError(res,503,'تعذّر جلب التحديثات.');}
+});
 app.use('/api', (req, res) => sendError(res, 404, 'الخدمة غير موجودة.'));
 app.get('/', (req, res) => {
   noCache(res);
