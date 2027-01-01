@@ -113,6 +113,7 @@ function postDialog(p) {
       (c) => `<div class="comment row">
     ${avatar(c.name, c.mine ? 'self' : '')}<div class="grow"><div class="row wrap"><b>${esc(c.name)}</b><small>${when(c.createdAt)}</small></div>
     <p dir="auto">${esc(c.body)}</p>
+    ${c.mine || window.previewApi?'':`<button class="link" data-act="blockAuthor" data-id="${p._id}" data-comment="${c._id}">حظر المعلّق</button> · <button class="link" data-act="safetyReport" data-id="${p._id}" data-comment="${c._id}">إبلاغ عن التعليق أو الحساب</button>`}
     ${p.kind === 'question' ? `<button class="link make-card" data-act="replyCard" data-id="${c._id}">${icon('Layers', 15)} حفظ كبطاقة مراجعة</button>` : ''}
     </div>
     ${c.mine ? smallBtn('removeReply', 'Trash2', 'حذف التعليق', c._id, 'danger', 16) : ''}
@@ -132,6 +133,7 @@ function postMenu(p) {
     'خيارات المنشور',
     `<div class="stack">
     <button class="selection" data-act="saveMenu" data-id="post:${p._id}">${state.planner.saved.includes('post:' + p._id) ? 'إزالة من المحفوظات' : 'حفظ المنشور'}${icon('Bookmark')}</button>
+    ${!p.mine && !window.previewApi ? `<button class="selection" data-act="safetyReport" data-id="${p._id}">إبلاغ عن المحتوى أو الحساب</button>${p.kind==='news'?'':'<button class="selection" data-act="blockAuthor" data-id="'+p._id+'">حظر صاحب المنشور</button>'}` : ''}
     ${window.previewApi ? '' : `<button class="selection" data-act="copyPost" data-id="${p._id}">نسخ رابط المنشور${icon('ExternalLink')}</button>`}
     ${
       p.mine
@@ -233,7 +235,15 @@ async function refreshFeed(append = false, show = true) {
     }
   }
 }
+function agreeCommunity(){
+ if(window.previewApi)return;
+ const key='communityTerms3:'+state.user.id;
+ if(localStorage.getItem(key)==='yes')return;
+ if(!confirm('قبل النشر، أوافق على شروط الاستخدام وحظر التنمر والاستغلال والمحتوى المسيء ونشر بيانات الآخرين. أستطيع قراءة الشروط من حسابي أو أسفل الصفحة.'))throw Error('لم يتم النشر.');
+ localStorage.setItem(key,'yes');
+}
 async function postForm(form) {
+  agreeCommunity();
   const fd = new FormData(form),
     body = fd.get('body').trim();
   const options = fd
@@ -272,6 +282,7 @@ async function postForm(form) {
   toast('تم نشر مشاركتك');
 }
 async function replyForm(form) {
+  agreeCommunity();
   const body = form.elements.reply.value.trim();
   if (!body) throw Error('اكتب تعليقاً قبل الإرسال.');
   const { post } = await call('/campus/posts/' + form.dataset.id + '/comments', 'POST', { body });
@@ -281,3 +292,4 @@ async function replyForm(form) {
     $('modal').scrollTop = $('modal').scrollHeight;
   }
 }
+
