@@ -16,8 +16,18 @@ app.get(['/', '/index.html'], (_req, res, next) => {
 });
 // Wake waiting Android clients only after a successful publication.
 app.post(['/api/campus/posts','/api/admin/community/posts','/api/admin/booklets'],(_req,res,next)=>{
+  const json=res.json;
+  let id,kind;
+  res.json=function(payload){
+    if(payload?.post?._id){kind='posts';id=String(payload.post._id);}
+    if(payload?.booklet?._id){kind='books';id=String(payload.booklet._id);}
+    return json.call(this,payload);
+  };
   res.once('finish',()=>{
-    if(res.statusCode>=200 && res.statusCode<300) invalidateMobile();
+    if(res.statusCode>=200 && res.statusCode<300){
+      invalidateMobile();
+      pushPublication(kind,id).catch(pushError);
+    }
   });
   next();
 });
@@ -706,6 +716,41 @@ async function mobileUpdates() {
   mobileExpires = Date.now()+15000;
   return mobileSnapshot;
 }
+// Only event identifiers are sent to FCM. The portal authorizes access to content.
+const fcmFile='/etc/secrets/firebase.json';
+let fcmClient;
+function fcmEnabled(){return require('fs').existsSync(fcmFile);}
+async function sendMobilePush(kind,id){
+  if(!fcmEnabled()||!['posts','books','release'].includes(kind)||!/^[a-f0-9]{24}$/.test(id))return;
+  if(!fcmClient){
+    const credentials=JSON.parse(require('fs').readFileSync(fcmFile,'utf8'));
+    if(credentials.project_id!=='ibn-alhaytham'||credentials.type!=='service_account')throw Error('Unexpected Firebase project');
+    const {GoogleAuth}=require('google-auth-library');
+    fcmClient=new GoogleAuth({credentials, scopes:['https://www.googleapis.com/auth/firebase.messaging']});
+  }
+  const client=await fcmClient.getClient();
+  await client.request({
+    url:'https://fcm.googleapis.com/v1/projects/ibn-alhaytham/messages:send',
+    method:'POST',timeout:10000,
+    data:{message:{topic:'campus_official_v1',data:{kind,id},
+      android:{priority:'HIGH',ttl:'3600s',restricted_package_name:'sbs.dleneiq.campus'}}}
+  });
+}
+function pushError(e){console.warn('FCM delivery failed',e.response?.status||'configuration or network');}
+async function pushPublication(kind,id){
+  if(!fcmEnabled()||!id)return;
+  const snapshot=await readMobile();
+  if(snapshot[kind]?.includes(id))await sendMobilePush(kind,id);
+}
+async function pushDeployment(){
+  if(!fcmEnabled())return;
+  const history=db.collection('mobile_push_releases');
+  const claim=await history.updateOne({_id:mobileRelease},{$setOnInsert:{createdAt:new Date()}},{upsert:true});
+  if(!claim.upsertedCount)return;
+  try{await sendMobilePush('release',mobileRelease);}
+  catch(e){await history.deleteOne({_id:mobileRelease});throw e;}
+}
+
 const mobileWaiters = new Set();
 let mobileEpoch=0;
 function mobileTag(data) {
@@ -769,7 +814,10 @@ async function start() {
   await db.collection('google_accounts').createIndex({ googleId: 1 }, { unique: true, sparse: true });
   await campus.indexes();
   await facultyIndexes();
-  app.listen(PORT, '0.0.0.0', () => console.log(`Server listening on ${PORT}`));
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(`Server listening on ${PORT}`);
+    pushDeployment().catch(pushError);
+  });
 }
 start().catch((e) => {
   console.error('Startup failed:', e);
