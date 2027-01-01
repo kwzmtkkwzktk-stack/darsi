@@ -216,3 +216,32 @@ article h3{margin:12px 0 6px}
 #answers .col{overflow-wrap:anywhere}
 @media(max-width:450px){.heroart{width:59%;left:-10%}.words p{max-width:165px}}
 .heroart img.legacy{height:75%;margin-top:9%;border-radius:50%;object-fit:cover;aspect-ratio:1;width:85%}
+
+/* Restaurant table cinema, isolated from menu and cart interactions. */
+.reel{position:relative;isolation:isolate;overflow:hidden;aspect-ratio:3/2;border-radius:20px;margin:0 0 14px;background:#25170f;color:white}
+.reel .food,.reel video,.reel:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:0;margin:0;pointer-events:none}
+.reel video{opacity:0}
+.reel.playing video{opacity:1}
+.reel:after{content:"";background:linear-gradient(180deg,#160b073b,transparent 30%,transparent 52%,#150a0499 80%,#110804de);z-index:1}
+.reel-head,.reel-foot{position:absolute;z-index:2;left:11px;right:11px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.reel-head{top:10px}
+.reel-head span,.reel button{display:inline-flex;align-items:center;gap:5px;background:#1b110ec7;border:1px solid #fff3;backdrop-filter:blur(10px);border-radius:30px;padding:4px 10px;font-size:12px;font-weight:700}
+.reel-head svg{height:16px;width:16px}
+.reel-head span svg{color:#ffcf8a}
+.reel .reel-skip{min-height:36px}
+.reel.ended .reel-skip{visibility:hidden}
+.reel-foot{bottom:18px;right:16px;left:14px;text-shadow:0 1px 4px #0008}
+.reel-foot div{min-width:0}
+.reel-foot b,.reel-foot span{display:block;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;font-weight:900;font-size:19px;line-height:1.6}
+.reel-foot span{font-size:13px;color:#ffe6c6;font-weight:700}
+.reel .reel-state{width:42px;height:42px;flex:none;border-color:#fff8;padding:0;background:#160e0999}
+.reel-state svg{width:18px;height:18px;stroke-width:2.6}
+.reel progress{appearance:none;-webkit-appearance:none;position:absolute;z-index:2;bottom:9px;left:16px;height:3px;width:calc(100% - 32px);background:#ffffff4a;border:0;border-radius:4px;overflow:hidden;color:#ffaa63}
+.reel progress::-webkit-progress-bar{background:transparent}
+.reel progress::-webkit-progress-value{background:#ffab65}
+.reel progress::-moz-progress-bar{background:#ffab65}
+.reel.compact{aspect-ratio:auto;background:transparent;border-radius:14px}
+.reel.compact:after{display:none}
+.reel.compact button{width:100%;padding:12px;background:#fff1e6;font-size:14px;color:#a62a00;border-radius:14px;gap:8px}
+.reel.compact svg{height:17px;width:17px}
+@media(max-width:359px){.reel-head span,.reel-head button{font-size:11px;padding:4px 7px}.reel-foot b{font-size:16px}.reel-head{left:7px;right:7px}}

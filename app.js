@@ -9,6 +9,7 @@ function missingHero(){
 heroPicture.onerror=missingHero;
 if(heroPicture.complete&&!heroPicture.naturalWidth)missingHero();
 const symbols={
+ play:'M7 4l13 8-13 8Z',pause:'M8 5v14M16 5v14',replay:'M3 4v6h6M3 10a9 9 0 1 1 1.4 7',
  heart:'M12 21 3 12C-3 4 7 0 12 7 17 0 27 4 21 12Z',
  arrow:'M21 12H3m7-7-7 7 7 7',right:'M3 12H21m-7-7 7 7-7 7',
  pin:'M20 10Q20 15 12 22 4 15 4 10a8 8 0 1 1 16 0M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
@@ -47,6 +48,7 @@ if(!cities[city])city=-1;
 function toast(msg){const t=$('#toast');clearTimeout(toastTimer);t.textContent=msg;t.hidden=false;toastTimer=setTimeout(()=>t.hidden=true,2600)}
 let view='',back=null,serial=0,busy=false;
 function show(title,html,kind,prev=null){
+ stopReel();
  if(kind!=='checkout')pin=null;
  serial++;view=kind;back=prev;$('#back').classList.toggle('shown',!!prev);
  $('#popupTitle').textContent=title;article.innerHTML=html;
@@ -55,7 +57,7 @@ function show(title,html,kind,prev=null){
 function closeSheet(){if(!busy&&dlg.open)dlg.close()}
 dlg.addEventListener('cancel',e=>{e.preventDefault();if(busy)return;if(back)back();else closeSheet()});
 dlg.addEventListener('click',e=>{if(e.target===dlg)closeSheet()});
-dlg.addEventListener('close',()=>{if(!dlg.open){pin=null;serial++;view='';back=null;article.replaceChildren()}});
+dlg.addEventListener('close',()=>{if(!dlg.open){stopReel();pin=null;serial++;view='';back=null;article.replaceChildren()}});
 function setCity(n){city=n;keep('wakCity',n)}
 function home(){cat=0;fav=false;limitPrice=0;sort='normal';hasMenu=false;q.value='';closeSheet();render();$('#cats').scrollLeft=0;window.scrollTo(0,0)}
 function reset(){setCity(-1);home()}
@@ -95,13 +97,13 @@ function placeSheet(p,prev=null){
  const id=places.indexOf(p);
  const menu=(p.menu||[]).map((m,j)=>`<div class="dish"><div class="money"><b>${esc(m.name)}</b><strong>${cash(m.price)}</strong></div><p>${esc(m.details)}</p>
  ${m.available===false?'<span class="warn">غير متوفرة</span>':p.paused?'':'<div class="row between"><span class="note">سعر الوجبة</span><span data-dish="'+j+'">'+mealChoice(p,j)+'</span></div>'}</div>`).join('');
- show(p.n,`${cover(p)}${loc(p)}<p>${esc(p.details)}</p>${p.hours?'<p>أوقات العمل · '+esc(p.hours)+'</p>':''}
+ show(p.n,`<section class="reel" aria-label="عرض المائدة"></section>${loc(p)}<p>${esc(p.details)}</p>${p.hours?'<p>أوقات العمل · '+esc(p.hours)+'</p>':''}
  <div class="actions"><a class="secondary" href="${url}" target="_blank" rel="noopener noreferrer">${icon('pin')}الخريطة</a>${p.phone?'<a class="secondary" href="tel:'+esc(p.phone)+'">اتصل بالمطعم</a>':''}</div>
  ${p.paused?'<div class="summary">استقبال الطلبات متوقف مؤقتاً</div>':'<div class="money"><span>أجور التوصيل</span><b>'+feeText(p)+'</b></div>'}
  ${menu?'<h3>الوجبات</h3>'+menu:p.paused?'':'<p>ماكو قائمة أسعار منشورة. اكتب شنو تريد والإدارة تتواصل وياك لتأكيد التوفر والسعر قبل التجهيز.</p>'}
  ${p.paused?'':btn(menu?'طلب خاص خارج القائمة':'اكتب طلبك','custom',menu?'secondary full':'primary','data-n="'+id+'"')}
- <p class="note">الطلبات تروح لإدارة وكلني. الصور قد تكون توضيحية.</p><div id="cartLink" class="sticky"></div>`,'place',prev);
- article.dataset.place=id;updateOrderLink()
+ <p class="note">الطلبات تروح لإدارة وكلني. الصور والفيديو للتوضيح وقد تختلف عن الأطباق الفعلية.</p><div id="cartLink" class="sticky"></div>`,'place',prev);
+ article.dataset.place=id;updateOrderLink();startReel(p)
 }
 const actions={
  home,reset,close:closeSheet,back:()=>back?.(),city:citySheet,choose:n=>{setCity(n);closeSheet();render()},
@@ -112,7 +114,7 @@ const actions={
  save:n=>{const id=byIndex(n).id;saved.has(id)?saved.delete(id):saved.add(id);keep('wakSaved',[...saved]);render();toast(saved.has(id)?'انضاف للمفضلة':'تمت الإزالة من المفضلة')},
  privacy:()=>show('الخصوصية والطلبات',`<h3>تأكيد طلبك</h3><p>وكلني دليل مستقل. تستلم الإدارة طلبك وتتأكد من السعر والتوفر ومنطقة التوصيل معك قبل التنفيذ. لا يقتطع التطبيق أي مبلغ ولا يرسل الطلب مباشرةً للمطعم.</p>
  <h3>رقم الموبايل والموقع</h3><p>تقدر تكتب العنوان يدوياً. إذا اخترت تحديد الموقع، نطلب إذن جهازك مرة لتلك العملية. ما نتتبع حركتك. عند الإرسال تظهر بيانات التواصل والعنوان والنقطة المختارة للإدارة لتنفيذ الطلب. تحذف حقول التواصل والموقع عند التسليم أو الإلغاء، وتنتهي صلاحية سجل الطلب بعد ٧ أيام وتُجدول إزالته. لا تكتب بيانات شخصية في وصف الوجبة.</p>
- <h3>على جهازك</h3><p>اقتراحات المساعد تُحسب محلياً. نحفظ المدينة والمفضلة ومفاتيح متابعة الطلبات على هذا الجهاز. تقدر تمسح مفاتيح المتابعة من طلباتي. قد تسجل الاستضافة بيانات اتصال تقنية. عند فتح الخرائط أو الاتصال تنتقل لخدمة خارجية. صور الأكلات توضيحية من Unsplash وصورة مصممة لوكلني.</p>`,'privacy')
+ <h3>على جهازك</h3><p>اقتراحات المساعد تُحسب محلياً. نحفظ المدينة والمفضلة ومفاتيح متابعة الطلبات على هذا الجهاز. تقدر تمسح مفاتيح المتابعة من طلباتي. قد تسجل الاستضافة بيانات اتصال تقنية. عند فتح الخرائط أو الاتصال تنتقل لخدمة خارجية. صور الأكلات توضيحية من Unsplash وصورة مصممة لوكلني. عروض المائدة مشاهد تخيّلية مصممة بمساعدة الذكاء الاصطناعي. نختار العرض على جهازك حسب صنف المطعم أو وجباته، وقد يختلف شكل الأكل وطريقة تقديمه عن المشهد.</p>`,'privacy')
 };
 $('#brand').onclick=reset;$('#city').onclick=citySheet;q.oninput=render;
 $('#search').onsubmit=e=>{e.preventDefault();q.blur();scrollResults()};
@@ -208,6 +210,73 @@ Object.assign(actions,{
  adviceAdd:(n,b)=>add(byIndex(n),Number(b.dataset.j),Number(b.dataset.qty),true),
  noLimit:n=>{const a=preferences(lastPrompt);ask((a.kind||'اختارلي')+' '+(cities[n]||''))}
 });
+// One local AI-assisted visual per category. The caption always comes from the live menu.
+const reelVisit=new Map();
+function tableScene(p){
+ const visit=reelVisit.get(p.id)||0;
+ reelVisit.set(p.id,visit+1);
+ const choices=[];
+ for(const dish of available(p)){
+  const name=clean(dish.name),prediction=classify(name);
+  let clip=prediction.conf>=.55?cats.indexOf(prediction.k):0;
+  if(/دولم|محشي/.test(name))clip=8;
+  else if(/قوزي|برياني|مندي|كبسه|مجبوس/.test(name))clip=7;
+  else if(clip===7)clip=0;
+  if(clip>0)choices.push({dish,clip})
+ }
+ if(choices.length)return choices[visit%choices.length];
+ const fallback=cats.indexOf(p.k);
+ return {clip:fallback>0&&fallback<7?fallback:7+visit%2}
+}
+let stopReel=()=>{};
+function startReel(p){
+ const frame=article.querySelector('.reel'),scene=tableScene(p);
+ const title=scene.dish?esc(scene.dish.name):'مائدة '+esc(p.n);
+ const detail=scene.dish?'من القائمة · '+cash(scene.dish.price):esc(cities[p.c])+' · '+esc(p.k);
+ const src='/media/table51_'+scene.clip+'?v=1';
+ function compact(failed){
+  stopReel();
+  frame.className='reel compact';
+  frame.innerHTML='<button type="button">'+icon(failed?'replay':'play')+(failed?'تعذّر تشغيل الفيديو · أعد المحاولة':'إعادة عرض المائدة')+'</button>';
+  frame.querySelector('button').onclick=run
+ }
+ function run(){
+  frame.className='reel';
+  frame.innerHTML=`${cover(p)}
+  <video muted autoplay playsinline preload="auto" disablepictureinpicture aria-label="عرض مائدة تخيّلي بدون صوت"></video>
+  <div class="reel-head"><span>${icon('spark')}مشهد بالذكاء الاصطناعي</span>
+  <button type="button" class="reel-skip">تخطّي ${icon('arrow')}</button></div>
+  <div class="reel-foot"><div><b>${title}</b><span>${detail}</span></div>
+  <button type="button" class="reel-state" aria-label="تشغيل العرض">${icon('play')}</button></div>
+  <progress dir="rtl" max="7" value="0" aria-label="تقدّم العرض"></progress>`;
+  const video=frame.querySelector('video'),control=frame.querySelector('.reel-state'),bar=frame.querySelector('progress');
+  let active=true;
+  stopReel=()=>{
+   active=false;
+   stopReel=()=>{};
+   video.pause();video.removeAttribute('src');video.load()
+  };
+  function update(){
+   if(!active)return;
+   const ended=video.ended,paused=video.paused;
+   control.innerHTML=icon(ended?'replay':paused?'play':'pause');
+   control.setAttribute('aria-label',ended?'إعادة العرض':paused?'تشغيل العرض':'إيقاف مؤقت');
+   frame.classList.toggle('ended',ended)
+  }
+  function play(){
+   if(video.ended)video.currentTime=0;
+   video.play().catch(()=>{if(active)update()})
+  }
+  video.onplaying=()=>{if(active){frame.classList.add('playing');update()}};
+  video.onpause=video.onended=update;
+  video.ontimeupdate=()=>{if(active)bar.value=video.currentTime};
+  video.onerror=()=>{if(active)compact(true)};
+  control.onclick=()=>video.paused?play():video.pause();
+  frame.querySelector('.reel-skip').onclick=()=>compact(false);
+  video.muted=true;video.src=src;play()
+ }
+ run()
+}
 const statuses={pending:'بانتظار التأكيد',accepted:'تم تأكيد الطلب',preparing:'قيد التجهيز',delivery:'بالطريق',done:'تم التسليم',cancelled:'ملغي'};
 let basket=null;
 let access=read('wakOrders',[]).filter(x=>x.ts>Date.now()-604800000&&/^[a-f0-9]{64}$/.test(x.token));

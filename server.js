@@ -61,6 +61,32 @@ return http.createServer(async(req,res)=>{
  try{records=(await listing(db)).filter(p=>!p.hidden)}catch{records=places}
  return send('const cities='+JSON.stringify(cities)+',places='+JSON.stringify(records)+';','text/javascript; charset=utf-8')
  }
+ // The stable /media/ URL works with both the web client and previous Android clients.
+ const reel=path.match(/^\/media\/table51_([1-8])$/);
+ if(reel){
+  if(req.method!=='GET'&&req.method!=='HEAD')fail('القراءة فقط',405);
+  const file=__dirname+'/clips/'+reel[1]+'.mp4';
+  const {size}=await fs.promises.stat(file);
+  const range=req.headers.range;
+  const headers={'Content-Type':'video/mp4','Accept-Ranges':'bytes','Cache-Control':'public, max-age=2592000, immutable'};
+  let start=0,end=size-1;
+  if(range){
+   const m=/^bytes=(\d*)-(\d*)$/.exec(range);
+   if(m?.[1]){start=Number(m[1]);if(m[2])end=Math.min(Number(m[2]),size-1)}
+   else if(m?.[2])start=Math.max(size-Number(m[2]),0);
+   else start=size;
+   if(start>end||start>=size||!Number.isSafeInteger(start)||!Number.isSafeInteger(end)){
+    res.writeHead(416,{'Content-Range':'bytes */'+size});return res.end()
+   }
+   headers['Content-Range']='bytes '+start+'-'+end+'/'+size;
+  }
+  res.writeHead(range?206:200,{...headers,'Content-Length':end-start+1});
+  if(req.method==='HEAD')return res.end();
+  const input=fs.createReadStream(file,{start,end});
+  input.on('error',()=>res.destroy());
+  res.on('close',()=>input.destroy());
+  return input.pipe(res)
+ }
  const match=path.match(/^\/media\/([a-zA-Z0-9_-]{1,90})$/);
  if(match){
  const doc=await db.findOne({_id:match[1],hidden:false},{projection:{photo:1}});
