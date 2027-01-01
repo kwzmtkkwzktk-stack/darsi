@@ -1,8 +1,19 @@
-<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>وكلني • إدارة المطاعم</title><link rel="stylesheet" href="/admin.css"><script defer src="/admin.js"></script></head>
-<body><header><img src="/logo.svg" alt="">وكلني <span>إدارة المطاعم</span><a href="/" target="_blank" rel="noopener">عرض الموقع ↖</a><button hidden id="logout">خروج</button></header>
+<!doctype html><html dir="rtl" lang="ar"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>وكلني • لوحة الإدارة</title><link rel="stylesheet" href="/admin.css"><script defer src="/admin.js"></script></head>
+<body>
+<header><img src="/logo.svg" alt="">وكلني <span>لوحة الإدارة</span><a href="/" target="_blank" rel="noopener">عرض الموقع ↖</a><button hidden id="logout">خروج</button></header>
 <main><aside id="status" role="status" hidden></aside>
-<form id="login" hidden><img src="/logo.svg" width="60" alt=""><h1>أهلاً بعودتك</h1><p>سجّل دخولك لإدارة المطاعم والوجبات.</p><label>رمز الإدارة<input id="pass" type="password" autocomplete="current-password" required></label><button class="orange">دخول لوحة الإدارة</button></form>
+<form id="login" hidden><img src="/logo.svg" width="60" alt=""><h1>أهلاً بعودتك</h1><p>سجّل دخولك لإدارة الطلبات والمطاعم.</p><label>رمز الإدارة<input id="pass" type="password" autocomplete="current-password" required></label><button class="orange">دخول لوحة الإدارة</button></form>
+<nav id="sections" hidden><button id="toHome">المطاعم</button><button id="toOrders">الطلبات <span id="badge" hidden></span></button></nav>
 <section id="home" hidden><div class="bar"><h1>مطاعمي</h1><button id="add" class="orange">＋ مطعم جديد</button></div><div id="stats"></div><input type="search" id="filter" placeholder="ابحث باسم المطعم أو المدينة" aria-label="بحث"><section id="rows"></section></section>
+<section id="orders" hidden>
+<div class="bar"><h1>طلبات الزبائن</h1><button id="reload">تحديث ↻</button></div>
+<div class="bar stats"><div>بانتظار التأكيد<b id="pending">٠</b></div><div>قيد التنفيذ<b id="work">٠</b></div><div>مكتملة<b id="done">٠</b></div></div>
+<div class="bar"><label class="flex">عرض الطلبات<select id="scope"><option value="active">النشطة فقط</option><option value="all">كل الطلبات خلال ٧ أيام</option></select></label>
+<label class="flex">تصفية الصفحة<input id="needle" type="search" placeholder="رقم الطلب أو المطعم"></label></div>
+<p id="time"></p><div id="inbox"></div><div class="bar"><button id="earlier" hidden>الأحدث</button><button id="older" hidden>الأقدم</button></div>
+</section>
 <form id="edit" hidden>
 <div class="bar"><h1 id="title"></h1><button type="button" id="cancel">رجوع</button></div>
 <fieldset><legend>بيانات المطعم</legend><div class="grid">
@@ -14,6 +25,12 @@
 <label>أوقات العمل<input id="hours" maxlength="100" placeholder="من ١١ صباحاً إلى ١٢ ليلاً"></label>
 </div><label>تفاصيل المطعم<textarea id="description" maxlength="700" placeholder="المطبخ، التوصيل، الجلسات العائلية…"></textarea></label>
 <label>صورة الغلاف<input id="file" type="file" accept="image/jpeg,image/webp,image/png"></label><img id="preview" alt="الغلاف" hidden><button id="removePic" type="button">إعادة الصورة الافتراضية</button></fieldset>
+<fieldset><legend>التوصيل</legend>
+<label>أجور التوصيل بالدينار<input id="fee" inputmode="numeric" maxlength="10" placeholder="اترك الحقل فارغاً لتحديد السعر بالاتصال"></label>
+<p>اكتب 0 للتوصيل المجاني. للطلبات الخاصة تتفق على المبلغ الكلي مع الزبون.</p>
+<label><input id="paused" type="checkbox"> إيقاف استقبال الطلبات لهذا المطعم مؤقتاً</label></fieldset>
 <fieldset><legend>قائمة الوجبات</legend><div id="meals"></div><button type="button" id="plus">＋ إضافة وجبة</button></fieldset>
 <div class="bar bottom"><label><input id="hidden" type="checkbox"> إخفاء عن الزوار</label><button id="submit" class="orange">حفظ ونشر</button></div></form></main>
-<template id="meal"><div class="meal"><div class="grid"><label>اسم الوجبة *<input required maxlength="70" placeholder="مثلاً كباب عراقي"></label><label>السعر بالدينار العراقي *<input required inputmode="numeric" maxlength="12" placeholder="١٢٬٠٠٠"></label></div><label>تفاصيل الوجبة<textarea maxlength="300" placeholder="المكونات، الحجم، الإضافات…"></textarea></label><div class="bar"><label><input type="checkbox" checked> متوفرة</label><button type="button">إزالة الوجبة</button></div></div></template></body></html>
+<template id="meal"><div class="meal"><div class="grid"><label>اسم الوجبة *<input required maxlength="70" placeholder="مثلاً كباب عراقي"></label><label>السعر بالدينار العراقي *<input required inputmode="numeric" maxlength="12" placeholder="١٢٬٠٠٠"></label></div><label>تفاصيل الوجبة<textarea maxlength="300" placeholder="المكونات، الحجم، الإضافات…"></textarea></label><div class="bar"><label><input type="checkbox" checked> متوفرة</label><button type="button">إزالة الوجبة</button></div></div></template>
+<dialog id="detail"><div class="bar"><h2>تفاصيل الطلب</h2><button id="dismiss" aria-label="إغلاق">×</button></div><article></article><div id="err" role="alert"></div></dialog>
+</body></html>

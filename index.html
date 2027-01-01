@@ -1,13 +1,41 @@
-<!doctype html><html dir="rtl" lang="ar"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#fffaf4"><title>وكلني | مطاعم العراق</title><link rel="icon" href="logo.svg"><link rel="stylesheet" href="style.css">
-<body><main>
-<header><button id="brand"><img src="logo.svg" alt="">وكلني</button>
-<button id="city"><i data-i="pin"></i><span>العراق</span><i data-i="down"></i></button>
-<button id="fav" aria-label="المفضلة"><i data-i="heart"></i><b>المفضلة</b><small>0</small></button></header>
-<section class="hero"><div class="copy">
-<div class="flag">دليل مطاعم العراق</div>
-<h1>شنو مشتهي <em>اليوم؟</em></h1>
-<form id="search"><i data-i="search"></i><input type="search" placeholder="دوّر على مطعم، أكلة أو منطقة" aria-label="بحث"><button aria-label="ابحث"><i data-i="arrow"></i></button></form></div></section>
-<nav></nav><section id="results"><div class="row"><h2></h2><button id="pick"><i data-i="dice"></i>اختارلي</button></div><div id="cards"></div></section>
-<footer>وكلني · قد تكون الصور توضيحية<br>تأكد من أوقات العمل والأسعار من المطعم مباشرةً. <button id="info">الخصوصية والمصادر</button></footer></main>
-<dialog><button id="close" aria-label="إغلاق">×</button><article></article></dialog>
-<script src="data.js"></script><script src="app.js"></script></body></html>
+<!doctype html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#fffdf9">
+<title>وكلني | اختار وجبتك واطلبها</title>
+<link rel="icon" href="logo.svg"><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="shell top">
+<button id="brand" aria-label="وكلني الرئيسية"><img src="logo.svg" alt="">وكلني</button>
+<button id="city" aria-label="اختيار المدينة"><i data-i="pin"></i><span>كل العراق</span><i data-i="down"></i></button>
+<form id="search" role="search"><i data-i="search"></i><input type="search" maxlength="80" placeholder="ابحث عن مطعم، وجبة أو منطقة" aria-label="بحث"><button type="button" data-action="filter" aria-label="فلترة"><i data-i="filter"></i></button></form>
+<div class="tools"><button data-action="history" aria-label="طلباتي" title="طلباتي"><i data-i="receipt"></i></button>
+<button data-action="fav" id="fav" aria-label="المفضلة" title="المفضلة"><i data-i="heart"></i></button>
+<button data-action="cart" class="bag"><i data-i="bag"></i>سلّتي <b data-count>0</b></button></div>
+</div></header>
+<main class="shell">
+<section class="hero">
+<div class="swirl"></div>
+<div class="heroart"><img src="img/20.webp" alt="برغر بالجبنة" fetchpriority="high"></div>
+<div class="words"><span class="eyebrow"><i data-i="spark"></i> مساعدك الذكي</span>
+<h1>حاير <em>شتاكل؟</em></h1><p>گلي شنو تحب وشكد ميزانيتك، وأختارلك وجبة.</p>
+<button data-action="assistant" class="ask"><i data-i="spark"></i>اسأل وكلني<i data-i="arrow"></i></button></div>
+<svg class="dashes" viewBox="0 0 130 90" aria-hidden="true"><path d="M125 9C98 64 49 66 61 38C72 16 93 93 9 67M22 57 6 66l15 16"/></svg>
+</section>
+<nav id="cats" aria-label="نوع الأكل"></nav>
+<section id="results"><div class="row head"><h2 id="heading">اكتشف المطاعم</h2><button data-action="filter" id="filters"><i data-i="filter"></i>فلترة</button></div>
+<div id="cards"></div></section>
+<footer><img src="logo.svg" width="25" alt="">وكلني · مطاعم العراق<button data-action="privacy">الخصوصية وآلية الطلب</button></footer>
+</main>
+<div class="dock">
+<button data-action="home" class="active"><i data-i="home"></i>الرئيسية</button>
+<button data-action="fav"><i data-i="heart"></i>المفضلة</button>
+<button data-action="history"><i data-i="receipt"></i>طلباتي</button>
+<button data-action="cart"><i data-i="bag"></i>السلّة<b data-count hidden>0</b></button>
+</div>
+<dialog aria-labelledby="popupTitle"><div id="bar"><button id="close" aria-label="إغلاق" data-action="close"><i data-i="close"></i></button><h2 id="popupTitle"></h2><button id="back" data-action="back" aria-label="رجوع"><i data-i="right"></i></button></div><article></article></dialog>
+<div id="toast" role="status" hidden></div>
+<script src="data.js"></script><script src="app.js"></script>
+</body></html>
