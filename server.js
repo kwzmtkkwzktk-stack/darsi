@@ -14,6 +14,13 @@ app.get(['/', '/index.html'], (_req, res, next) => {
   res.set('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
   next();
 });
+// Wake waiting Android clients only after a successful publication.
+app.post(['/api/campus/posts','/api/admin/community/posts','/api/admin/booklets'],(_req,res,next)=>{
+  res.once('finish',()=>{
+    if(res.statusCode>=200 && res.statusCode<300) invalidateMobile();
+  });
+  next();
+});
 app.use(express.json({ limit: '30kb' }));
 const bookletUpload = multer({
   storage: multer.memoryStorage(),
@@ -699,14 +706,43 @@ async function mobileUpdates() {
   mobileExpires = Date.now()+15000;
   return mobileSnapshot;
 }
-app.get('/api/mobile/updates',async (_req,res)=>{
+const mobileWaiters = new Set();
+let mobileEpoch=0;
+function mobileTag(data) {
+  return [data.release,data.posts[0]||'0',data.books[0]||'0'].join('.');
+}
+async function readMobile() {
+  if(!mobileRefresh && Date.now()>=mobileExpires){
+    mobileRefresh=(async()=>{
+      let epoch;
+      do {
+        epoch=mobileEpoch;
+        await mobileUpdates();
+      } while(epoch!==mobileEpoch);
+      for(const wake of mobileWaiters) wake();
+    })().finally(()=>{mobileRefresh=null;});
+  }
+  await mobileRefresh;
+  return mobileSnapshot;
+}
+function invalidateMobile(){
+  mobileEpoch++;
+  mobileExpires=0;
+  if(mobileWaiters.size)readMobile().catch(()=>{mobileExpires=0;});
+}
+app.get('/api/mobile/updates',async (req,res)=>{
   noCache(res);
   try {
-    if(Date.now()>=mobileExpires) {
-      if(!mobileRefresh) mobileRefresh=mobileUpdates().finally(()=>{mobileRefresh=null;});
-      await mobileRefresh;
-    }
-    res.json(mobileSnapshot);
+    const data=await readMobile();
+    if(res.destroyed)return;
+    const since=req.query?.since;
+    if(since!==mobileTag(data)||mobileWaiters.size>=3000)return res.json(data);
+    const cleanup=()=>{clearTimeout(timer);mobileWaiters.delete(wake);};
+    const finish=()=>{cleanup();if(!res.destroyed&&!res.headersSent)res.json(mobileSnapshot);};
+    const wake=()=>{if(mobileTag(mobileSnapshot)!==since)finish();};
+    const timer=setTimeout(finish,24000);
+    res.once('close',cleanup);
+    mobileWaiters.add(wake);
   } catch {sendError(res,503,'تعذّر جلب التحديثات.');}
 });
 app.use('/api', (req, res) => sendError(res, 404, 'الخدمة غير موجودة.'));
