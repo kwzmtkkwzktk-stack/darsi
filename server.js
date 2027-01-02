@@ -62,10 +62,19 @@ return http.createServer(async(req,res)=>{
  return send('const cities='+JSON.stringify(cities)+',places='+JSON.stringify(records)+';','text/javascript; charset=utf-8')
  }
  // The stable /media/ URL works with both the web client and previous Android clients.
- const reel=path.match(/^\/media\/table51_([1-8])$/);
+ const picture=path.match(/^\/media\/picture60_([12]|[12][1-8])$/);
+ if(picture){
+  if(req.method!=='GET'&&req.method!=='HEAD')fail('القراءة فقط',405);
+  const file=__dirname+'/season/'+picture[1]+'.webp';
+  const raw=await fs.promises.readFile(file);
+  res.setHeader('Content-Length',raw.length);
+  res.setHeader('Cache-Control','public, max-age=2592000, immutable');
+  return send(req.method==='HEAD'?'':raw,'image/webp')
+ }
+ const reel=path.match(/^\/media\/table(51|60)_([1-8])$/);
  if(reel){
   if(req.method!=='GET'&&req.method!=='HEAD')fail('القراءة فقط',405);
-  const file=__dirname+'/clips/'+reel[1]+'.mp4';
+  const file=__dirname+(reel[1]==='60'?'/season/':'/clips/')+reel[2]+'.mp4';
   const {size}=await fs.promises.stat(file);
   const range=req.headers.range;
   const headers={'Content-Type':'video/mp4','Accept-Ranges':'bytes','Cache-Control':'public, max-age=2592000, immutable'};

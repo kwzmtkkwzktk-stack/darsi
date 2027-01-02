@@ -1,40 +1,84 @@
 <!doctype html>
 <html dir="rtl" lang="ar">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#fffdf9">
-<title>وكلني | اختار وجبتك واطلبها</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#073b31">
+<title>وكلني | مطاعم العراق</title>
 <link rel="icon" href="logo.svg"><link rel="stylesheet" href="style.css">
+<link rel="preload" as="image" href="/media/picture60_1?v=1">
 </head>
 <body>
-<header><div class="shell top">
-<button id="brand" aria-label="وكلني الرئيسية"><img src="logo.svg" alt="">وكلني</button>
-<button id="city" aria-label="اختيار المدينة"><i data-i="pin"></i><span>كل العراق</span><i data-i="down"></i></button>
-<form id="search" role="search"><i data-i="search"></i><input type="search" maxlength="80" placeholder="ابحث عن مطعم، وجبة أو منطقة" aria-label="بحث"><button type="button" data-action="filter" aria-label="فلترة"><i data-i="filter"></i></button></form>
-<div class="tools"><button data-action="history" aria-label="طلباتي" title="طلباتي"><i data-i="receipt"></i></button>
-<button data-action="fav" id="fav" aria-label="المفضلة" title="المفضلة"><i data-i="heart"></i></button>
-<button data-action="cart" class="bag"><i data-i="bag"></i>سلّتي <b data-count>0</b></button></div>
-</div></header>
-<main class="shell">
+<svg class="defs" width="0" height="0" aria-hidden="true">
+<defs>
+ <pattern id="market" width="388" height="360" patternUnits="userSpaceOnUse">
+ <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.1">
+  <g transform="translate(26 38) rotate(-23 38 24)">
+   <path d="M1 22Q1 5 21 3Q48 1 57 10Q65 17 64 23Q35 20 1 22ZM2 32Q5 28 14 31T30 31 45 32 61 31M4 39H61Q62 50 49 50H16Q1 50 4 39ZM7 24l14 5 8-6M16 13l3-2m11-1 2 1m13 2 2 1M33 17l3-1" />
+  </g>
+  <g transform="translate(225 16) rotate(15)">
+   <path d="M3 5Q36-7 66 15L24 76ZM7 15Q33 3 56 22M12 7Q36-1 60 16M19 50q2 11 12 9M25 63l1 3"/>
+   <circle cx="25" cy="26" r="6"/><circle cx="35" cy="42" r="5"/><path d="M38 21l6 4m-24 13 2 5m10-10 3-3"/>
+  </g>
+  <g transform="translate(78 232) rotate(20)">
+   <path d="M-6 7Q24-15 44 6C56 20 43 55 20 64Q0 58-6 28Q-10 16-6 7ZM21-1C24-18 35-23 38-23M21 4L2 12l18 1-4 12 11-13 13 1-14-9M0 23Q1 40 13 48"/>
+  </g>
+  <g transform="translate(274 213) rotate(-12)">
+   <path d="M0 37Q8 35 26 16Q43-2 65 7Q69 27 55 35Q42 43 15 43Q-5 45 0 37ZM48 8l7 5 2 9 5 2 1 4M63 7Q80-5 77-14M26 30q8-3 14-9"/>
+  </g>
+  <g transform="translate(104 132) rotate(16)">
+   <path d="M-16 42Q-6 0 17 0Q22 34-16 42ZM-16 42L9 12M-7 29V17M-3 23L10 21"/>
+  </g>
+  <g transform="translate(302 110) rotate(36)">
+   <circle cx="24" cy="24" r="23"/><circle cx="24" cy="24" r="17"/><path d="M24 8v32M8 24h32M13 13l22 22M35 13L13 35"/>
+  </g>
+  <path d="M162 44q2 13 12 15-11 2-12 14-2-13-12-14 10-2 12-15ZM170 259q1 11 11 13-10 2-11 11-2-10-11-11 10-2 11-13ZM267 301l8 7m5-14 3 6m-23 10 2 9M14 166l9 2m-6 6-4 8M194 126l7 6m7-13 5 7"/>
+  <circle cx="343" cy="59" r="4"/><circle cx="56" cy="342" r="4"/><circle cx="193" cy="206" r="4"/><circle cx="228" cy="345" r="3"/>
+ </g>
+ </pattern>
+</defs>
+</svg>
+<svg class="texture" aria-hidden="true"><rect fill="url(#market)" width="100%" height="100%"/></svg>
+<header>
+<div class="top shell">
+ <button id="brand" aria-label="وكلني الرئيسية"><img src="logo.svg" alt="">وكلني</button>
+ <button id="city" aria-label="اختيار المدينة"><i data-i="pin"></i><span>كل العراق</span><i data-i="down"></i></button>
+ <nav class="tools" aria-label="حسابي">
+  <button data-action="fav" id="fav" aria-label="المفضلة"><i data-i="heart"></i> المفضّلة</button>
+  <button data-action="history" aria-label="طلباتي"><i data-i="receipt"></i>طلباتي</button>
+  <button data-action="cart" class="bag" aria-label="سلّة الطلبات"><i data-i="bag"></i><span>سلّتي</span><b data-count>0</b></button>
+ </nav>
+</div>
 <section class="hero">
-<div class="swirl"></div>
-<div class="heroart"><img src="img/20.webp" alt="برغر بالجبنة" fetchpriority="high"></div>
-<div class="words"><span class="eyebrow"><i data-i="spark"></i> مساعدك الذكي</span>
-<h1>حاير <em>شتاكل؟</em></h1><p>گلي شنو تحب وشكد ميزانيتك، وأختارلك وجبة.</p>
-<button data-action="assistant" class="ask"><i data-i="spark"></i>اسأل وكلني<i data-i="arrow"></i></button></div>
-<svg class="dashes" viewBox="0 0 130 90" aria-hidden="true"><path d="M125 9C98 64 49 66 61 38C72 16 93 93 9 67M22 57 6 66l15 16"/></svg>
+ <div class="heroart"><img src="/media/picture60_1?v=1" alt="" fetchpriority="high"></div>
+ <svg class="herolines" aria-hidden="true"><rect fill="url(#market)" width="100%" height="100%"/></svg>
+ <div class="words shell">
+  <h1>شنو مشتهي <em>اليوم؟<svg viewBox="0 0 140 19" aria-hidden="true"><path d="M5 14Q53 0 135 7Q83 5 35 16"/></svg></em></h1>
+  <p>اختار أكلك من مطاعم العراق، أو خلّي وكلني يقترحلك.</p>
+  <button data-action="assistant" class="ask"><i data-i="spark"></i>اختارلي وجبة<i data-i="arrow"></i></button>
+ </div>
 </section>
+</header>
+<main class="shell">
+<form id="search" role="search"><i data-i="search"></i><input type="search" maxlength="80" autocomplete="off" placeholder="ابحث عن مطعم، أكلة أو منطقة" aria-label="بحث" enterkeyhint="search"><button type="button" data-action="filter" id="filters" aria-label="تصفية النتائج"><i data-i="filter"></i><span>فلترة</span></button></form>
 <nav id="cats" aria-label="نوع الأكل"></nav>
-<section id="results"><div class="row head"><h2 id="heading">اكتشف المطاعم</h2><button data-action="filter" id="filters"><i data-i="filter"></i>فلترة</button></div>
-<div id="cards"></div></section>
-<footer><img src="logo.svg" width="25" alt="">وكلني · مطاعم العراق<button data-action="privacy">الخصوصية وآلية الطلب</button></footer>
+<section id="results">
+ <div class="row head">
+  <h2 id="heading" aria-live="polite">مطاعم العراق</h2>
+  <div class="switcher" role="group" aria-label="طريقة عرض المطاعم">
+   <button data-action="layout" data-n="0" aria-label="عرض شبكي" title="شبكة"><i data-i="grid"></i></button>
+   <button data-action="layout" data-n="1" aria-label="عرض واسع" title="صور كبيرة"><i data-i="rows"></i></button>
+  </div>
+ </div>
+ <div id="cards"></div>
+</section>
+<footer><img src="logo.svg" width="25" height="25" alt="">وكلني · مطاعم العراق<button data-action="privacy">الخصوصية وآلية الطلب</button></footer>
 </main>
-<div class="dock">
+<nav class="dock" aria-label="التنقل">
 <button data-action="home" class="active"><i data-i="home"></i>الرئيسية</button>
 <button data-action="fav"><i data-i="heart"></i>المفضلة</button>
 <button data-action="history"><i data-i="receipt"></i>طلباتي</button>
 <button data-action="cart"><i data-i="bag"></i>السلّة<b data-count hidden>0</b></button>
-</div>
+</nav>
 <dialog aria-labelledby="popupTitle"><div id="bar"><button id="close" aria-label="إغلاق" data-action="close"><i data-i="close"></i></button><h2 id="popupTitle"></h2><button id="back" data-action="back" aria-label="رجوع"><i data-i="right"></i></button></div><article></article></dialog>
 <div id="toast" role="status" hidden></div>
 <script src="data.js"></script><script src="app.js"></script>

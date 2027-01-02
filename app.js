@@ -3,12 +3,16 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)],dl
 const heroPicture=$('.heroart img');
 function missingHero(){
  heroPicture.onerror=null;
- heroPicture.src='img/1.webp';
+ heroPicture.src='img/8.webp';
  heroPicture.classList.add('legacy');
 }
 heroPicture.onerror=missingHero;
 if(heroPicture.complete&&!heroPicture.naturalWidth)missingHero();
 const symbols={
+ grid:'M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14Z',
+ rows:'M3 4H21V10H3ZM3 14H21V20H3Z',film:'M3 6h11q2 0 2 2v9H3ZM16 10l5-3v10l-5-3',
+ up:'M4 20L20 4M6 4h14v14',
+
  play:'M7 4l13 8-13 8Z',pause:'M8 5v14M16 5v14',replay:'M3 4v6h6M3 10a9 9 0 1 1 1.4 7',
  heart:'M12 21 3 12C-3 4 7 0 12 7 17 0 27 4 21 12Z',
  arrow:'M21 12H3m7-7-7 7 7 7',right:'M3 12H21m-7-7 7 7-7 7',
@@ -35,7 +39,37 @@ const keep=(key,v)=>{try{localStorage.setItem(key,JSON.stringify(v));return true
 const cats=['الكل','مشاوي','برغر','بيتزا','شاورما','سمك','دجاج','متنوع'],imgs=[0,8,1,13,3,9,5,12];
 const btn=(label,action,cl='secondary',extra='')=>`<button type="button" class="${cl}" data-action="${action}" ${extra}>${label}</button>`;
 const blank=(k,title,hint,action='')=>`<div class="empty"><i>${icon(k)}</i><h3>${title}</h3><p>${hint}</p>${action}</div>`;
-const cover=p=>`<img class="food" alt="" src="${p.hasPhoto?'/media/'+encodeURIComponent(p.id)+'?v='+p.rev:'img/'+p.img+'.webp'}" data-alt="${p.img}" loading="lazy">`;
+const picture=n=>'/media/picture60_'+n+'?v=1';
+const placeArt=new Map(),totalsByKind=new Map();
+for(const p of places){
+ const k=Math.max(1,cats.indexOf(p.k)),n=totalsByKind.get(k)||0;
+ totalsByKind.set(k,n+1);
+ const series=k===1?[11,21,1,0]:k===7?[17,18,27,28]:[10+k,20+k,0];
+ placeArt.set(p,series[n%series.length])
+}
+function cover(p){
+ const n=placeArt.get(p);
+ const src=p.hasPhoto?'/media/'+encodeURIComponent(p.id)+'?v='+p.rev:n?picture(n):'img/'+p.img+'.webp';
+ return `<img class="food art-${n}" alt="" src="${src}" data-alt="${p.img}" loading="lazy">`
+}
+let wide=read('wakStyle6',0)===1;
+function setGrid(){
+ $('#cards').classList.toggle('wide',wide);
+ $$('.switcher button').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.n)===Number(wide)))
+}
+let lastCategory=0;
+function setBackground(){
+ if(lastCategory===cat)return;
+ lastCategory=cat;
+ const next=new Image(),want=cat;
+ next.onload=()=>{
+  if(want!==lastCategory)return;
+  heroPicture.classList.toggle('spotlight',!!want);
+  heroPicture.classList.remove('legacy');
+  heroPicture.src=next.src
+ };
+ next.src=picture(cat?10+cat:1)
+}
 document.addEventListener('error',e=>{const t=e.target;if(t.tagName==='IMG'&&t.dataset.alt){const img=Number(t.dataset.alt);delete t.dataset.alt;t.src='img/'+img+'.webp'}},true);
 const loc=p=>`<span class="loc">${icon('pin')}${esc(cities[p.c])}${p.a?' · '+esc(p.a):''}</span>`;
 const available=p=>(p.menu||[]).filter(m=>m.available!==false);
@@ -49,21 +83,24 @@ function toast(msg){const t=$('#toast');clearTimeout(toastTimer);t.textContent=m
 let view='',back=null,serial=0,busy=false;
 function show(title,html,kind,prev=null){
  stopReel();
+ switchReel=()=>{};
  if(kind!=='checkout')pin=null;
- serial++;view=kind;back=prev;$('#back').classList.toggle('shown',!!prev);
+ serial++;dlg.dataset.view=kind;view=kind;back=prev;$('#back').classList.toggle('shown',!!prev);
  $('#popupTitle').textContent=title;article.innerHTML=html;
  if(!dlg.open)dlg.showModal();dlg.scrollTop=0
 }
 function closeSheet(){if(!busy&&dlg.open)dlg.close()}
 dlg.addEventListener('cancel',e=>{e.preventDefault();if(busy)return;if(back)back();else closeSheet()});
 dlg.addEventListener('click',e=>{if(e.target===dlg)closeSheet()});
-dlg.addEventListener('close',()=>{if(!dlg.open){stopReel();pin=null;serial++;view='';back=null;article.replaceChildren()}});
+dlg.addEventListener('close',()=>{if(!dlg.open){stopReel();switchReel=()=>{};pin=null;serial++;view='';back=null;article.replaceChildren()}});
 function setCity(n){city=n;keep('wakCity',n)}
 function home(){cat=0;fav=false;limitPrice=0;sort='normal';hasMenu=false;q.value='';closeSheet();render();$('#cats').scrollLeft=0;window.scrollTo(0,0)}
 function reset(){setCity(-1);home()}
 function scrollResults(){$('#results').scrollIntoView({block:'start',behavior:'smooth'})}
-$('#cats').innerHTML=cats.map((c,i)=>btn(`<span class="catart">${!i?'<span>'+icon('all')+'</span>':'<img alt="" src="img/'+imgs[i]+'.webp">'}</span>${c}`,'cat','','data-n="'+i+'"')).join('');
+const serving=n=>'<i aria-hidden="true" class="serving serving-'+(n||9)+'"></i>';
+$('#cats').innerHTML=cats.map((c,i)=>btn('<span class="catart">'+serving(i)+'</span>'+c,'cat','','data-n="'+i+'"')).join('');
 function render(){
+ setGrid();setBackground();
  $('#city span').textContent=cities[city]||'كل العراق';
  $$('[data-action="fav"]').forEach(b=>{b.classList.toggle('pressed',fav);b.setAttribute('aria-pressed',fav)});
  $('.dock [data-action="home"]').classList.toggle('active',!fav);
@@ -73,10 +110,10 @@ function render(){
  const list=places.filter(p=>(city<0||p.c===city)&&(!fav||saved.has(p.id))&&(!cat||p.k===cats[cat])&&(!hasMenu||available(p).length)&&(!limitPrice||starting(p)<=limitPrice)&&query.every(t=>norm([p.n,p.a,p.k,p.en,cities[p.c],p.details,...(p.menu||[]).map(m=>m.name)].join(' ')).includes(t)));
  if(sort==='price')list.sort((a,b)=>starting(a)-starting(b));
  if(sort==='az')list.sort((a,b)=>a.n.localeCompare(b.n,'ar'));
- $('#heading').innerHTML=(fav?'مفضّلتي':q.value?'نتائج البحث':city<0?'اكتشف المطاعم':'مطاعم '+esc(cities[city]))+'<b>'+list.length+'</b>';
+ $('#heading').innerHTML=(fav?'مفضّلتي':q.value?'نتائج البحث':cat===7?'مطاعم متنوّعة':cat?'مطاعم '+esc(cats[cat]):city<0?'مطاعم العراق':'مطاعم '+esc(cities[city]))+'<b>'+list.length+'</b>';
  $('#cards').innerHTML=list.map(p=>{
   const i=places.indexOf(p),love=saved.has(p.id),price=starting(p);
-  return `<div class="card"><button class="open" data-action="place" data-n="${i}"><span class="cover">${cover(p)}<span class="tag">${esc(p.k)}</span></span><span class="desc"><span class="title">${esc(p.n)}</span>${loc(p)}<span class="go">${icon('arrow')}</span>${p.paused?'<span class="note">الطلب متوقف مؤقتاً</span>':Number.isFinite(price)?'<span class="from">يبدأ من '+cash(price)+'</span>':''}</span></button>
+  return `<div class="card"><button class="open" data-action="place" data-n="${i}"><span class="cover">${cover(p)}<span class="tag">${esc(p.k)}</span><span class="movie-icon">${icon("play")}</span></span><span class="desc"><span class="title">${esc(p.n)}</span>${loc(p)}<span class="go">${icon('arrow')}</span>${p.details?'<span class="snippet">'+esc(p.details)+'</span>':''}${p.paused?'<span class="note">الطلب متوقف مؤقتاً</span>':Number.isFinite(price)?'<span class="from">يبدأ من '+cash(price)+'</span>':''}</span></button>
    <button data-action="save" data-n="${i}" class="save ${love?'on':''}" aria-pressed="${love}" aria-label="${love?'إزالة من المفضلة':'حفظ في المفضلة'}">${icon('heart')}</button></div>`
  }).join('')||blank(fav?'heart':'search',fav&&!saved.size?'ما حفظت مطاعم بعد':'ماكو نتائج مطابقة',fav?'اضغط القلب على المطعم حتى تحفظه.':'جرّب مدينة أو صنف ثاني، أو ألغِ شرط السعر.',btn('عرض كل المطاعم','reset'));
 }
@@ -95,26 +132,42 @@ function filterSheet(){
 function placeSheet(p,prev=null){
  const url='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((p.en||p.n)+' '+p.a+' '+cities[p.c]+' العراق')+(p.id.startsWith('ChI')?'&query_place_id='+encodeURIComponent(p.id):'');
  const id=places.indexOf(p);
- const menu=(p.menu||[]).map((m,j)=>`<div class="dish"><div class="money"><b>${esc(m.name)}</b><strong>${cash(m.price)}</strong></div><p>${esc(m.details)}</p>
- ${m.available===false?'<span class="warn">غير متوفرة</span>':p.paused?'':'<div class="row between"><span class="note">سعر الوجبة</span><span data-dish="'+j+'">'+mealChoice(p,j)+'</span></div>'}</div>`).join('');
- show(p.n,`<section class="reel" aria-label="عرض المائدة"></section>${loc(p)}<p>${esc(p.details)}</p>${p.hours?'<p>أوقات العمل · '+esc(p.hours)+'</p>':''}
+ const menu=(p.menu||[]).map((m,j)=>{
+  const clip=dishKind(m),sold=m.available===false;
+  const thumb=clip&&!sold?btn('<img src="'+picture(10+clip)+'" alt="" loading="lazy"><i>'+icon('play')+'</i>','previewDish','dish-art','data-n="'+j+'" aria-label="عرض توضيحي لصنف '+esc(m.name)+'"'):'<span class="dish-art">'+serving(clip)+'</span>';
+  return `<div class="menuitem ${sold?'sold':''}">${thumb}
+   <div class="dish-info"><b>${esc(m.name)}</b>${m.details?'<p>'+esc(m.details)+'</p>':''}
+   <div class="meal-price"><strong>${cash(m.price)}</strong>${sold?'<span class="warn">غير متوفرة</span>':p.paused?'':'<span data-dish="'+j+'">'+mealChoice(p,j)+'</span>'}</div></div></div>`
+ }).join('');
+ show(p.n,`<div class="showcase"><section class="reel" aria-label="عرض المائدة"></section>
+ <div class="angles" role="group" aria-label="تبديل المشهد">
+ ${btn(icon('film')+' لقطة قريبة','angle','','data-n="60"')}${btn(icon('all')+' عرض المائدة','angle','','data-n="51"')}</div></div>
+ <div class="place-about">${loc(p)}${p.details?'<p>'+esc(p.details)+'</p>':''}${p.hours?'<p>أوقات العمل · '+esc(p.hours)+'</p>':''}
  <div class="actions"><a class="secondary" href="${url}" target="_blank" rel="noopener noreferrer">${icon('pin')}الخريطة</a>${p.phone?'<a class="secondary" href="tel:'+esc(p.phone)+'">اتصل بالمطعم</a>':''}</div>
- ${p.paused?'<div class="summary">استقبال الطلبات متوقف مؤقتاً</div>':'<div class="money"><span>أجور التوصيل</span><b>'+feeText(p)+'</b></div>'}
- ${menu?'<h3>الوجبات</h3>'+menu:p.paused?'':'<p>ماكو قائمة أسعار منشورة. اكتب شنو تريد والإدارة تتواصل وياك لتأكيد التوفر والسعر قبل التجهيز.</p>'}
- ${p.paused?'':btn(menu?'طلب خاص خارج القائمة':'اكتب طلبك','custom',menu?'secondary full':'primary','data-n="'+id+'"')}
- <p class="note">الطلبات تروح لإدارة وكلني. الصور والفيديو للتوضيح وقد تختلف عن الأطباق الفعلية.</p><div id="cartLink" class="sticky"></div>`,'place',prev);
+ ${p.paused?'<div class="summary">استقبال الطلبات متوقف مؤقتاً</div>':'<div class="money delivery"><span>أجور التوصيل</span><b>'+feeText(p)+'</b></div>'}</div>
+ ${menu?'<h3 class="menu-title">قائمة الوجبات</h3>'+menu:p.paused?'':'<p class="ask-note">اكتب شنو تحب تطلب، ونتصل بيك حتى نأكد السعر والتوفّر قبل التجهيز.</p>'}
+ ${p.paused?'':btn(menu?'طلب خاص خارج القائمة':'اكتب طلبك '+icon('arrow'),'custom',menu?'secondary full':'primary','data-n="'+id+'"')}
+ <p class="note notice">الطلبات تروح لإدارة وكلني. الصور والفيديو للتوضيح وقد تختلف عن الأطباق الفعلية.</p><div id="cartLink" class="sticky"></div>`,'place',prev);
  article.dataset.place=id;updateOrderLink();startReel(p)
 }
 const actions={
+ layout:n=>{wide=!!n;keep('wakStyle6',n);setGrid()},
+ previewDish:j=>{
+  const p=byIndex(article.dataset.place),dish=p.menu[j],clip=dishKind(dish);
+  if(!clip||dish.available===false)return;
+  startReel(p,{clip,dish,version:60});
+  dlg.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+ },
+ angle:n=>switchReel(n),
  home,reset,close:closeSheet,back:()=>back?.(),city:citySheet,choose:n=>{setCity(n);closeSheet();render()},
- cat:(n,b)=>{cat=n;render();b.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'})},
+ cat:(n,b)=>{cat=n;render();b.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',inline:'center',block:'nearest'})},
  filter:filterSheet,nofilter:()=>{limitPrice=0;hasMenu=false;sort='normal';closeSheet();render()},
  place:n=>placeSheet(byIndex(n)),
  fav:()=>{fav=!fav;cat=0;hasMenu=false;limitPrice=0;q.value='';render();if(fav)scrollResults();else window.scrollTo(0,0)},
  save:n=>{const id=byIndex(n).id;saved.has(id)?saved.delete(id):saved.add(id);keep('wakSaved',[...saved]);render();toast(saved.has(id)?'انضاف للمفضلة':'تمت الإزالة من المفضلة')},
  privacy:()=>show('الخصوصية والطلبات',`<h3>تأكيد طلبك</h3><p>وكلني دليل مستقل. تستلم الإدارة طلبك وتتأكد من السعر والتوفر ومنطقة التوصيل معك قبل التنفيذ. لا يقتطع التطبيق أي مبلغ ولا يرسل الطلب مباشرةً للمطعم.</p>
  <h3>رقم الموبايل والموقع</h3><p>تقدر تكتب العنوان يدوياً. إذا اخترت تحديد الموقع، نطلب إذن جهازك مرة لتلك العملية. ما نتتبع حركتك. عند الإرسال تظهر بيانات التواصل والعنوان والنقطة المختارة للإدارة لتنفيذ الطلب. تحذف حقول التواصل والموقع عند التسليم أو الإلغاء، وتنتهي صلاحية سجل الطلب بعد ٧ أيام وتُجدول إزالته. لا تكتب بيانات شخصية في وصف الوجبة.</p>
- <h3>على جهازك</h3><p>اقتراحات المساعد تُحسب محلياً. نحفظ المدينة والمفضلة ومفاتيح متابعة الطلبات على هذا الجهاز. تقدر تمسح مفاتيح المتابعة من طلباتي. قد تسجل الاستضافة بيانات اتصال تقنية. عند فتح الخرائط أو الاتصال تنتقل لخدمة خارجية. صور الأكلات توضيحية من Unsplash وصورة مصممة لوكلني. عروض المائدة مشاهد تخيّلية مصممة بمساعدة الذكاء الاصطناعي. نختار العرض على جهازك حسب صنف المطعم أو وجباته، وقد يختلف شكل الأكل وطريقة تقديمه عن المشهد.</p>`,'privacy')
+ <h3>على جهازك</h3><p>اقتراحات المساعد تُحسب محلياً. نحفظ المدينة والمفضلة ومفاتيح متابعة الطلبات على هذا الجهاز. تقدر تمسح مفاتيح المتابعة من طلباتي. قد تسجل الاستضافة بيانات اتصال تقنية. عند فتح الخرائط أو الاتصال تنتقل لخدمة خارجية. نحفظ طريقة عرض المطاعم التي تختارها. صور الأكلات توضيحية من Unsplash وتصاميم خاصة بوكلني. عروض المائدة مشاهد تخيّلية مصممة بمساعدة الذكاء الاصطناعي. نختار العرض على جهازك حسب صنف المطعم أو وجباته، وقد يختلف شكل الأكل وطريقة تقديمه عن المشهد.</p>`,'privacy')
 };
 $('#brand').onclick=reset;$('#city').onclick=citySheet;q.oninput=render;
 $('#search').onsubmit=e=>{e.preventDefault();q.blur();scrollResults()};
@@ -210,39 +263,48 @@ Object.assign(actions,{
  adviceAdd:(n,b)=>add(byIndex(n),Number(b.dataset.j),Number(b.dataset.qty),true),
  noLimit:n=>{const a=preferences(lastPrompt);ask((a.kind||'اختارلي')+' '+(cities[n]||''))}
 });
-// One local AI-assisted visual per category. The caption always comes from the live menu.
-const reelVisit=new Map();
+// Select an illustration, without generating menu entries or prices.
+const reelVisit=new Map(),clipByDish=new WeakMap();
+function dishKind(m){
+ if(clipByDish.has(m))return clipByDish.get(m);
+ const name=clean(m.name);
+ const rules=[/كباب|تكا|مشاو|كفته|ريش غنم/,/برغر|برجر|بركر|burger/,/بيتز|بيتس|pizza/,/شاورم|شورم|كص( |$)|صاج|shawarma/,/سمك|سمج|سمچ|مسكوف|fish/,/بروست|كرسبي|كريسبي|كنتاكي|دجاج مقلي|fried chicken/,/قوزي|برياني|مندي|كبسه|مجبوس/,/دولم|محشي/];
+ let clip=rules.findIndex(rule=>rule.test(name))+1;
+ if(!clip){
+  const vote=classify(name);
+  if(vote.conf>=.55&&vote.k!=='متنوع')clip=Math.max(0,cats.indexOf(vote.k))
+ }
+ clipByDish.set(m,clip);return clip
+}
 function tableScene(p){
  const visit=reelVisit.get(p.id)||0;
  reelVisit.set(p.id,visit+1);
- const choices=[];
- for(const dish of available(p)){
-  const name=clean(dish.name),prediction=classify(name);
-  let clip=prediction.conf>=.55?cats.indexOf(prediction.k):0;
-  if(/دولم|محشي/.test(name))clip=8;
-  else if(/قوزي|برياني|مندي|كبسه|مجبوس/.test(name))clip=7;
-  else if(clip===7)clip=0;
-  if(clip>0)choices.push({dish,clip})
+ const options=available(p).map(dish=>({dish,clip:dishKind(dish)})).filter(s=>s.clip>0);
+ if(!options.length){
+  const k=cats.indexOf(p.k);
+  if(k>0&&k<7)options.push({clip:k});else options.push({clip:7},{clip:8})
  }
- if(choices.length)return choices[visit%choices.length];
- const fallback=cats.indexOf(p.k);
- return {clip:fallback>0&&fallback<7?fallback:7+visit%2}
+ return {...options[visit%options.length],version:Math.floor(visit/options.length)%2?51:60}
 }
-let stopReel=()=>{};
-function startReel(p){
- const frame=article.querySelector('.reel'),scene=tableScene(p);
- const title=scene.dish?esc(scene.dish.name):'مائدة '+esc(p.n);
- const detail=scene.dish?'من القائمة · '+cash(scene.dish.price):esc(cities[p.c])+' · '+esc(p.k);
- const src='/media/table51_'+scene.clip+'?v=1';
+let stopReel=()=>{},switchReel=()=>{};
+function startReel(p,scene=tableScene(p)){
+ const frame=article.querySelector('.reel');
+ const title=scene.dish?esc(scene.dish.name):esc(p.k==='متنوع'?'مائدة عراقية':p.k);
+ const detail=scene.dish?'من القائمة · '+cash(scene.dish.price):esc(p.n);
  function compact(failed){
   stopReel();
   frame.className='reel compact';
-  frame.innerHTML='<button type="button">'+icon(failed?'replay':'play')+(failed?'تعذّر تشغيل الفيديو · أعد المحاولة':'إعادة عرض المائدة')+'</button>';
-  frame.querySelector('button').onclick=run
+  frame.innerHTML='<button type="button">'+icon(failed?'replay':'play')+(failed?'تعذّر تشغيل الفيديو · أعد المحاولة':'إعادة تشغيل الفيديو')+'</button>';
+  frame.querySelector('button').onclick=()=>run(scene.version);
+  switchReel=run
  }
- function run(){
+ function run(version){
+  stopReel();switchReel=run;
+  scene.version=version;
+  $$('.angles button').forEach(x=>x.setAttribute('aria-pressed',Number(x.dataset.n)===version));
+  const src='/media/table'+version+'_'+scene.clip+'?v=1';
   frame.className='reel';
-  frame.innerHTML=`${cover(p)}
+  frame.innerHTML=`<img alt="" class="food" src="${picture((version===51?20:10)+scene.clip)}" data-alt="${p.img}">
   <video muted autoplay playsinline preload="auto" disablepictureinpicture aria-label="عرض مائدة تخيّلي بدون صوت"></video>
   <div class="reel-head"><span>${icon('spark')}مشهد بالذكاء الاصطناعي</span>
   <button type="button" class="reel-skip">تخطّي ${icon('arrow')}</button></div>
@@ -253,7 +315,7 @@ function startReel(p){
   let active=true;
   stopReel=()=>{
    active=false;
-   stopReel=()=>{};
+   stopReel=()=>{};switchReel=()=>{};
    video.pause();video.removeAttribute('src');video.load()
   };
   function update(){
@@ -275,7 +337,7 @@ function startReel(p){
   frame.querySelector('.reel-skip').onclick=()=>compact(false);
   video.muted=true;video.src=src;play()
  }
- run()
+ run(scene.version)
 }
 const statuses={pending:'بانتظار التأكيد',accepted:'تم تأكيد الطلب',preparing:'قيد التجهيز',delivery:'بالطريق',done:'تم التسليم',cancelled:'ملغي'};
 let basket=null;
@@ -306,7 +368,7 @@ function mealChoice(p,j){
  return n?stepper(n,j):btn('＋ أضف','add','secondary','data-n="'+j+'"')
 }
 function updateOrderLink(){
- $$('[data-count]').forEach(b=>{b.textContent=count();b.hidden=!count()&&b.closest('.dock')!=null});
+ $$('[data-count]').forEach(b=>{b.textContent=count();b.hidden=!count()});
  if(view!=='place'||!$('#cartLink'))return;
  const p=byIndex(article.dataset.place);
  $$('[data-dish]').forEach(el=>el.innerHTML=mealChoice(p,Number(el.dataset.dish)));
