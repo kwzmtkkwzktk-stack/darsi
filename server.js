@@ -7,6 +7,8 @@ const client=process.env.MONGODB_URI?new MongoClient(process.env.MONGODB_URI,{se
 const store=client?.db(process.env.DB_NAME||'darsi').collection('wakelni_restaurants');
 const {createService}=require('./order-service');
 const orderDB=client?.db(process.env.DB_NAME||'darsi').collection('wakelni_orders');
+const reviewDB=client?.db(process.env.DB_NAME||'darsi').collection('wakelni_feedback');
+const catalog=require('./catalog');
 const defaults={'مشاوي':8,'برغر':1,'بيتزا':2,'شاورما':3,'سمك':9,'دجاج':5,'متنوع':12};
 const sessions=new Map(),attempts=new Map(),random=()=>crypto.randomBytes(32).toString('hex');
 const fail=(msg,status=400)=>{throw Object.assign(new Error(msg),{status})};
@@ -23,12 +25,12 @@ function validate(p,prev){
  if(!Array.isArray(p.menu)||p.menu.length>120)fail('الحد الأقصى ١٢٠ وجبة');
  const menu=p.menu.map(m=>{
   if(!m||!Number.isSafeInteger(m.price)||m.price<1||m.price>99999999)fail('اكتب سعر كل وجبة بالدينار كعدد صحيح موجب');
-  return {name:str(m.name,70,true),details:str(m.details,300),price:m.price,available:m.available!==false}
+  return {...catalog.mealInfo(m,str,fail),name:str(m.name,70,true),details:str(m.details,300),price:m.price,available:m.available!==false}
  });
  if(!prev&&!menu.length&&!p.hidden)fail('أضف وجبة واحدة على الأقل');
  const fee=p.fee??null;
  if(fee!==null&&(!Number.isInteger(fee)||fee<0||fee>1000000))fail('تحقق من أجور التوصيل');
- const item={n,k,c,phone,menu,fee,paused:p.paused===true,a:str(p.a,130),details:str(p.details,700),hours:str(p.hours,100),hidden:p.hidden===true,
+ const item={...catalog.placeInfo(p,str,fail),n,k,c,phone,menu,fee,paused:p.paused===true,a:str(p.a,130),details:str(p.details,700),hours:str(p.hours,100),hidden:p.hidden===true,
  en:prev?.en||'',img:prev?.k===k?prev.img:defaults[k],rev:(prev?.rev||0)+1,updated:Date.now(),photo:prev?.photo||''};
  if(p.photo!=null){
   if(p.photo&&(!/^data:image\/jpeg;base64,\/9j\/[a-zA-Z0-9+/=]+$/.test(p.photo)||p.photo.length>340000))fail('الصورة غير صالحة');
@@ -42,11 +44,28 @@ async function listing(db){
  return [...map.values()].sort((a,b)=>(b.updated||0)-(a.updated||0))
 }
 const types={js:'text/javascript',css:'text/css',html:'text/html',svg:'image/svg+xml',webp:'image/webp'};
-function make(db=store,orders=orderDB){
-const service=createService({restaurants:db,orders,places});
+function make(db=store,orders=orderDB,feedback=reviewDB){
+const service=createService({restaurants:db,orders,places,feedback});
+let pending;
+function publicList(){
+ if(!pending)pending=catalog.directory(db,feedback,listing,places).finally(()=>{pending=null});
+ return pending
+}
+const base=(process.env.PUBLIC_SITE_URL||'https://darsi-ziay.onrender.com').replace(/\/+$/,'')+'/';
 return http.createServer(async(req,res)=>{
  const path=req.url.split('?')[0],post=req.method==='POST';
- const send=(s,type='application/json',status=200)=>{res.writeHead(status,{'Content-Type':type});res.end(typeof s==='string'||Buffer.isBuffer(s)?s:JSON.stringify(s))};
+ const send=(s,type='application/json',status=200)=>{
+  const raw=typeof s==='string'||Buffer.isBuffer(s)?s:JSON.stringify(s);
+  if(!post&&status===200&&type.startsWith('text/')&&raw.length>900&&req.method==='GET'){
+   res.setHeader('Vary','Accept-Encoding');
+   if(/\bgzip\b/.test(req.headers['accept-encoding']||'')){
+    res.writeHead(status,{'Content-Type':type,'Content-Encoding':'gzip'});
+    const zip=require('node:zlib').createGzip({level:5});zip.on('error',()=>res.destroy());
+    zip.pipe(res);zip.end(raw);return
+   }
+  }
+  res.writeHead(status,{'Content-Type':type});res.end(raw)
+ };
  res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('X-Frame-Options','DENY');
  res.setHeader('Referrer-Policy','no-referrer');
  res.setHeader('Permissions-Policy','geolocation=(self), microphone=(), camera=()');
@@ -56,12 +75,30 @@ return http.createServer(async(req,res)=>{
   if(!db||!code)fail('استقبال الطلبات متوقف',503);
   await service.init();return send({ok:true})
  }
+ if(path==='/api/ratings'&&!post){
+  return send((await publicList()).filter(p=>p.rating).map(p=>({id:p.id,rating:p.rating})))
+ }
  if(path==='/data.js'){
- let records;
- try{records=(await listing(db)).filter(p=>!p.hidden)}catch{records=places}
- return send('const cities='+JSON.stringify(cities)+',places='+JSON.stringify(records)+';','text/javascript; charset=utf-8')
+ const records=await publicList();
+ return send('const cities='+JSON.stringify(cities)+',places='+JSON.stringify(records)+',requestMenu='+JSON.stringify(catalog.requests)+';','text/javascript; charset=utf-8')
  }
  // The stable /media/ URL works with both the web client and previous Android clients.
+ const studio=path.match(/^\/media\/studio7_([1-7]|alex|aref|amiri)$/);
+ if(studio){
+  if(!['GET','HEAD'].includes(req.method))fail('القراءة فقط',405);
+  const font=studio[1].length>1;
+  const file=__dirname+'/studio/'+studio[1]+(font?'.woff2':'.webp');
+  const raw=await fs.promises.readFile(file);
+  res.setHeader('Content-Length',raw.length);
+  res.setHeader('Cache-Control','public, max-age=31536000, immutable');
+  return send(req.method==='HEAD'?'':raw,font?'font/woff2':'image/webp')
+ }
+ if(path==='/studio/LICENSE.txt')return send(await fs.promises.readFile(__dirname+'/studio/LICENSE.txt'),'text/plain; charset=utf-8');
+ if(path==='/robots.txt')return send('User-agent: *\nDisallow: /api/\nDisallow: /admin\nSitemap: '+base+'sitemap.xml\n','text/plain');
+ if(path==='/sitemap.xml'){
+  const rows=await publicList();
+  return send('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+[base,...rows.map(p=>base+'?restaurant='+encodeURIComponent(p.id))].map(u=>'<url><loc>'+u+'</loc></url>').join('')+'</urlset>','application/xml')
+ }
  const picture=path.match(/^\/media\/picture60_([12]|[12][1-8])$/);
  if(picture){
   if(req.method!=='GET'&&req.method!=='HEAD')fail('القراءة فقط',405);
@@ -151,7 +188,13 @@ return http.createServer(async(req,res)=>{
  }
  const name=path==='/admin'||path==='/admin/'?'admin.html':path==='/'||path==='/ibn_alhaytham_student_portal.html'?'index.html':path.slice(1);
  if(!/^(index\.html|logo\.svg|style\.css|app\.js|admin\.(html|js|css)|img\/\d+\.webp)$/.test(name))fail('غير موجود',404);
- if(name==='index.html')res.setHeader('Content-Security-Policy',"default-src 'self'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
+ if(name==='index.html'){
+ res.setHeader('Content-Security-Policy',"default-src 'self'; img-src 'self' data:; frame-src https://www.openstreetmap.org; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
+ const html=await fs.promises.readFile(__dirname+'/index.html','utf8');
+ let rows;
+ try{rows=await publicList()}catch{rows=[]}
+ return send(catalog.page(html,new URL(req.url,base),rows,cities,base),'text/html; charset=utf-8')
+ }
  if(name==='admin.html')res.setHeader('Content-Security-Policy',"default-src 'self'; img-src 'self' data: blob:; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
  return send(await fs.promises.readFile(__dirname+'/'+name),types[name.split('.').pop()]+'; charset=utf-8')
  }catch(e){send({error:e.status?e.message:'تعذّر الوصول إلى البيانات. أعد المحاولة.'},'application/json',e.status||503)}

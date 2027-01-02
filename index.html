@@ -1,78 +1,98 @@
 <!doctype html>
-<html dir="rtl" lang="ar">
+<html dir="rtl" lang="ar-IQ">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#073b31">
-<title>وكلني | مطاعم العراق</title>
+<title>وكلني | أطباق ومطاعم العراق</title>
+<meta name="description" content="اكتشف أطباق المطبخ العراقي، وابحث عن مطاعم مدينتك. تصفّح المكونات والأسعار، اطلب وجبتك وتابعها مع وكلني.">
+<meta name="theme-color" content="#fcf9f3">
+<meta property="og:title" content="وكلني | أطباق ومطاعم العراق"><meta property="og:type" content="website"><meta property="og:locale" content="ar_IQ">
 <link rel="icon" href="logo.svg"><link rel="stylesheet" href="style.css">
-<link rel="preload" as="image" href="/media/picture60_1?v=1">
+<link rel="preload" as="font" href="/media/studio7_alex?v=1" type="font/woff2" crossorigin>
+<link rel="preload" as="font" href="/media/studio7_amiri?v=1" type="font/woff2" crossorigin>
+<!--seo-->
 </head>
-<body>
-<svg class="defs" width="0" height="0" aria-hidden="true">
-<defs>
- <pattern id="market" width="388" height="360" patternUnits="userSpaceOnUse">
- <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.1">
-  <g transform="translate(26 38) rotate(-23 38 24)">
-   <path d="M1 22Q1 5 21 3Q48 1 57 10Q65 17 64 23Q35 20 1 22ZM2 32Q5 28 14 31T30 31 45 32 61 31M4 39H61Q62 50 49 50H16Q1 50 4 39ZM7 24l14 5 8-6M16 13l3-2m11-1 2 1m13 2 2 1M33 17l3-1" />
-  </g>
-  <g transform="translate(225 16) rotate(15)">
-   <path d="M3 5Q36-7 66 15L24 76ZM7 15Q33 3 56 22M12 7Q36-1 60 16M19 50q2 11 12 9M25 63l1 3"/>
-   <circle cx="25" cy="26" r="6"/><circle cx="35" cy="42" r="5"/><path d="M38 21l6 4m-24 13 2 5m10-10 3-3"/>
-  </g>
-  <g transform="translate(78 232) rotate(20)">
-   <path d="M-6 7Q24-15 44 6C56 20 43 55 20 64Q0 58-6 28Q-10 16-6 7ZM21-1C24-18 35-23 38-23M21 4L2 12l18 1-4 12 11-13 13 1-14-9M0 23Q1 40 13 48"/>
-  </g>
-  <g transform="translate(274 213) rotate(-12)">
-   <path d="M0 37Q8 35 26 16Q43-2 65 7Q69 27 55 35Q42 43 15 43Q-5 45 0 37ZM48 8l7 5 2 9 5 2 1 4M63 7Q80-5 77-14M26 30q8-3 14-9"/>
-  </g>
-  <g transform="translate(104 132) rotate(16)">
-   <path d="M-16 42Q-6 0 17 0Q22 34-16 42ZM-16 42L9 12M-7 29V17M-3 23L10 21"/>
-  </g>
-  <g transform="translate(302 110) rotate(36)">
-   <circle cx="24" cy="24" r="23"/><circle cx="24" cy="24" r="17"/><path d="M24 8v32M8 24h32M13 13l22 22M35 13L13 35"/>
-  </g>
-  <path d="M162 44q2 13 12 15-11 2-12 14-2-13-12-14 10-2 12-15ZM170 259q1 11 11 13-10 2-11 11-2-10-11-11 10-2 11-13ZM267 301l8 7m5-14 3 6m-23 10 2 9M14 166l9 2m-6 6-4 8M194 126l7 6m7-13 5 7"/>
-  <circle cx="343" cy="59" r="4"/><circle cx="56" cy="342" r="4"/><circle cx="193" cy="206" r="4"/><circle cx="228" cy="345" r="3"/>
- </g>
- </pattern>
-</defs>
-</svg>
-<svg class="texture" aria-hidden="true"><rect fill="url(#market)" width="100%" height="100%"/></svg>
+<body id="top">
+<a href="#menu" class="skip">انتقل إلى القائمة</a>
 <header>
 <div class="top shell">
- <button id="brand" aria-label="وكلني الرئيسية"><img src="logo.svg" alt="">وكلني</button>
+ <button id="brand" aria-label="وكلني الرئيسية"><img src="logo.svg" alt="" width="39" height="39">وكلني</button>
  <button id="city" aria-label="اختيار المدينة"><i data-i="pin"></i><span>كل العراق</span><i data-i="down"></i></button>
+ <nav class="links" aria-label="أقسام الموقع">
+  <a href="#menu">قائمة الطعام</a><a href="#results">المطاعم</a><a href="#kitchen">حكايتنا</a><a href="#branches">الفروع</a>
+ </nav>
  <nav class="tools" aria-label="حسابي">
-  <button data-action="fav" id="fav" aria-label="المفضلة"><i data-i="heart"></i> المفضّلة</button>
-  <button data-action="history" aria-label="طلباتي"><i data-i="receipt"></i>طلباتي</button>
+  <button data-action="search" aria-label="بحث فوري" id="searchBtn" aria-expanded="false" aria-controls="search"><i data-i="search"></i></button>
+  <button data-action="fav" id="fav" aria-label="المفضلة" title="المفضّلة"><i data-i="heart"></i></button>
+  <button data-action="history" aria-label="طلباتي" title="طلباتي"><i data-i="receipt"></i></button>
   <button data-action="cart" class="bag" aria-label="سلّة الطلبات"><i data-i="bag"></i><span>سلّتي</span><b data-count>0</b></button>
+  <button data-action="links" class="mobileLinks" aria-label="أقسام الموقع"><i data-i="hamburger"></i></button>
  </nav>
 </div>
-<section class="hero">
- <div class="heroart"><img src="/media/picture60_1?v=1" alt="" fetchpriority="high"></div>
- <svg class="herolines" aria-hidden="true"><rect fill="url(#market)" width="100%" height="100%"/></svg>
- <div class="words shell">
-  <h1>شنو مشتهي <em>اليوم؟<svg viewBox="0 0 140 19" aria-hidden="true"><path d="M5 14Q53 0 135 7Q83 5 35 16"/></svg></em></h1>
-  <p>اختار أكلك من مطاعم العراق، أو خلّي وكلني يقترحلك.</p>
-  <button data-action="assistant" class="ask"><i data-i="spark"></i>اختارلي وجبة<i data-i="arrow"></i></button>
- </div>
-</section>
+<form id="search" role="search" hidden><div class="shell"><i data-i="search"></i><input type="search" maxlength="80" autocomplete="off" placeholder="ابحث عن مطعم، أكلة أو منطقة" aria-label="بحث" enterkeyhint="search"><span role="status" id="found"></span><button type="button" data-action="searchClose" aria-label="إغلاق البحث"><i data-i="close"></i></button></div></form>
 </header>
-<main class="shell">
-<form id="search" role="search"><i data-i="search"></i><input type="search" maxlength="80" autocomplete="off" placeholder="ابحث عن مطعم، أكلة أو منطقة" aria-label="بحث" enterkeyhint="search"><button type="button" data-action="filter" id="filters" aria-label="تصفية النتائج"><i data-i="filter"></i><span>فلترة</span></button></form>
-<nav id="cats" aria-label="نوع الأكل"></nav>
-<section id="results">
- <div class="row head">
-  <h2 id="heading" aria-live="polite">مطاعم العراق</h2>
-  <div class="switcher" role="group" aria-label="طريقة عرض المطاعم">
-   <button data-action="layout" data-n="0" aria-label="عرض شبكي" title="شبكة"><i data-i="grid"></i></button>
-   <button data-action="layout" data-n="1" aria-label="عرض واسع" title="صور كبيرة"><i data-i="rows"></i></button>
+<main>
+<section class="hero" aria-label="مختارات وكلني">
+ <picture class="heroart"><source media="(max-width:750px)" srcset="/media/studio7_2?v=1"><img src="/media/studio7_1?v=1" width="1838" height="856" alt="قوزي عراقي على تمن بالزعفران والمكسرات" fetchpriority="high"></picture>
+ <div class="shell stage">
+  <div class="words">
+   <h1>نكهات العراق<br><em>على مائدة واحدة</em></h1>
+   <p>من مشاوي بغداد إلى سمچ البصرة، اختار أكلك وخلّي الباقي علينا.</p>
+   <div class="cta"><a class="discover" href="#menu">استكشف القائمة<i data-i="arrow"></i></a><button data-action="assistant" class="ask"><i data-i="spark"></i>اختارلي وجبة</button></div>
+  </div>
+  <div class="slides" aria-label="تغيير صورة الطبق">
+   <button data-action="slide" data-n="-1" aria-label="الصورة السابقة"><i data-i="right"></i></button>
+   <button data-action="slide" data-n="1" aria-label="الصورة التالية"><i data-i="arrow"></i></button>
+   <span id="slideMeter" aria-hidden="true"><i></i><i></i><i></i></span>
+   <span aria-live="polite" id="caption">قوزي عراقي</span>
   </div>
  </div>
- <div id="cards"></div>
 </section>
-<footer><img src="logo.svg" width="25" height="25" alt="">وكلني · مطاعم العراق<button data-action="privacy">الخصوصية وآلية الطلب</button></footer>
+<section id="menu" class="shell block">
+ <div class="row head"><h2>قائمة الطعام</h2>
+ <button class="outline" id="foodFilter" data-action="foodFilter"><i data-i="filter"></i>الفلاتر<span hidden></span></button></div>
+ <nav id="courses" class="tabs" aria-label="أقسام القائمة"></nav>
+ <div id="activeDiet"></div>
+ <div id="plates"></div>
+ <p class="disclosure" id="recipeNote"></p>
+ <button id="moreFood" data-action="moreFood" class="more" hidden>المزيد من الأطباق<i data-i="down"></i></button>
+</section>
+<section id="results" class="shell block">
+ <div class="row head">
+  <h2 id="heading" aria-live="polite">مطاعم العراق</h2>
+  <div class="row options">
+   <button type="button" data-action="filter" id="filters" aria-label="تصفية النتائج" class="outline"><i data-i="filter"></i><span>الترتيب والسعر</span></button>
+   <div class="switcher" role="group" aria-label="طريقة عرض المطاعم">
+    <button data-action="layout" data-n="0" aria-label="عرض شبكي"><i data-i="grid"></i></button>
+    <button data-action="layout" data-n="1" aria-label="عرض قائمة"><i data-i="rows"></i></button>
+   </div>
+  </div>
+ </div>
+ <nav id="cats" class="tabs" aria-label="نوع المطعم"></nav>
+ <div id="cards"></div>
+ <button id="morePlaces" data-action="morePlaces" class="more" hidden>المزيد من المطاعم<i data-i="down"></i></button>
+</section>
+<section id="kitchen">
+ <div class="shell craft">
+  <img src="/media/studio7_7?v=1" loading="lazy" decoding="async" alt="خبّاز يشكّل عجينة الصمون العراقي بيديه أمام الفرن" width="1024" height="1280">
+  <div><span class="eyebrow">حكاية المطبخ</span>
+   <h2>تبدأ الحكاية<br>برغيف صمّون</h2>
+   <p>قبل ما تفتح المطاعم أبوابها، يمدّ الخبّاز العجين براحة إيده ويضيّق طرفيه. دقايق بالفرن، وتطلع أول دفعة صمّون بقشرة خفيفة وقلب طري.</p>
+   <p>من طحين الحنطة إلى تمن العنبر اللي تشتهر بيه حقول المشخاب، ورا كل أكلة عراقية حكاية ناس ومكان. جمعنا مطاعم من مدن مختلفة حتى تكتشفها على سفرة وحدة.</p>
+   <a href="#results">اكتشف المطاعم<i data-i="arrow"></i></a>
+  </div>
+ </div>
+</section>
+<section class="shell block" id="gallery"><div class="row head"><h2>لقطات من السفرة</h2><button class="outline" data-action="photo" data-n="0"><i data-i="grid"></i>عرض الصور</button></div><div id="collage"></div><p class="disclosure">الصور والعروض توضيحية. قد يختلف شكل الطبق عند التقديم.</p></section>
+<section class="shell block" id="reviews"><div><h2>تقييمات الزبائن</h2><p>تقييم واحد لكل طلب بعد التسليم.</p></div><div id="scores"></div></section>
+<section class="shell block" id="branches">
+ <div class="row head"><h2>الفروع وأوقات الدوام</h2></div>
+ <div class="maplayout">
+  <div class="branch"><label for="branch">اختر المطعم</label><select id="branch"></select><div id="hours"></div></div>
+  <div id="map"></div>
+ </div>
+</section>
 </main>
+<footer><div class="shell"><a href="#top" class="footlogo"><img src="logo.svg" width="35" height="35" alt="">وكلني</a><a href="#menu">قائمة الطعام</a><a href="#reviews">التقييمات</a><button data-action="history">متابعة طلباتي</button><button data-action="privacy">الخصوصية وآلية الطلب</button><a href="mailto:ktebaktebaa@gmail.com">تواصل معنا</a></div></footer>
 <nav class="dock" aria-label="التنقل">
 <button data-action="home" class="active"><i data-i="home"></i>الرئيسية</button>
 <button data-action="fav"><i data-i="heart"></i>المفضلة</button>
@@ -81,5 +101,6 @@
 </nav>
 <dialog aria-labelledby="popupTitle"><div id="bar"><button id="close" aria-label="إغلاق" data-action="close"><i data-i="close"></i></button><h2 id="popupTitle"></h2><button id="back" data-action="back" aria-label="رجوع"><i data-i="right"></i></button></div><article></article></dialog>
 <div id="toast" role="status" hidden></div>
+<noscript>فعّل جافاسكربت لتصفّح قائمة الطعام وإرسال الطلبات.</noscript>
 <script src="data.js"></script><script src="app.js"></script>
 </body></html>

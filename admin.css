@@ -49,3 +49,11 @@ nav button{font-weight:700}
 #stats,.stats>div:first-child{color:#154739;background:#e2f1e3}
 input:focus,textarea:focus,select:focus{outline-color:#3c9d76}
 @media(max-width:420px){#login{padding-inline:20px}nav button{min-width:0}header button{padding:8px}}
+
+body{font:400 15px/1.8 Tahoma,Arial,sans-serif;background:#fcf9f2}
+button,label{font-weight:550}
+.flags{display:flex;gap:8px 18px;flex-wrap:wrap;margin:14px 0}
+.flags label{display:flex;align-items:center;gap:5px}
+.meal p{font-size:13px;margin:15px 0 0}
+.meal .bar{margin-bottom:14px}
+.orange{background:#ae3817;border-color:#ae3817}

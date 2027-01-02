@@ -1,0 +1,130 @@
+[
+ {
+  "name": "كباب عراقي",
+  "section": "مشاوي",
+  "ingredients": "لحم غنم، بصل، بقدونس وطماطم مشوية",
+  "grams": 250,
+  "image": "/media/studio7_3?v=1",
+  "tags": [],
+  "kinds": [
+   1
+  ]
+ },
+ {
+  "name": "دولمة بغدادية",
+  "section": "أطباق عراقية",
+  "ingredients": "ورق عنب، بصل، تمن، لحم ودبس الرمان",
+  "grams": 350,
+  "image": "/media/studio7_4?v=1",
+  "tags": [],
+  "kinds": [
+   7,
+   1
+  ]
+ },
+ {
+  "name": "فلافل بالعمبة",
+  "section": "مقبلات",
+  "ingredients": "حمّص، كزبرة، طرشي وصلصة عمبة حارّة",
+  "grams": 180,
+  "image": "/media/studio7_5?v=1",
+  "tags": [
+   "vegetarian",
+   "spicy"
+  ],
+  "kinds": [
+   7,
+   4
+  ]
+ },
+ {
+  "name": "حمّص بالطحينة",
+  "section": "مقبلات",
+  "ingredients": "حمّص، طحينة السمسم، ليمون وزيت زيتون",
+  "grams": 180,
+  "image": "/media/studio7_6?v=1",
+  "tags": [
+   "vegetarian",
+   "gf"
+  ],
+  "kinds": [
+   1,
+   7
+  ]
+ },
+ {
+  "name": "قوزي على التمن",
+  "section": "أطباق عراقية",
+  "ingredients": "لحم غنم، تمن بالزعفران، زبيب ومكسرات",
+  "grams": 500,
+  "image": "/media/picture60_17?v=1",
+  "tags": [],
+  "kinds": [
+   7,
+   1
+  ]
+ },
+ {
+  "name": "سمچ مسگوف",
+  "section": "أسماك",
+  "ingredients": "سمك نهري، ليمون، ملح وطماطم على الحطب",
+  "grams": 500,
+  "image": "/media/picture60_15?v=1",
+  "tags": [
+   "gf"
+  ],
+  "kinds": [
+   5
+  ]
+ },
+ {
+  "name": "شاورما دجاج حارّة",
+  "section": "وجبات سريعة",
+  "ingredients": "دجاج، صاج، مخلّل وثومية بالفلفل الحار",
+  "grams": 240,
+  "image": "/media/picture60_14?v=1",
+  "tags": [
+   "spicy"
+  ],
+  "kinds": [
+   4
+  ]
+ },
+ {
+  "name": "برغر لحم بالجبن",
+  "section": "وجبات سريعة",
+  "ingredients": "لحم مشوي، جبن شيدر، مخلّل وخبز بالسمسم",
+  "grams": 280,
+  "image": "/media/picture60_12?v=1",
+  "tags": [],
+  "kinds": [
+   2
+  ]
+ },
+ {
+  "name": "بيتزا مارغريتا",
+  "section": "بيتزا",
+  "ingredients": "صلصة الطماطم، موزاريلا وريحان طازج",
+  "grams": 350,
+  "image": "/media/picture60_13?v=1",
+  "tags": [
+   "vegetarian"
+  ],
+  "kinds": [
+   3
+  ]
+ },
+ {
+  "name": "دجاج مقرمش",
+  "section": "وجبات سريعة",
+  "ingredients": "قطع دجاج، طحين، بهارات وفلفل حار",
+  "grams": 320,
+  "image": "/media/picture60_16?v=1",
+  "tags": [
+   "spicy"
+  ],
+  "kinds": [
+   6
+  ]
+ }
+]

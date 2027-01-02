@@ -37,12 +37,16 @@ $('filter').oninput=draw;
 function meal(m={}){
  const box=$('meal').content.firstElementChild.cloneNode(true),[n,v,on]=box.querySelectorAll('input');
  n.value=m.name||'';v.value=m.price||'';on.checked=m.available!==false;box.querySelector('textarea').value=m.details||'';
+ for(const key of ['section','ingredients','grams','kcal'])box.querySelector('.'+key).value=m[key]??'';
+ for(const el of box.querySelectorAll('input[name]'))el.checked=!!m[el.name]?.includes(el.value);
+ box.querySelector('.checked').checked=!!m.checked;
  box.querySelector('button').onclick=()=>{if(!n.value||confirm('إزالة الوجبة من القائمة عند الحفظ؟'))box.remove()};
  $('meals').append(box);return n
 }
 function edit(p={}){
  current=p;photo=undefined;$('edit').reset();$('title').textContent=p.id?'تعديل المطعم':'مطعم جديد';
- for(const [key,id] of Object.entries({n:'name',c:'city',k:'kind',phone:'phone',a:'address',hours:'hours',details:'description'}))if(p[key]!=null)$(id).value=p[key];
+ for(const [key,id] of Object.entries({n:'name',c:'city',k:'kind',phone:'phone',a:'address',hours:'hours',story:'story',origin:'origin',details:'description'}))if(p[key]!=null)$(id).value=p[key];
+ $('lat').value=p.geo?.[0]??'';$('lng').value=p.geo?.[1]??'';
  $('preview').src=pic(p);$('hidden').checked=!!p.hidden;$('fee').value=p.fee??'';$('paused').checked=!!p.paused;label();$('meals').replaceChildren();(p.menu||[{}]).forEach(meal);
  screen('edit')
 }
@@ -70,13 +74,18 @@ $('edit').onsubmit=async e=>{
  const menu=[...$('meals').children].map(box=>{
  const [n,v,on]=box.querySelectorAll('input'),price=digits(v.value.trim());
  if(!/^(?:\d+|\d{1,3}(?:[,٬ ]\d{3})+)$/.test(price))throw Error('اكتب السعر بالدينار، مثلاً ١٢٬٠٠٠');
- return {name:n.value,details:box.querySelector('textarea').value,price:Number(price.replace(/[,٬ ]/g,'')),available:on.checked}
+ const val=k=>box.querySelector('.'+k).value;
+ const selected=k=>[...box.querySelectorAll('input[name='+k+']:checked')].map(el=>el.value);
+ return {section:val('section'),ingredients:val('ingredients'),grams:val('grams')?Number(val('grams')):null,kcal:val('kcal')?Number(val('kcal')):null,
+ tags:selected('tags'),contains:selected('contains'),checked:box.querySelector('.checked').checked,name:n.value,details:box.querySelector('textarea').value,price:Number(price.replace(/[,٬ ]/g,'')),available:on.checked}
  });
  const hidden=$('hidden').checked;
  const f=digits($('fee').value.trim());
  if(f&&!/^(?:\d+|\d{1,3}(?:[,٬ ]\d{3})+)$/.test(f))throw Error('تحقق من أجور التوصيل');
  const fee=f?Number(f.replace(/[,٬ ]/g,'')):null;
- await api('save',{id:current.id,rev:current.rev,n:$('name').value,k:$('kind').value,c:Number($('city').value),phone:digits($('phone').value),a:$('address').value,details:$('description').value,hours:$('hours').value,hidden,photo,menu,fee,paused:$('paused').checked});
+ const lat=$('lat').value,lng=$('lng').value;
+ if(!!lat!==!!lng)throw Error('أدخل خط الطول وخط العرض معاً');
+ await api('save',{geo:lat?[+lat,+lng]:null,story:$('story').value,origin:$('origin').value,id:current.id,rev:current.rev,n:$('name').value,k:$('kind').value,c:Number($('city').value),phone:digits($('phone').value),a:$('address').value,details:$('description').value,hours:$('hours').value,hidden,photo,menu,fee,paused:$('paused').checked});
  $('filter').value='';await load();notice(hidden?'تم الحفظ والمطعم مخفي':'تم نشر المطعم وقائمة الوجبات')
  }catch(e){error(e)}finally{$('submit').disabled=false}
 };

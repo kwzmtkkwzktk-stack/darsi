@@ -62,7 +62,7 @@ function limit(key,max){
  if(!rate||rate.until<=now){rate={count:0,until:now+10*60000};limits.set(key,rate)}
  if(++rate.count>max)problem('طلبات كثيرة. حاول بعد قليل',429)
 }
-function createService({orders,restaurants,places}){
+function createService({orders,restaurants,places,feedback}){
  let ready;
  async function init(){
   if(!orders)problem('خدمة الطلبات غير متاحة حالياً',503);
@@ -84,7 +84,22 @@ function createService({orders,restaurants,places}){
   const existing=await orders.findOne(filter);
   if(action==='status'||action==='cancel'){
    if(!existing)problem('الطلب غير موجود أو انتهت مدة المتابعة',404);
-   if(action==='status')return receipt(existing);
+   if(action==='status'){
+    const answer=receipt(existing);
+    if(body.review!=null){
+     if(!feedback)problem('التقييم غير متاح حالياً',503);
+     if(existing.status!=='done')problem('التقييم بعد التسليم فقط',409);
+     if(!Number.isInteger(body.review)||body.review<1||body.review>5)problem('اختر من نجمة إلى خمس نجوم');
+     try{
+      await feedback.insertOne({_id:hash('rating:'+_id),restaurantId:existing.restaurantId,stars:body.review})
+     }catch(e){if(e.code!==11000)throw e}
+    }
+    if(existing.status==='done'&&feedback){
+     const prior=await feedback.findOne({_id:hash('rating:'+_id)});
+     answer.review=prior?.stars||null
+    }
+    return answer
+   }
    const updated=await orders.findOneAndUpdate({...filter,status:'pending'},{$set:{status:'cancelled',updated:Date.now()},$unset:{phone:'',address:'',point:'',note:''}},{returnDocument:'after'});
    if(!updated)problem('لم يعد الإلغاء متاحاً. حدّث الحالة',409);
    return receipt(updated)
